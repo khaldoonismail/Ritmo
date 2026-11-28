@@ -175,6 +175,31 @@ function SleepyTown() {
   );
 }
 
+// A little Bell Tree: a round tree with three coloured bells on a branch.
+function BellTree() {
+  return (
+    <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+      <path d="M-12,0 C-8,-30 -8,-50 -10,-70 L10,-70 C8,-50 8,-30 12,0 Z" fill="#8A5A3B" />
+      <circle cx={0} cy={-104} r={46} fill="#4FA35A" />
+      <circle cx={-44} cy={-84} r={30} fill="#4FA35A" />
+      <circle cx={44} cy={-84} r={30} fill="#4FA35A" />
+      <circle cx={-14} cy={-118} r={16} fill="#67BD6B" stroke="none" />
+      <circle cx={30} cy={-126} r={7} fill="#FFB3CF" strokeWidth={2.5} />
+      <path d="M-60,-66 Q0,-86 60,-66" fill="none" stroke="#8A5A3B" strokeWidth={8} strokeLinecap="round" />
+      {[
+        [-38, "#E8483C"],
+        [0, "#F7CF35"],
+        [38, "#2FB5A8"],
+      ].map(([x, c]) => (
+        <g key={x as number} transform={`translate(${(x as number) - 12} ${(x as number) === 0 ? -74 : -68})`}>
+          <path d="M12,0 C6,0 4,5 4,11 C4,16 2,18 0,20 L24,20 C22,18 20,16 20,11 C20,5 18,0 12,0 Z" fill={c as string} strokeWidth={3} />
+          <circle cx={12} cy={23} r={3} fill={INK} stroke="none" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 function Arena() {
   return (
     <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
@@ -218,6 +243,7 @@ export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   "piano-bridge": PianoBridge,
   station: Station,
   "sleepy-town": SleepyTown,
+  "bell-tree": BellTree,
   arena: Arena,
 };
 

@@ -43,6 +43,7 @@ const ART_TOP: Record<LandmarkArt, number> = {
   "piano-bridge": -84,
   station: -118,
   "sleepy-town": -132,
+  "bell-tree": -150,
   arena: -150,
 };
 

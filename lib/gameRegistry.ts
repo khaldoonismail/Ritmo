@@ -34,6 +34,7 @@ export type LandmarkArt =
   | "piano-bridge"
   | "station"
   | "sleepy-town"
+  | "bell-tree"
   | "arena";
 
 export interface GameEntry {
@@ -53,7 +54,8 @@ export interface GameEntry {
   // The island's free-practice page, when it isn't `route` (Note Reading).
   practice?: string;
   // The shared library game it is assigned as (games.generator), or null
-  // when it can't be assigned (Team Battle: live, from the teacher's quizzes).
+  // when it can't be assigned yet (Bell Tree: stage 1, "Assign soon"; Team
+  // Battle: live, from the teacher's quizzes).
   generator: string | null;
   art: LandmarkArt; // the landmark on the island, and the library preview
   // Which spot of its region it takes (0 = the first). Spots without a
@@ -123,6 +125,22 @@ export const GAMES: GameEntry[] = [
     generator: "happy_or_sad",
     art: "village",
     spot: 0,
+  },
+  {
+    id: "bell-tree",
+    title: "Bell Tree",
+    description: "Listen to the tree's melody, then ring its bells in the same order.",
+    skill: "listening",
+    ages: [4, 10],
+    teaches: "Melodic memory and pitch matching: remembering and echoing growing melodies on Do–Mi–Sol, five notes, pentatonic or a full octave, by sight and sound or by ear alone.",
+    levels: ["Easy", "Medium", "Hard"],
+    roundLength: "8 melodies, 3 hearts",
+    minutes: 4,
+    route: "/games/bell-tree",
+    generator: null,
+    art: "bell-tree",
+    spot: 2,
+    isNew: true,
   },
   {
     id: "rhythm-jump",

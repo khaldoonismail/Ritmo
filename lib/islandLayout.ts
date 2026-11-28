@@ -4,7 +4,7 @@ import type { SkillArea } from "@/lib/gameRegistry";
 // each region's games stand (the base of the landmark), in order: a game's
 // `spot` (lib/gameRegistry.ts) picks one; the rest show "Coming soon".
 export const SPOTS: Record<SkillArea, [number, number][]> = {
-  listening: [[270, 310], [530, 270], [390, 495]],
+  listening: [[270, 310], [530, 270], [390, 495], [585, 450]],
   class: [[800, 270]],
   piano: [[1080, 310], [1340, 270], [1220, 495]],
   rhythm: [[800, 600], [610, 670], [995, 670]],

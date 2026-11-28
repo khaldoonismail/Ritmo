@@ -20,7 +20,8 @@
     "check:fast-or-slow": "tsx scripts/check-fast-or-slow.ts",
     "check:loud-or-soft": "tsx scripts/check-loud-or-soft.ts",
     "check:shared-games": "tsx scripts/check-shared-games.ts",
-    "check:game-registry": "tsx scripts/check-game-registry.ts"
+    "check:game-registry": "tsx scripts/check-game-registry.ts",
+    "check:bell-tree": "tsx scripts/check-bell-tree.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.1",
