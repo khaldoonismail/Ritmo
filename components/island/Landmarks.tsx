@@ -200,6 +200,42 @@ function BellTree() {
   );
 }
 
+// Sound Garden: a little wooden raised bed with note-flowers and a butterfly.
+function SoundGarden() {
+  const flowers: [number, number, string][] = [
+    [-44, -30, "#E8483C"],
+    [-16, -44, "#F7CF35"],
+    [14, -36, "#2FB5A8"],
+    [42, -54, "#8B5CC9"],
+  ];
+  return (
+    <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+      <rect x={-72} y={-24} width={144} height={30} rx={8} fill="#C98B4F" />
+      <rect x={-62} y={-24} width={124} height={12} fill="#6F4A30" strokeWidth={0} />
+      {flowers.map(([x, y, c]) => (
+        <g key={x}>
+          <path d={`M${x},-20 L${x},${y}`} stroke="#4F9F5A" strokeWidth={4} />
+          <g transform={`translate(${x},${y})`} strokeWidth={2.5}>
+            {[0, 72, 144, 216, 288].map((a) => (
+              <circle key={a} cx={Math.cos(((a - 90) * Math.PI) / 180) * 8} cy={Math.sin(((a - 90) * Math.PI) / 180) * 8} r={7} fill={c} />
+            ))}
+            <circle r={5} fill="#FFF3B0" />
+          </g>
+        </g>
+      ))}
+      <g transform="translate(-6,-92) rotate(-14)" strokeWidth={2.5}>
+        <ellipse cx={-10} cy={-6} rx={11} ry={14} fill="#FF8FC8" transform="rotate(-25 -10 -6)" />
+        <ellipse cx={10} cy={-6} rx={11} ry={14} fill="#FF8FC8" transform="rotate(25 10 -6)" />
+        <ellipse cx={-8} cy={9} rx={7} ry={8} fill="#B48CF0" />
+        <ellipse cx={8} cy={9} rx={7} ry={8} fill="#B48CF0" />
+        <rect x={-2.5} y={-14} width={5} height={28} rx={2.5} fill={INK} />
+      </g>
+      <path d="M40,-86 q4,-14 14,-16 M54,-102 v18" fill="none" strokeWidth={3.5} strokeLinecap="round" />
+      <ellipse cx={39} cy={-84} rx={6} ry={4.5} fill={INK} transform="rotate(-20 39 -84)" />
+    </g>
+  );
+}
+
 function Arena() {
   return (
     <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
@@ -244,6 +280,7 @@ export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   station: Station,
   "sleepy-town": SleepyTown,
   "bell-tree": BellTree,
+  "sound-garden": SoundGarden,
   arena: Arena,
 };
 

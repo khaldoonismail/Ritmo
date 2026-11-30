@@ -10,5 +10,6 @@ export const SPOTS: Record<SkillArea, [number, number][]> = {
   rhythm: [[800, 600], [610, 670], [995, 670]],
   reading: [[230, 790], [470, 870], [250, 1000]],
   "tempo-dynamics": [[1140, 800], [1380, 870], [1180, 1000]],
+  create: [[850, 890], [990, 1005]],
 };
 export const SPOT_COUNT = Object.fromEntries(Object.entries(SPOTS).map(([k, v]) => [k, v.length])) as Record<SkillArea, number>;

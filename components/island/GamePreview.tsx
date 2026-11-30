@@ -12,12 +12,13 @@ const BG: Record<SkillArea, string> = {
   rhythm: "#CDEAF7",
   piano: "#E4F3D3",
   "tempo-dynamics": "#EEF0C2",
+  create: "#F6E1EE",
   class: "#F7DCE6",
 };
 
 // How fast each landmark bobs: Music Train's and Rhythm Jump's to a
 // quick beat, Sleepy Town's slowly, as if breathing.
-const BOB: Partial<Record<LandmarkArt, number>> = { station: 0.6, pond: 0.75, "sleepy-town": 3.2, "piano-bridge": 1.2, "bell-tree": 1.6 };
+const BOB: Partial<Record<LandmarkArt, number>> = { station: 0.6, pond: 0.75, "sleepy-town": 3.2, "piano-bridge": 1.2, "bell-tree": 1.6, "sound-garden": 1.4 };
 
 export function GamePreview({ game, height }: { game: GameEntry; height: number }) {
   const bob = BOB[game.art] ?? 2.2;

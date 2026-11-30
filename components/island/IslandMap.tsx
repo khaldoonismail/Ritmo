@@ -30,6 +30,7 @@ const REGION_LABEL: Record<SkillArea, [number, number]> = {
   rhythm: [1040, 577],
   reading: [190, 655],
   "tempo-dynamics": [1425, 668],
+  create: [900, 1062],
 };
 
 // How tall each landmark is (its top, in its own units), so the badges
@@ -44,6 +45,7 @@ const ART_TOP: Record<LandmarkArt, number> = {
   station: -118,
   "sleepy-town": -132,
   "bell-tree": -150,
+  "sound-garden": -96,
   arena: -150,
 };
 
@@ -433,6 +435,16 @@ function Island({ second = false }: { second?: boolean }) {
       <path d="M1020,700 Q1240,640 1480,700 Q1500,900 1400,1030 Q1180,1070 1020,1020 Q980,860 1020,700 Z" fill="#D9E88A" stroke="none" />
       {[0, 1, 2, 3].map((i) => (
         <path key={i} d={`M${1040 + i * 8},${930 + i * 22} Q1250,${900 + i * 22} ${1460 - i * 10},${930 + i * 22}`} fill="none" stroke="#C3D46E" strokeWidth={5} />
+      ))}
+      {/* Create / Composing: a flower meadow by the south shore */}
+      <path d="M760,820 Q900,770 1040,830 Q1080,950 1020,1040 Q880,1075 760,1040 Q720,930 760,820 Z" fill="#CDE9A6" stroke="none" />
+      {[[790, 860, "#E8483C"], [1010, 880, "#F7CF35"], [780, 990, "#8B5CC9"], [930, 940, "#2FB5A8"], [1030, 1000, "#EC6FAE"], [880, 1030, "#F5922F"]].map(([x, y, c], i) => (
+        <g key={i} transform={`translate(${x},${y})`} stroke="none">
+          {[0, 72, 144, 216, 288].map((a) => (
+            <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 6} cy={Math.sin((a * Math.PI) / 180) * 6} r={5} fill={c as string} />
+          ))}
+          <circle r={3.5} fill="#FFF3B0" />
+        </g>
       ))}
       {/* sand paths between the places */}
       <path

@@ -5,7 +5,7 @@
 //
 // Safe for browser and server code (no imports with side effects).
 
-export type SkillArea = "reading" | "listening" | "rhythm" | "piano" | "tempo-dynamics" | "class";
+export type SkillArea = "reading" | "listening" | "rhythm" | "piano" | "tempo-dynamics" | "create" | "class";
 
 export interface SkillInfo {
   label: string; // in the teacher library
@@ -19,11 +19,12 @@ export const SKILLS: Record<SkillArea, SkillInfo> = {
   rhythm: { label: "Rhythm", region: "Rhythm Valley", blurb: "Keep the beat, read rhythms" },
   piano: { label: "Piano", region: "Piano Hill", blurb: "Find notes on the keyboard" },
   "tempo-dynamics": { label: "Tempo & dynamics", region: "Tempo & Dynamics Plain", blurb: "Fast and slow, loud and soft" },
+  create: { label: "Create / Composing", region: "Create / Composing", blurb: "Make up your own music" },
   class: { label: "Whole class", region: "Team Arena", blurb: "Play together in class" },
 };
 
 // The order regions and library sections appear in.
-export const SKILL_ORDER: SkillArea[] = ["reading", "listening", "rhythm", "piano", "tempo-dynamics", "class"];
+export const SKILL_ORDER: SkillArea[] = ["reading", "listening", "rhythm", "piano", "tempo-dynamics", "create", "class"];
 
 export type LandmarkArt =
   | "lighthouse"
@@ -35,6 +36,7 @@ export type LandmarkArt =
   | "station"
   | "sleepy-town"
   | "bell-tree"
+  | "sound-garden"
   | "arena";
 
 export interface GameEntry {
@@ -54,7 +56,7 @@ export interface GameEntry {
   // The island's free-practice page, when it isn't `route` (Note Reading).
   practice?: string;
   // The shared library game it is assigned as (games.generator), or null
-  // when it can't be assigned yet (Bell Tree: stage 1, "Assign soon"; Team
+  // when it can't be assigned yet (Bell Tree and Sound Garden: stage 1, "Assign soon"; Team
   // Battle: live, from the teacher's quizzes).
   generator: string | null;
   art: LandmarkArt; // the landmark on the island, and the library preview
@@ -201,6 +203,23 @@ export const GAMES: GameEntry[] = [
     generator: "loud_or_soft",
     art: "sleepy-town",
     spot: 1,
+    isNew: true,
+  },
+  {
+    id: "sound-garden",
+    title: "Sound Garden",
+    description: "Plant note-flowers to compose your own melody, then hear it bloom.",
+    skill: "create",
+    ages: [5, 12],
+    teaches:
+      "Composing (the Create strand): making up melodies by pitch and rhythm, seeing them in real notation as you go, with steps and leaps, rests, question-and-answer phrases, keys, clefs and simple accompaniment.",
+    levels: ["Easy", "Medium", "Hard"],
+    roundLength: "your own melody (2, 4 or 8 bars)",
+    minutes: 8,
+    route: "/games/sound-garden",
+    generator: null,
+    art: "sound-garden",
+    spot: 0,
     isNew: true,
   },
   {
