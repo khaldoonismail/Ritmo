@@ -37,6 +37,7 @@ export type LandmarkArt =
   | "sleepy-town"
   | "bell-tree"
   | "sound-garden"
+  | "bakery"
   | "arena";
 
 export interface GameEntry {
@@ -56,7 +57,7 @@ export interface GameEntry {
   // The island's free-practice page, when it isn't `route` (Note Reading).
   practice?: string;
   // The shared library game it is assigned as (games.generator), or null
-  // when it can't be assigned yet (Bell Tree and Sound Garden: stage 1, "Assign soon"; Team
+  // when it can't be assigned yet (Bell Tree, Sound Garden and Beat Bakery: stage 1, "Assign soon"; Team
   // Battle: live, from the teacher's quizzes).
   generator: string | null;
   art: LandmarkArt; // the landmark on the island, and the library preview
@@ -158,6 +159,23 @@ export const GAMES: GameEntry[] = [
     generator: "rhythm_jump",
     art: "pond",
     spot: 0,
+  },
+  {
+    id: "beat-bakery",
+    title: "Beat Bakery",
+    description: "Bake rhythms: fill each tray with note-cakes that fit the beats exactly.",
+    skill: "rhythm",
+    ages: [5, 11],
+    teaches:
+      "Note values and counting beats: whole, half, quarter, eighth and sixteenth notes, dotted notes and rests as pieces whose width is their length, filling bars of 2/4, 3/4, 4/4 and 6/8, reading and hearing rhythms, and counting 1 & 2 &. US or UK names (quarter note / crotchet).",
+    levels: ["Easy", "Medium", "Hard"],
+    roundLength: "5, 10 or 15 trays",
+    minutes: 5,
+    route: "/games/beat-bakery",
+    generator: null,
+    art: "bakery",
+    spot: 1,
+    isNew: true,
   },
   {
     id: "piano-hop",

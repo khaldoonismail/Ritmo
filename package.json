@@ -23,6 +23,7 @@
     "check:game-registry": "tsx scripts/check-game-registry.ts",
     "check:bell-tree": "tsx scripts/check-bell-tree.ts",
     "check:sound-garden": "tsx scripts/check-sound-garden.ts",
+    "check:beat-bakery": "tsx scripts/check-beat-bakery.ts",
     "check:server-fetch": "tsx --conditions=react-server scripts/check-server-fetch.ts"
   },
   "dependencies": {

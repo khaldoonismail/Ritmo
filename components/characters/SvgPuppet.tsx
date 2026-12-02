@@ -16,6 +16,7 @@ export default function SvgPuppet({
   className,
   style,
   label,
+  hat = false,
 }: {
   choice: CharacterChoice;
   state?: State;
@@ -26,6 +27,8 @@ export default function SvgPuppet({
   className?: string;
   style?: React.CSSProperties;
   label?: string;
+  // A baker's hat on the head (Beat Bakery); it moves with the head.
+  hat?: boolean;
 }) {
   const art = useMemo(() => puppetArt(choice), [choice.kind, choice.skin, choice.outfit]); // eslint-disable-line react-hooks/exhaustive-deps
   const svgRef = useRef<SVGSVGElement>(null);
@@ -95,6 +98,7 @@ export default function SvgPuppet({
               <g key={role} data-role={role}>
                 <g dangerouslySetInnerHTML={{ __html: art.parts[role]! }} />
                 <g data-face="" />
+                {hat && <g data-hat="" dangerouslySetInnerHTML={{ __html: chefHat(choice.kind, art.anchors.top) }} />}
                 <g data-fx="" />
               </g>
             ) : (
@@ -144,4 +148,23 @@ function apply(n: Nodes, art: PuppetArt, p: Pose) {
   rot("armB", p.armB, 0, p.armStretch);
   rot("tail", p.tail);
   rot("head", p.head, p.headY);
+}
+
+// A baker's hat in the character's own units, sitting on the head: centred
+// on the art's "above the head" anchor, pulled down onto the hair.
+const HAT_FIT: Record<CharacterChoice["kind"], { dy: number; scale: number }> = {
+  boy: { dy: 12, scale: 1 },
+  girl: { dy: 12, scale: 1 },
+  cat: { dy: 16, scale: 0.9 },
+  fox: { dy: 24, scale: 0.9 },
+  note: { dy: 16, scale: 0.85 },
+};
+function chefHat(kind: CharacterChoice["kind"], [x, y]: [number, number]): string {
+  const { dy, scale } = HAT_FIT[kind];
+  // Drawn 100 wide and 80 tall with its base at (50, 76).
+  return `<g transform="translate(${x} ${y + dy}) scale(${scale}) translate(-50 -76)" stroke="#2B2745" stroke-width="4" stroke-linejoin="round">
+    <path d="M22 70 V46 C4 44 2 16 24 16 C28 0 54 -4 62 10 C78 0 100 14 86 36 C84 42 80 45 78 46 V70 Z" fill="#FFFFFF"/>
+    <path d="M36 50 V66 M50 48 V66 M64 50 V66" stroke="#E2DACB" stroke-width="3"/>
+    <rect x="18" y="62" width="64" height="16" rx="5" fill="#F4EEE3"/>
+  </g>`;
 }

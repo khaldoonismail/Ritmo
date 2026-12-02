@@ -236,6 +236,29 @@ function SoundGarden() {
   );
 }
 
+// Beat Bakery: a little shop with a striped awning, a cake in the window
+// and a chimney (the oven).
+function Bakery() {
+  return (
+    <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+      <rect x={34} y={-112} width={18} height={34} fill="#C2674C" />
+      <path d="M36,-124 q6,-10 0,-18 M46,-126 q6,-10 0,-18" fill="none" stroke="#B9B3C9" strokeWidth={4} strokeLinecap="round" />
+      <rect x={-64} y={-78} width={128} height={80} rx={6} fill="#FCE3C4" />
+      <path d="M-74,-78 L-64,-104 H64 L74,-78 Z" fill="#FFFFFF" />
+      {[-64, -32, 0, 32].map((x) => (
+        <path key={x} d={`M${x + 4},-104 L${x - 6},-78 H${x + 10} L${x + 18},-104 Z`} fill="#F47C8A" strokeWidth={0} />
+      ))}
+      <path d="M-74,-78 L-64,-104 H64 L74,-78 Z" fill="none" />
+      <path d="M-74,-78 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 20,0" fill="#F47C8A" />
+      <rect x={-50} y={-54} width={56} height={40} rx={4} fill="#BFE6F5" />
+      <rect x={-40} y={-34} width={36} height={20} rx={4} fill="#F7B7C8" strokeWidth={3} />
+      <path d="M-40,-28 q6,6 12,0 q6,6 12,0 q6,6 12,0" fill="none" stroke="#FFFFFF" strokeWidth={3} />
+      <rect x={18} y={-50} width={30} height={52} rx={4} fill="#C98B4F" />
+      <circle cx={42} cy={-22} r={3} fill={INK} strokeWidth={0} />
+    </g>
+  );
+}
+
 function Arena() {
   return (
     <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
@@ -281,6 +304,7 @@ export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   "sleepy-town": SleepyTown,
   "bell-tree": BellTree,
   "sound-garden": SoundGarden,
+  bakery: Bakery,
   arena: Arena,
 };
 
