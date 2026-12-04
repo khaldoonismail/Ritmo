@@ -5,6 +5,7 @@ import { HARD_MELODIES, PIECES } from "@/lib/happyOrSad/pieces";
 import { MELODIES as TRAIN_MELODIES, TRAPS } from "@/lib/fastOrSlow/music";
 import { MELODIES as TOWN_MELODIES } from "@/lib/loudOrSoft/music";
 import { ORIGINALS_CREDIT, PIECES as CIRCUS_PIECES } from "@/lib/rhythmCircus/music";
+import { STAGE_ABOUT, STAGE_CREDITS } from "@/lib/rainbowStage/credits";
 
 // Credits: who made the sounds and music in Ritmo. A server page (no
 // JavaScript sent), built from the games' own music lists, so it always
@@ -53,6 +54,11 @@ const GAMES: { name: string; about: string; tunes: Tune[] }[] = [
     about:
       "Marches and waltzes in 2, 3, 4 and 6/8. Each melody was copied note for note from a public-domain edition on the Mutopia Project (grace notes left out), with our own simple accompaniment. The game also makes its own short original marches and waltzes from patterns.",
     tunes: unique([...CIRCUS_PIECES, ORIGINALS_CREDIT]),
+  },
+  {
+    name: "Rainbow Stage",
+    about: STAGE_ABOUT,
+    tunes: unique(STAGE_CREDITS),
   },
 ];
 

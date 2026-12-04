@@ -39,6 +39,7 @@ export type LandmarkArt =
   | "sound-garden"
   | "bakery"
   | "circus"
+  | "stage"
   | "arena";
 
 export interface GameEntry {
@@ -58,7 +59,7 @@ export interface GameEntry {
   // The island's free-practice page, when it isn't `route` (Note Reading).
   practice?: string;
   // The shared library game it is assigned as (games.generator), or null
-  // when it can't be assigned yet (Bell Tree, Sound Garden, Beat Bakery and Rhythm Circus: stage 1, "Assign soon"; Team
+  // when it can't be assigned yet (Bell Tree, Sound Garden, Beat Bakery, Rhythm Circus and Rainbow Stage: stage 1, "Assign soon"; Team
   // Battle: live, from the teacher's quizzes).
   generator: string | null;
   art: LandmarkArt; // the landmark on the island, and the library preview
@@ -209,6 +210,23 @@ export const GAMES: GameEntry[] = [
     generator: "piano_hop",
     art: "piano-bridge",
     spot: 0,
+  },
+  {
+    id: "rainbow-stage",
+    title: "Rainbow Stage",
+    description: "Play real songs on coloured lanes: boomwhackers, bells, piano, xylophone, recorder or body percussion.",
+    skill: "piano",
+    ages: [5, 12],
+    teaches:
+      "Performing: playing melodies in time from colour lanes and the staff, with bass, chords and rhythm parts for the whole class, on classroom instruments (boomwhackers, handbells, piano, xylophone, glockenspiel, recorder, body percussion).",
+    levels: ["Easy", "Medium", "Hard"],
+    roundLength: "one song (traditional, public domain)",
+    minutes: 4,
+    route: "/games/rainbow-stage",
+    generator: null,
+    art: "stage",
+    spot: 1,
+    isNew: true,
   },
   {
     id: "music-train",

@@ -279,6 +279,29 @@ function Circus() {
   );
 }
 
+// Rainbow Stage: a little concert stage with rainbow lanes on the floor
+// and a curtain arch.
+function Stage() {
+  const lanes = ["#E5484D", "#F28C28", "#F5C518", "#3FAE5A", "#1FA5A0", "#7B5CD6", "#E25C9E"];
+  return (
+    <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+      <path d="M-80,0 L-70,-26 L70,-26 L80,0 Z" fill="#8A5A34" />
+      {lanes.map((c, i) => {
+        const t0 = -70 + i * 20;
+        const b0 = -80 + i * (160 / 7);
+        return <path key={c} d={`M${t0},-26 L${t0 + 20},-26 L${b0 + 160 / 7},0 L${b0},0 Z`} fill={c} strokeWidth={0} />;
+      })}
+      <path d="M-80,0 L-70,-26 L70,-26 L80,0 Z" fill="none" />
+      <rect x={-72} y={-112} width={144} height={86} fill="#2B2150" />
+      <path d="M-72,-112 Q-40,-90 -44,-26 L-72,-26 Z M72,-112 Q40,-90 44,-26 L72,-26 Z" fill="#D63F3A" />
+      <path d="M-84,-112 Q0,-150 84,-112 L84,-100 L-84,-100 Z" fill="#D63F3A" />
+      <path d="M-84,-100 q10,10 21,0 q10,10 21,0 q10,10 21,0 q10,10 21,0 q10,10 21,0 q10,10 21,0 q10,10 21,0 q10,10 21,0" fill="#FFC93D" />
+      <circle cx={0} cy={-122} r={9} fill="#FFD24A" />
+      <path d="M-4,-126 L-4,-114 M-4,-126 L4,-128 L4,-116" fill="none" strokeWidth={2.5} />
+    </g>
+  );
+}
+
 function Arena() {
   return (
     <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
@@ -326,6 +349,7 @@ export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   "sound-garden": SoundGarden,
   bakery: Bakery,
   circus: Circus,
+  stage: Stage,
   arena: Arena,
 };
 

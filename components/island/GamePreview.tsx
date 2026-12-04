@@ -18,7 +18,7 @@ const BG: Record<SkillArea, string> = {
 
 // How fast each landmark bobs: Music Train's and Rhythm Jump's to a
 // quick beat, Sleepy Town's slowly, as if breathing.
-const BOB: Partial<Record<LandmarkArt, number>> = { station: 0.6, pond: 0.75, "sleepy-town": 3.2, "piano-bridge": 1.2, "bell-tree": 1.6, "sound-garden": 1.4, bakery: 1.1, circus: 1.2 };
+const BOB: Partial<Record<LandmarkArt, number>> = { station: 0.6, pond: 0.75, "sleepy-town": 3.2, "piano-bridge": 1.2, "bell-tree": 1.6, "sound-garden": 1.4, bakery: 1.1, circus: 1.2, stage: 1.3 };
 
 export function GamePreview({ game, height }: { game: GameEntry; height: number }) {
   const bob = BOB[game.art] ?? 2.2;

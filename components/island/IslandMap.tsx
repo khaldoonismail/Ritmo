@@ -48,6 +48,7 @@ const ART_TOP: Record<LandmarkArt, number> = {
   "sound-garden": -96,
   bakery: -128,
   circus: -150,
+  stage: -150,
   arena: -150,
 };
 
