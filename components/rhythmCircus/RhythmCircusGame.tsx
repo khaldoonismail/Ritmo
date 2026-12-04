@@ -6,6 +6,7 @@ import SvgPuppet from "@/components/characters/SvgPuppet";
 import type { CharacterChoice, CharacterKind } from "@/components/characters/choice";
 import type { State } from "@/components/characters/pose";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip, levelOptions } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
 import { getAudioContext, playFeedback, unlockNoteAudio } from "@/lib/playNote";
 import { loadCalibration } from "@/lib/rhythmJump";
@@ -33,6 +34,7 @@ import {
   type Answer,
   type Arranged,
   type CircusSettings,
+  type Level,
   type Felt,
   type Round,
 } from "@/lib/rhythmCircus/music";
@@ -57,6 +59,8 @@ interface Props {
   settings: CircusSettings;
   character: CharacterChoice;
   onSettings: () => void;
+  // Starts again at another level (the top-bar level chip).
+  onLevel?: (level: Level) => void;
 }
 
 const ALL_KINDS: CharacterKind[] = ["girl", "fox", "boy", "note", "cat"];
@@ -118,7 +122,7 @@ interface Play {
   bars: number;
 }
 
-export default function RhythmCircusGame({ settings, character, onSettings }: Props) {
+export default function RhythmCircusGame({ settings, character, onSettings, onLevel }: Props) {
   const compact = useShortLandscape();
   const phonePortrait = usePhonePortrait();
   const { w, h } = useViewport();
@@ -602,7 +606,20 @@ export default function RhythmCircusGame({ settings, character, onSettings }: Pr
       {/* top bar */}
       <div style={{ position: "absolute", top: compact ? 8 : 12, left: L.pad, right: L.pad, display: "flex", alignItems: "center", gap: compact ? 8 : 12, zIndex: 8 }}>
         <div style={chip({ background: GOLD })}>🎪 {L.narrow && mode === "march-waltz" ? "March/Waltz" : MODES[mode].label}</div>
-        {!(L.narrow && L.compact) && <div style={chip()}>{LEVELS[level].label}</div>}
+        <LevelChip
+          options={levelOptions(LEVELS)}
+          value={level}
+          onChange={onLevel}
+          inRound={() => phase !== "summary" && (idx > 0 || phase === "act" || finished > 0)}
+          pause={() => {
+            if (!paused && phase !== "summary") stopPlay();
+          }}
+          resume={() => {
+            if (!paused) resume();
+          }}
+          compact={compact}
+          fontSize={L.font}
+        />
         <div style={chip()}>
           {find ? "Piece" : "Round"} {Math.min(idx + 1, total)} of {total}
         </div>

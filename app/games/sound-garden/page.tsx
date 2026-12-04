@@ -118,6 +118,7 @@ export default function SoundGardenPage() {
         }}
         onOpenSaved={openSaved}
         onAccompaniment={(a) => setSettings((s) => ({ ...s, accompaniment: a }))}
+        onLevel={(level) => go(normalizeSettings({ ...settings.song, level }))}
       />
     );
   }

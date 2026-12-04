@@ -39,7 +39,17 @@ export default function NoteRunnerPage() {
 
   if (runKey !== null) {
     return (
-      <NoteRunnerGame key={runKey} config={config} character={runner} autoStart onChangeSettings={() => setRunKey(null)} />
+      <NoteRunnerGame
+        key={runKey}
+        config={config}
+        character={runner}
+        autoStart
+        onChangeSettings={() => setRunKey(null)}
+        onLevel={(level) => {
+          setConfig((c) => ({ ...c, level }));
+          setRunKey(Date.now());
+        }}
+      />
     );
   }
 

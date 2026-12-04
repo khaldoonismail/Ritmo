@@ -49,6 +49,10 @@ export default function PianoHopPage() {
         character={runner}
         autoStart
         onChangeSettings={() => setRunKey(null)}
+        onLevel={(l) => {
+          setLevel(l);
+          setRunKey(Date.now());
+        }}
       />
     );
   }

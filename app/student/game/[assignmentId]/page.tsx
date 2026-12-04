@@ -8,7 +8,7 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { colors } from "@/lib/theme";
 import GamePlayer from "./GamePlayer";
 import { assignmentQuestions } from "@/lib/gameQuestions";
-import { assignmentTitle } from "@/lib/noteReading";
+import { NOTE_READING_GENERATOR, assignmentTitle, normalizeNoteReadingConfig } from "@/lib/noteReading";
 import { isRunnerGenerator, normalizeRunnerSettings } from "@/lib/runnerGames";
 import RunnerPlayer from "./RunnerPlayer";
 import SharedGamePlayer from "./SharedGamePlayer";
@@ -134,6 +134,7 @@ export default async function StudentGamePage({
       questions={questions as Parameters<typeof GamePlayer>[0]["questions"]}
       alreadyCompleted={alreadyCompleted}
       savedScore={progress?.score ?? null}
+      level={game.generator === NOTE_READING_GENERATOR ? { value: normalizeNoteReadingConfig(assignment.game_settings).level } : undefined}
     />
   );
 }

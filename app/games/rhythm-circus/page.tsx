@@ -75,7 +75,19 @@ export default function RhythmCircusPage() {
     setPlaying(Date.now());
   };
 
-  if (playing) return <RhythmCircusGame key={playing} settings={settings} character={runner} onSettings={() => setPlaying(null)} />;
+  if (playing)
+    return (
+      <RhythmCircusGame
+        key={playing}
+        settings={settings}
+        character={runner}
+        onSettings={() => setPlaying(null)}
+        onLevel={(level) => {
+          set({ level });
+          setPlaying(Date.now());
+        }}
+      />
+    );
 
   if (picking) {
     return (

@@ -11,6 +11,7 @@ import {
   configLabel,
   generateFromConfig,
   normalizeNoteReadingConfig,
+  type NoteLevel,
   type NoteReadingConfig,
   type NoteReadingQuestion,
 } from "@/lib/noteReading";
@@ -54,11 +55,17 @@ export default function NoteReadingPracticePage() {
     }
   }, [loaded, config]);
 
-  const play = () => {
+  const play = (cfg: NoteReadingConfig = config) => {
     unlockNoteAudio();
-    setQuestions(generateFromConfig({ ...config, count: PRACTICE_COUNT }));
+    setQuestions(generateFromConfig({ ...cfg, count: PRACTICE_COUNT }));
     setRunKey(Date.now());
     setScreen("game");
+  };
+  // The level chip in the game: start again at another level.
+  const changeLevel = (level: NoteLevel) => {
+    const next = { ...normalizeNoteReadingConfig({ ...config, level }), count: PRACTICE_COUNT };
+    setConfig(next);
+    play(next);
   };
 
   if (screen === "game") {
@@ -70,7 +77,8 @@ export default function NoteReadingPracticePage() {
         questions={questions}
         alreadyCompleted={false}
         savedScore={null}
-        practice={{ onPlayAgain: play, onChangeSettings: () => setScreen("settings") }}
+        practice={{ onPlayAgain: () => play(), onChangeSettings: () => setScreen("settings") }}
+        level={{ value: config.level, onChange: changeLevel }}
       />
     );
   }
@@ -107,7 +115,7 @@ export default function NoteReadingPracticePage() {
 
         <button
           type="button"
-          onClick={play}
+          onClick={() => play()}
           style={{
             fontSize: "1.25rem",
             fontWeight: 900,

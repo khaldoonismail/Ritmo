@@ -141,6 +141,10 @@ export default function RhythmJumpPage() {
         character={runner}
         autoStart
         onChangeSettings={() => setScreen("settings")}
+        onLevel={(l) => {
+          pickPreset(l);
+          setRunKey(Date.now());
+        }}
       />
     );
   }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_CHARACTER, type CharacterChoice } from "@/components/characters/choice";
 import type { State as PuppetState } from "@/components/characters/pose";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip, levelOptions } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
 import { getAudioContext, unlockNoteAudio } from "@/lib/playNote";
 import { colors } from "@/lib/theme";
@@ -88,12 +89,16 @@ export default function MusicTrainGame({
   character = DEFAULT_CHARACTER,
   autoStart = false,
   onChangeSettings,
+  onLevel,
   onRunStart,
   onRunEnd,
   exitLabel = "Change settings",
   endNote,
 }: {
   level: TrainLevel;
+  // Starts again at another level (the top-bar level chip). Left out on
+  // homework: the teacher chose the level, so the chip is locked.
+  onLevel?: (level: TrainLevel) => void;
   italian: boolean;
   character?: CharacterChoice;
   autoStart?: boolean;
@@ -557,6 +562,15 @@ export default function MusicTrainGame({
           </div>
         </div>
         <div style={{ display: "flex", gap: "0.5rem", pointerEvents: "auto" }}>
+          <LevelChip
+            options={levelOptions(LEVELS)}
+            value={level}
+            onChange={onLevel}
+            inRound={() => phaseRef.current === "playing" || phaseRef.current === "paused"}
+            pause={pause}
+            resume={resume}
+            compact={compact}
+          />
           {phase === "playing" && <PauseButton onClick={pause} compact={compact} />}
           <ExitButton onClick={exit.ask} compact={compact} />
         </div>
@@ -571,8 +585,8 @@ export default function MusicTrainGame({
             left: "50%",
             transform: "translateX(-50%)",
             width: "max-content",
-            maxWidth: compact ? "calc(100vw - 250px)" : w < 620 ? "calc(100vw - 24px)" : "calc(100vw - 320px)",
-            marginTop: !compact && w < 620 ? 112 : 0,
+            maxWidth: compact ? "calc(100vw - 400px)" : w < 820 ? "calc(100vw - 24px)" : "calc(100vw - 450px)", // clear of the level chip and buttons
+            marginTop: !compact && w < 820 ? 112 : 0,
             background: colors.white,
             borderRadius: compact ? 18 : 22,
             padding: compact ? "8px 14px" : "14px 20px",

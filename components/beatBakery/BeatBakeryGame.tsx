@@ -5,6 +5,7 @@ import SvgPuppet from "@/components/characters/SvgPuppet";
 import type { CharacterChoice, CharacterKind } from "@/components/characters/choice";
 import type { State } from "@/components/characters/pose";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip, levelOptions } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
 import { getAudioContext, unlockNoteAudio } from "@/lib/playNote";
 import {
@@ -42,6 +43,7 @@ import {
   usedTicks,
   wrongPieces,
   type BakerySettings,
+  type Level,
   type Meter,
   type MissingQuestion,
   type PieceId,
@@ -94,6 +96,8 @@ interface Props {
   settings: BakerySettings;
   character: CharacterChoice;
   onSettings: () => void;
+  // Starts again at another level (the top-bar level chip).
+  onLevel?: (level: Level) => void;
 }
 
 function useViewport() {
@@ -107,7 +111,7 @@ function useViewport() {
   return vp;
 }
 
-export default function BeatBakeryGame({ settings, character, onSettings }: Props) {
+export default function BeatBakeryGame({ settings, character, onSettings, onLevel }: Props) {
   const compact = useShortLandscape();
   const phonePortrait = usePhonePortrait();
   const { w, h } = useViewport();
@@ -841,11 +845,19 @@ export default function BeatBakeryGame({ settings, character, onSettings }: Prop
         <Chip compact={compact} bg="#FFE3B0">
           {MODES[mode].label}
         </Chip>
-        {!compact && (
-          <Chip compact={compact}>
-            {L.narrowBar ? meter : `${LEVELS[settings.level].label} · ${meter}`}
-          </Chip>
-        )}
+        <LevelChip
+          options={levelOptions(LEVELS)}
+          value={settings.level}
+          onChange={onLevel}
+          inRound={() => phase !== "summary" && (results.length > 0 || tray.length > 0 || baked > 0)}
+          pause={() => {
+            if (phase === "baking") setPhase("build");
+            stopPlayback();
+          }}
+          compact={compact}
+          fontSize={compact ? 15 : 17}
+        />
+        {!compact && <Chip compact={compact}>{meter}</Chip>}
         <div
           style={{
             flex: 1,

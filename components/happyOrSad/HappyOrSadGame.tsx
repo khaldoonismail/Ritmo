@@ -11,6 +11,7 @@ import {
   FINISH_DELAY_MS,
   FIRST_PIECE_DELAY_MS,
   GAP_MS,
+  HAPPY_OR_SAD_LEVELS,
   HOLD_RIGHT_MS,
   HOLD_WRONG_MS,
   ROUND_LENGTH,
@@ -24,6 +25,7 @@ import { PiecePlayer } from "./player";
 import { signImage } from "./icons";
 import { usePianoSamples } from "@/lib/usePianoSamples";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip } from "@/components/LevelChip";
 
 // Happy or Sad ("Weather Village"): a short piece plays; the child taps
 // ☀️ Sun (happy / major) or 🌧️ Cloud (sad / minor). Right: the village's
@@ -50,12 +52,16 @@ export default function HappyOrSadGame({
   character = DEFAULT_CHARACTER,
   autoStart = false,
   onChangeSettings,
+  onLevel,
   onRunStart,
   onRunEnd,
   exitLabel = "Change settings",
   endNote,
 }: {
   level: HappyOrSadLevel;
+  // Starts again at another level (the top-bar level chip). Left out on
+  // homework: the teacher chose the level, so the chip is locked.
+  onLevel?: (level: HappyOrSadLevel) => void;
   labels: Labels;
   character?: CharacterChoice;
   autoStart?: boolean;
@@ -473,6 +479,15 @@ export default function HappyOrSadGame({
               )}
             </div>
             <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
+              <LevelChip
+                options={HAPPY_OR_SAD_LEVELS}
+                value={level}
+                onChange={onLevel}
+                inRound={() => phaseRef.current === "playing" || phaseRef.current === "paused"}
+                pause={pause}
+                resume={resume}
+                compact={compact}
+              />
               {phase === "playing" && (
                 <PauseButton onClick={pause} compact={compact} />
               )}
@@ -491,7 +506,7 @@ export default function HappyOrSadGame({
               transform: "translateX(-50%)",
               height: compact ? 44 : undefined,
               boxSizing: "border-box",
-              maxWidth: compact ? "calc(100vw - 282px)" : "calc(100vw - 24px)",
+              maxWidth: compact ? "calc(100vw - 400px)" : "calc(100vw - 24px)", // clear of the level chip and buttons
               background: colors.white,
               borderRadius: compact ? 999 : radius.card,
               padding: compact ? "0 4px 0 10px" : "8px 10px 8px 14px",

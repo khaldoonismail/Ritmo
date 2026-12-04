@@ -38,7 +38,17 @@ export default function UpOrDownPage() {
 
   if (runKey !== null) {
     return (
-      <UpOrDownGame key={runKey} level={level} character={runner} autoStart onChangeSettings={() => setRunKey(null)} />
+      <UpOrDownGame
+        key={runKey}
+        level={level}
+        character={runner}
+        autoStart
+        onChangeSettings={() => setRunKey(null)}
+        onLevel={(l) => {
+          setLevel(l);
+          setRunKey(Date.now());
+        }}
+      />
     );
   }
 

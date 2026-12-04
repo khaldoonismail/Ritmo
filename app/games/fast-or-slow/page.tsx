@@ -51,7 +51,13 @@ export default function FastOrSlowPage() {
   };
 
   if (playing) {
-    return <MusicTrainGame key={runKey} level={level} italian={italian} character={runner} autoStart onChangeSettings={() => setPlaying(false)} />;
+    return <MusicTrainGame key={runKey} level={level} italian={italian} character={runner} autoStart
+        onChangeSettings={() => setPlaying(false)}
+        onLevel={(l) => {
+          setLevel(l);
+          setRunKey(Date.now());
+        }}
+      />;
   }
 
   if (picking) {

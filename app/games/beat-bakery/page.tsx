@@ -96,7 +96,19 @@ export default function BeatBakeryPage() {
     setPlaying(Date.now());
   };
 
-  if (playing) return <BeatBakeryGame key={playing} settings={settings} character={runner} onSettings={() => setPlaying(null)} />;
+  if (playing)
+    return (
+      <BeatBakeryGame
+        key={playing}
+        settings={settings}
+        character={runner}
+        onSettings={() => setPlaying(null)}
+        onLevel={(level) => {
+          set({ level });
+          setPlaying(Date.now());
+        }}
+      />
+    );
 
   if (picking) {
     return (

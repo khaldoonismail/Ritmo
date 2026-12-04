@@ -22,6 +22,8 @@ import { detectQuality } from "./quality";
 import { RunnerMusic, loadMusicOn, saveMusicOn } from "./music";
 import { usePianoSamples } from "@/lib/usePianoSamples";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { EASY_MEDIUM_HARD, LevelChip } from "@/components/LevelChip";
+import type { NoteLevel } from "@/lib/noteReading";
 
 // One Note Runner run: the 3D road (RunnerEngine), the note card, the HUD
 // and the controls. The whole run happens in the browser; `onRunEnd` gets
@@ -49,6 +51,7 @@ export default function NoteRunnerGame({
   character = DEFAULT_CHARACTER,
   autoStart = false,
   onChangeSettings,
+  onLevel,
   onRunStart,
   onRunEnd,
   exitLabel = "Change settings",
@@ -61,6 +64,9 @@ export default function NoteRunnerGame({
   // this component already unlocked audio).
   autoStart?: boolean;
   onChangeSettings: () => void;
+  // Starts again at another level (the top-bar level chip). Left out on
+  // homework: the teacher chose the level, so the chip is locked.
+  onLevel?: (level: NoteLevel) => void;
   // Called as each run starts (an assigned game asks the server for a run
   // id here) and when it ends: the last heart lost, or Quit with answers.
   onRunStart?: () => void;
@@ -421,8 +427,19 @@ export default function NoteRunnerGame({
           zIndex: 2,
         }}
       >
-        <div style={hudPill}>
-          <span aria-label={`${stats.lives} lives left`}>{hearts}</span>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
+          <div style={hudPill}>
+            <span aria-label={`${stats.lives} lives left`}>{hearts}</span>
+          </div>
+          <LevelChip
+            options={EASY_MEDIUM_HARD}
+            value={config.level}
+            onChange={onLevel}
+            inRound={() => phaseRef.current === "playing" || phaseRef.current === "paused"}
+            pause={pause}
+            resume={resume}
+            compact={compact}
+          />
         </div>
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
           <div style={{ ...hudPill, flexDirection: "column", alignItems: "flex-end", gap: 0 }}>
@@ -467,7 +484,7 @@ export default function NoteRunnerGame({
             top: "max(8px, env(safe-area-inset-top))",
             left: "50%",
             transform: "translateX(-50%)",
-            maxWidth: "calc(100vw - 382px)",
+            maxWidth: "calc(100vw - 430px)", // clear of the hearts + level chip and the buttons
             height: 44,
             boxSizing: "border-box",
             background: colors.white,

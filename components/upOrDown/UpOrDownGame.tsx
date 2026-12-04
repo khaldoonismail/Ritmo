@@ -25,6 +25,7 @@ import { detectQuality } from "@/components/noteRunner/quality";
 import { ForkEngine } from "./ForkEngine";
 import { usePianoSamples } from "@/lib/usePianoSamples";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip, levelOptions } from "@/components/LevelChip";
 
 // One run of Up or Down: the 3D road (ForkEngine), the listening card, the
 // HUD and the controls. Ear only: no staff and no note names.
@@ -69,12 +70,16 @@ export default function UpOrDownGame({
   character = DEFAULT_CHARACTER,
   autoStart = false,
   onChangeSettings,
+  onLevel,
   onRunStart,
   onRunEnd,
   exitLabel = "Change level",
   endNote,
 }: {
   level: UpOrDownLevel;
+  // Starts again at another level (the top-bar level chip). Left out on
+  // homework: the teacher chose the level, so the chip is locked.
+  onLevel?: (level: UpOrDownLevel) => void;
   // The runner the child picked.
   character?: CharacterChoice;
   autoStart?: boolean;
@@ -488,8 +493,19 @@ export default function UpOrDownGame({
           zIndex: 2,
         }}
       >
-        <div style={hudPill}>
-          <span aria-label={`${stats.lives} lives left`}>{hearts}</span>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
+          <div style={hudPill}>
+            <span aria-label={`${stats.lives} lives left`}>{hearts}</span>
+          </div>
+          <LevelChip
+            options={levelOptions(LEVELS)}
+            value={level}
+            onChange={onLevel}
+            inRound={() => phaseRef.current === "playing" || phaseRef.current === "paused"}
+            pause={pause}
+            resume={resume}
+            compact={compact}
+          />
         </div>
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
           <div style={{ ...hudPill, flexDirection: "column", alignItems: "flex-end", gap: 0 }}>
@@ -518,7 +534,7 @@ export default function UpOrDownGame({
             top: "max(8px, env(safe-area-inset-top))",
             left: "50%",
             transform: "translateX(-50%)",
-            maxWidth: "calc(100vw - 302px)",
+            maxWidth: "calc(100vw - 410px)", // clear of the hearts + level chip and the buttons
             height: 44,
             boxSizing: "border-box",
             background: colors.white,

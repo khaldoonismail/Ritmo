@@ -5,6 +5,7 @@ import SvgPuppet from "@/components/characters/SvgPuppet";
 import type { CharacterChoice } from "@/components/characters/choice";
 import type { State } from "@/components/characters/pose";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip, levelOptions } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
 import { getAudioContext, playPianoMidi, schedulePianoTone, unlockNoteAudio } from "@/lib/playNote";
 import {
@@ -31,6 +32,7 @@ import {
   type Accompaniment,
   type ChallengeId,
   type GNote,
+  type GardenLevel,
   type NameStyle,
   type Song,
   type SongSettings,
@@ -63,6 +65,8 @@ interface Props {
   onChangeSettings: () => void;
   onOpenSaved: (m: SavedMelody) => void;
   onAccompaniment: (a: Accompaniment) => void;
+  // A fresh garden at another level (the top-bar level chip).
+  onLevel?: (level: GardenLevel) => void;
 }
 
 interface Playback {
@@ -82,7 +86,7 @@ interface Playback {
 const BACKING_LABEL: Record<Accompaniment, string> = { none: "Off", drone: "Drone", chords: "Chords" };
 const NEXT_BACKING: Record<Accompaniment, Accompaniment> = { none: "drone", drone: "chords", chords: "none" };
 
-export default function SoundGardenGame({ settings, accompaniment, names, character, start, onChangeSettings, onOpenSaved, onAccompaniment }: Props) {
+export default function SoundGardenGame({ settings, accompaniment, names, character, start, onChangeSettings, onOpenSaved, onAccompaniment, onLevel }: Props) {
   const compact = useShortLandscape();
   const phonePortrait = usePhonePortrait();
   const [size, setSize] = useState({ w: 1024, h: 768 });
@@ -397,6 +401,19 @@ export default function SoundGardenGame({ settings, accompaniment, names, charac
     setPaused(true);
   };
   const exit = useGameExit({ pause: stop, inRun: () => dirty && songRef.current.notes.length > 0 });
+  // The level chip: top right on tablets, under ⏸ ✕ in the phone column.
+  const levelChip = (inColumn: boolean) => (
+    <LevelChip
+      options={levelOptions(LEVELS)}
+      value={settings.level}
+      onChange={onLevel}
+      inRound={() => dirty && songRef.current.notes.length > 0}
+      restartNote="A new melody starts. Save this one first to keep it."
+      pause={stop}
+      compact={compact}
+      style={inColumn ? { width: "100%", height: 40, flex: "0 0 auto" } : undefined}
+    />
+  );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (exit.askingRef.current || paused || panel === "save") return;
@@ -716,6 +733,7 @@ export default function SoundGardenGame({ settings, accompaniment, names, charac
           </div>
           <div style={L.narrow ? { position: "absolute", left: L.pad, right: L.pad, top: L.pad + 58, display: "flex", justifyContent: "center" } : { position: "absolute", left: L.hudMid, top: L.pad, transform: "translateX(-50%)", maxWidth: L.hudMidMax }}>{challengeCard}</div>
           <div style={{ position: "absolute", right: L.pad, top: L.pad, display: "flex", gap: 10 }}>
+            {levelChip(false)}
             <PauseButton onClick={pause} />
             <ExitButton onClick={exit.ask} />
           </div>
@@ -749,6 +767,7 @@ export default function SoundGardenGame({ settings, accompaniment, names, charac
             <PauseButton onClick={pause} compact />
             <ExitButton onClick={exit.ask} compact />
           </div>
+          {levelChip(true)}
           <PlayButton playing={playing} onClick={() => (playing ? stop() : play())} compact />
           <div style={{ display: "flex", gap: 6 }}>
             <ToolButton label="Stop" icon="■" onClick={stop} disabled={!playing} compact />
@@ -952,7 +971,7 @@ function layoutFor(w: number, h: number, compact: boolean, nRows: number, s: Son
   const charY = portrait ? staffY - charBand - 2 : stripY + stripH - charH - 4;
   const railTop = compact ? pad : gy0 - frameTop;
   const hudLeftEnd = pad + 420;
-  const hudRightStart = w - pad - 110;
+  const hudRightStart = w - pad - 220; // level chip, ⏸ and ✕
   return {
     narrow, pad, railW, railCols, toolH, tagW, rightW, gx0, gardenW, viewBars, gy0, frameTop, frameBottom, rowH, bedH,
     stripH, stripY, space, staffH, staffY, staffX, staffW, ctrlH, charX, charY, charW: cw, charH, railTop,

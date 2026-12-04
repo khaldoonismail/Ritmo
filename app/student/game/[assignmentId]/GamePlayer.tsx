@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
 import NoteStaff from "@/components/NoteStaff";
-import { isNoteSpec } from "@/lib/noteReading";
+import { isNoteSpec, type NoteLevel } from "@/lib/noteReading";
 import { playNote } from "@/lib/playNote";
 import { usePianoSamples } from "@/lib/usePianoSamples";
 import { ExitButton, LeaveConfirm, STUDENT_HOME, useGameExit } from "@/components/GameExit";
+import { EASY_MEDIUM_HARD, LevelChip } from "@/components/LevelChip";
 
 type MediaType = "text" | "image" | "video" | "audio" | "note";
 
@@ -44,6 +45,7 @@ export default function GamePlayer({
   alreadyCompleted,
   savedScore,
   practice,
+  level,
 }: {
   assignmentId: string;
   title: string;
@@ -51,6 +53,10 @@ export default function GamePlayer({
   alreadyCompleted: boolean;
   savedScore: number | null;
   practice?: { onPlayAgain: () => void; onChangeSettings: () => void };
+  // Note Reading's level, for the level chip next to ✕. `onChange` (free
+  // practice) starts again at another level; homework leaves it out, so the
+  // chip is locked (the teacher chose the level). Other quizzes: no chip.
+  level?: { value: NoteLevel; onChange?: (level: NoteLevel) => void };
 }) {
   const [started, setStarted] = useState(!!practice);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -264,7 +270,18 @@ export default function GamePlayer({
           <span style={{ fontWeight: 700, opacity: 0.85 }}>
             Question {currentIndex + 1} / {questions.length}
           </span>
-          <ExitButton onClick={exit.ask} dark />
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            {level && (
+              <LevelChip
+                options={EASY_MEDIUM_HARD}
+                value={level.value}
+                onChange={level.onChange}
+                inRound={() => currentIndex > 0 || selected !== null}
+                dark
+              />
+            )}
+            <ExitButton onClick={exit.ask} dark />
+          </div>
         </div>
 
         <div

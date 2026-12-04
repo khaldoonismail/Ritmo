@@ -5,6 +5,7 @@ import SvgPuppet from "@/components/characters/SvgPuppet";
 import { DEFAULT_CHARACTER, type CharacterChoice } from "@/components/characters/choice";
 import type { State as PuppetState } from "@/components/characters/pose";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip, levelOptions } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
 import { getAudioContext, unlockNoteAudio } from "@/lib/playNote";
 import { colors } from "@/lib/theme";
@@ -110,6 +111,7 @@ export default function RhythmJumpGame({
   character = DEFAULT_CHARACTER,
   autoStart = false,
   onChangeSettings,
+  onLevel,
   onRunStart,
   onRunEnd,
   exitLabel = "Change settings",
@@ -117,6 +119,10 @@ export default function RhythmJumpGame({
 }: {
   // How fast and forgiving it plays (a custom choice's nearest level).
   level: RhythmLevel;
+  // Starts again at another level (the top-bar level chip; a custom choice
+  // shows "Custom" until a level is picked). Left out on homework: the
+  // teacher chose the level, so the chip is locked.
+  onLevel?: (level: RhythmLevel) => void;
   // The teacher's own rhythm choice; null = the level's own patterns.
   custom?: RhythmChoice | null;
   mode: RhythmMode;
@@ -672,16 +678,30 @@ export default function RhythmJumpGame({
           zIndex: 3,
         }}
       >
-        <div style={{ ...hudPill, flexDirection: "column", alignItems: "flex-start", gap: 0 }} aria-label={`Pattern ${index + 1} of ${PATTERNS_PER_ROUND}`}>
-          <span style={{ fontSize: compact ? "0.95rem" : "1.05rem" }}>
-            🐸 {Math.min(index + 1, PATTERNS_PER_ROUND)} / {PATTERNS_PER_ROUND}
-          </span>
-          {!compact && (
-            <span style={{ fontSize: "0.72rem", fontWeight: 800, opacity: 0.6 }}>
-              {MODE_LABELS[mode]} · {levelLabel}
-              {ahead ? " · Practice" : ""}
+        {/* Left: where we are, and the level chip under it (the notation
+            card is wide, so the chip stays out of the middle). */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
+          <div style={{ ...hudPill, flexDirection: "column", alignItems: "flex-start", gap: 0 }} aria-label={`Pattern ${index + 1} of ${PATTERNS_PER_ROUND}`}>
+            <span style={{ fontSize: compact ? "0.95rem" : "1.05rem" }}>
+              🐸 {Math.min(index + 1, PATTERNS_PER_ROUND)} / {PATTERNS_PER_ROUND}
             </span>
-          )}
+            {!compact && (
+              <span style={{ fontSize: "0.72rem", fontWeight: 800, opacity: 0.6 }}>
+                {MODE_LABELS[mode]} · {levelLabel}
+                {ahead ? " · Practice" : ""}
+              </span>
+            )}
+          </div>
+          <LevelChip
+            options={levelOptions(LEVELS)}
+            value={level}
+            label={custom ? "Custom" : undefined}
+            onChange={onLevel}
+            inRound={() => phaseRef.current === "playing" || phaseRef.current === "paused"}
+            pause={pause}
+            resume={resume}
+            compact={compact}
+          />
         </div>
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
           {phase === "playing" && <PauseButton onClick={pause} compact={compact} />}

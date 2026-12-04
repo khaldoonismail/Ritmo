@@ -100,6 +100,10 @@ export default function BellTreePage() {
         character={runner}
         autoStart
         onChangeSettings={() => setPlaying(false)}
+        onLevel={(level) => {
+          set({ level });
+          setRunKey(Date.now());
+        }}
       />
     );
   }

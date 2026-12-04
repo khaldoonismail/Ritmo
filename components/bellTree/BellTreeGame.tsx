@@ -5,6 +5,7 @@ import SvgPuppet from "@/components/characters/SvgPuppet";
 import { DEFAULT_CHARACTER, type CharacterChoice } from "@/components/characters/choice";
 import type { State as PuppetState } from "@/components/characters/pose";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip, levelOptions } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
 import { getAudioContext, playFeedback, playPianoMidi, unlockNoteAudio } from "@/lib/playNote";
 import { colors } from "@/lib/theme";
@@ -54,6 +55,7 @@ export default function BellTreeGame({
   character = DEFAULT_CHARACTER,
   autoStart = false,
   onChangeSettings,
+  onLevel,
   exitLabel = "Change settings",
 }: {
   level: BellLevel;
@@ -63,6 +65,8 @@ export default function BellTreeGame({
   character?: CharacterChoice;
   autoStart?: boolean;
   onChangeSettings: () => void;
+  // Starts again at another level (the top-bar level chip).
+  onLevel?: (level: BellLevel) => void;
   exitLabel?: string;
 }) {
   const compact = useShortLandscape();
@@ -480,6 +484,15 @@ export default function BellTreeGame({
           </div>
         </div>
         <div style={{ display: "flex", gap: "0.5rem", pointerEvents: "auto" }}>
+          <LevelChip
+            options={levelOptions(LEVELS)}
+            value={level}
+            onChange={onLevel}
+            inRound={() => phaseRef.current === "playing" || phaseRef.current === "paused"}
+            pause={pause}
+            resume={resume}
+            compact={compact}
+          />
           {phase === "playing" && <PauseButton onClick={pause} compact={compact} />}
           <ExitButton onClick={exit.ask} compact={compact} />
         </div>
@@ -494,7 +507,7 @@ export default function BellTreeGame({
             left: "50%",
             transform: "translateX(-50%)",
             width: "max-content",
-            maxWidth: compact ? "calc(100vw - 250px)" : w < 820 ? "calc(100vw - 24px)" : "calc(100vw - 320px)",
+            maxWidth: compact ? "calc(100vw - 400px)" : w < 820 ? "calc(100vw - 24px)" : "calc(100vw - 450px)", // clear of the level chip and buttons
             marginTop: !compact && w < 820 ? 104 : 0,
             background: colors.white,
             color: colors.textPrimary,

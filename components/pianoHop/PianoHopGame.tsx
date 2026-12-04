@@ -26,6 +26,7 @@ import { PianoEngine } from "./PianoEngine";
 import { playKey } from "./sound";
 import { usePianoSamples } from "@/lib/usePianoSamples";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { LevelChip, levelOptions } from "@/components/LevelChip";
 
 // One Piano Hop game: the 3D keyboard (PianoEngine), the name card with
 // its countdown, the HUD and the controls. The card shows a note name;
@@ -57,12 +58,16 @@ export default function PianoHopGame({
   character = DEFAULT_CHARACTER,
   autoStart = false,
   onChangeSettings,
+  onLevel,
   onRunStart,
   onRunEnd,
   exitLabel = "Change settings",
   endNote,
 }: {
   level: PianoLevel;
+  // Starts again at another level (the top-bar level chip). Left out on
+  // homework: the teacher chose the level, so the chip is locked.
+  onLevel?: (level: PianoLevel) => void;
   naming: NamingSystem;
   character?: CharacterChoice;
   autoStart?: boolean;
@@ -507,8 +512,19 @@ export default function PianoHopGame({
           zIndex: 2,
         }}
       >
-        <div style={hudPill}>
-          <span aria-label={`${stats.lives} lives left`}>{hearts}</span>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
+          <div style={hudPill}>
+            <span aria-label={`${stats.lives} lives left`}>{hearts}</span>
+          </div>
+          <LevelChip
+            options={levelOptions(PIANO_LEVELS)}
+            value={level}
+            onChange={onLevel}
+            inRound={() => phaseRef.current === "playing" || phaseRef.current === "paused"}
+            pause={pause}
+            resume={resume}
+            compact={compact}
+          />
         </div>
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
           <div style={{ ...hudPill, flexDirection: "column", alignItems: "flex-end", gap: 0 }}>
@@ -544,7 +560,7 @@ export default function PianoHopGame({
               top: "max(8px, env(safe-area-inset-top))",
               left: "50%",
               transform: "translateX(-50%)",
-              maxWidth: "calc(100vw - 352px)",
+              maxWidth: "calc(100vw - 430px)", // clear of the hearts + level chip and the buttons
               height: 44,
               boxSizing: "border-box",
               background: colors.white,

@@ -87,7 +87,13 @@ export default function LoudOrSoftPage() {
   };
 
   if (screen === "game") {
-    return <SleepyTownGame key={runKey} level={level} markings={markings} character={runner} autoStart onChangeSettings={() => setScreen("settings")} />;
+    return <SleepyTownGame key={runKey} level={level} markings={markings} character={runner} autoStart
+        onChangeSettings={() => setScreen("settings")}
+        onLevel={(l) => {
+          setLevel(l);
+          setRunKey(Date.now());
+        }}
+      />;
   }
 
   if (screen === "volume") {
