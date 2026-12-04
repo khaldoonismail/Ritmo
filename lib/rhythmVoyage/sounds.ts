@@ -1,54 +1,48 @@
-import type { SoundId, StopId } from "./rhythms";
+import type { SampleSetId } from "@/lib/instrumentSamples";
+import type { SoundId } from "./rhythms";
 
-// Rhythm Voyage's sounds and their credits. Stage 1 uses no recordings at
-// all: every drum is synthesised in the browser (Web Audio, made for
-// Ritmo), so there is no sample licence to follow. Each instrument says
-// how its two strokes are made; the Credits page lists them.
+// Rhythm Voyage's sounds and their credits. Every stroke is a recording of
+// the real instrument (or, where no free recording exists, the nearest one,
+// said so below), from CC0 or MIT sources; licences in
+// public/sounds/instruments/CREDITS.md. Until a recording loads, the game
+// synthesises the stroke (components/rhythmVoyage/audio.ts).
 
 export interface SoundInfo {
   id: SoundId;
   name: string;
   low: string; // the Dum / boom stroke
   high: string; // the Tak / chick stroke
+  sets: SampleSetId[]; // the sample sets it plays (lib/sampleSets.ts)
   credit: string;
 }
 
-export const SYNTH_CREDIT = "Synthesised in the browser for Ritmo (Web Audio); no recordings used";
+export const VCSL = "Versilian Community Sample Library (VCSL), Versilian Studios, CC0";
+export const VSCO = "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), CC0";
+export const FLUID = "FluidR3_GM SoundFont, Frank Wen, MIT licence";
+export const freesound = (who: string, ids: string) => `Freesound, ${who} (${ids}), CC0`;
 
 export const SOUNDS: Record<SoundId, SoundInfo> = {
-  darbuka: { id: "darbuka", name: "Darbuka", low: "a deep falling tone with a soft thump", high: "a short, bright click of filtered noise", credit: SYNTH_CREDIT },
-  riq: { id: "riq", name: "Riq", low: "a round skin tone", high: "a skin tap with jingles (high noise)", credit: SYNTH_CREDIT },
-  daff: { id: "daff", name: "Frame drum", low: "a low, open skin tone", high: "a dry slap near the rim", credit: SYNTH_CREDIT },
-  claves: { id: "claves", name: "Claves", low: "a wooden click", high: "a wooden click", credit: SYNTH_CREDIT },
-  paila: { id: "paila", name: "Paila", low: "a ringing metal-shell drum", high: "a rim click", credit: SYNTH_CREDIT },
-  bass: { id: "bass", name: "Double bass", low: "a plucked low string", high: "a plucked low string", credit: SYNTH_CREDIT },
-  kit: { id: "kit", name: "Drum kit", low: "a bass drum (falling sine)", high: "a snare / cymbal (noise)", credit: SYNTH_CREDIT },
-  surdo: { id: "surdo", name: "Surdo", low: "a very deep drum", high: "a slightly higher deep drum", credit: SYNTH_CREDIT },
-  taiko: { id: "taiko", name: "Taiko", low: "a big, deep boom", high: "a rim tap", credit: SYNTH_CREDIT },
-  bell: { id: "bell", name: "Iron bell", low: "a ringing metal tone", high: "a ringing metal tone", credit: SYNTH_CREDIT },
-  tabla: { id: "tabla", name: "Tabla", low: "the low drum's bending boom with the ringing high drum", high: "the high drum's ringing tone alone", credit: SYNTH_CREDIT },
+  darbuka: { id: "darbuka", name: "Darbuka", low: "a recorded Dum (centre of the skin)", high: "a recorded Tak (the rim)", sets: ["darbuka"], credit: VCSL },
+  riq: { id: "riq", name: "Riq", low: "a small frame drum's skin with the jingles", high: "a tambourine's jingles (the nearest free recording to a riq)", sets: ["riq"], credit: VCSL },
+  daff: { id: "daff", name: "Frame drum", low: "a bendir's düm", high: "a bendir's tek", sets: ["daff"], credit: freesound("barisbozkurt, CompMusic project, played by Eren Ergen", "#140291") },
+  claves: { id: "claves", name: "Claves", low: "claves", high: "claves", sets: ["claves"], credit: VCSL },
+  paila: { id: "paila", name: "Paila", low: "the timbales' low drum (hembra)", high: "a rimshot", sets: ["paila"], credit: freesound("Sassaby", "#533094, #533095, #533089") },
+  bass: { id: "bass", name: "Double bass", low: "a plucked double bass (E)", high: "a plucked double bass (E)", sets: ["bass"], credit: VSCO },
+  kit: { id: "kit", name: "Drum kit", low: "a bass drum", high: "a snare drum with a closed hi-hat", sets: ["kit"], credit: VCSL },
+  surdo: { id: "surdo", name: "Surdo", low: "a deep surdo hit", high: "the same hit, a little higher (the answering drum)", sets: ["surdo"], credit: freesound("Sassaby", "#511275") },
+  taiko: { id: "taiko", name: "Taiko", low: "a taiko's don", high: "a stick on a drum's rim (ka)", sets: ["taiko"], credit: `${FLUID} (taiko); ${VCSL} (rim)` },
+  bell: { id: "bell", name: "Iron bell", low: "an agogô bell's low bell (the nearest free recording to a gankogui)", high: "its high bell", sets: ["bell"], credit: VCSL },
+  tabla: { id: "tabla", name: "Tabla", low: "the bayan's ke with the dayan's ringing tun (no free recording of an open ge exists)", high: "the dayan's na", sets: ["tabla"], credit: freesound("mmiron, \u201ctabla bols\u201d pack", "#130419, #130421, #130423, #130429") },
 };
 
-// The optional backing: a soft drone (and a quiet pulse) per region, made
-// up for Ritmo. Root note (MIDI) and the interval above it.
-export interface Backing {
-  root: number;
-  above: number; // semitones
-  colour: "warm" | "bright" | "hollow";
-  credit: string;
-}
-export const BACKING_CREDIT = "Ritmo original (a drone made for Ritmo, synthesised)";
-export const BACKINGS: Record<StopId, Backing> = {
-  egypt: { root: 50, above: 7, colour: "warm", credit: BACKING_CREDIT },
-  gulf: { root: 48, above: 7, colour: "warm", credit: BACKING_CREDIT },
-  syria: { root: 50, above: 7, colour: "warm", credit: BACKING_CREDIT },
-  turkey: { root: 52, above: 7, colour: "warm", credit: BACKING_CREDIT },
-  cuba: { root: 48, above: 4, colour: "bright", credit: BACKING_CREDIT },
-  usa: { root: 45, above: 7, colour: "bright", credit: BACKING_CREDIT },
-  brazil: { root: 50, above: 4, colour: "bright", credit: BACKING_CREDIT },
-  argentina: { root: 45, above: 3, colour: "warm", credit: BACKING_CREDIT },
-  jamaica: { root: 47, above: 4, colour: "bright", credit: BACKING_CREDIT },
-  japan: { root: 50, above: 5, colour: "hollow", credit: BACKING_CREDIT },
-  westafrica: { root: 48, above: 7, colour: "hollow", credit: BACKING_CREDIT },
-  india: { root: 49, above: 7, colour: "warm", credit: BACKING_CREDIT },
-};
+// The optional Play Along backing band (lib/rhythmVoyage/backing.ts):
+// Ritmo original parts, played on these recordings.
+export const BACKING_CREDIT = "Ritmo original parts (composed for Ritmo), played on recorded instruments";
+export const BACKING_SOUNDS: { name: string; credit: string }[] = [
+  { name: "Double bass (pizzicato)", credit: VSCO },
+  { name: "Psaltery, plucked (for the qanun-style lazma)", credit: VCSL },
+  { name: "Balafon", credit: VCSL },
+  { name: "Nylon-string guitar", credit: FLUID },
+  { name: "Koto", credit: FLUID },
+  { name: "Sitar strings (for the tanpura-style drone)", credit: FLUID },
+];

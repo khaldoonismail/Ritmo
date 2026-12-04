@@ -38,8 +38,11 @@ import {
   tempoRange,
 } from "../lib/rhythmVoyage/rhythms";
 import { SOURCES, bolWords, kuchiWords, parseSource, sourceById } from "../lib/rhythmVoyage/sources";
-import { BACKINGS, SOUNDS } from "../lib/rhythmVoyage/sounds";
-import { VOYAGE_CREDITS, VOYAGE_SOUNDS } from "../lib/rhythmVoyage/credits";
+import { BACKING_SOUNDS, SOUNDS } from "../lib/rhythmVoyage/sounds";
+import { BACKING_VOICES, STOP_BACKINGS, backingFor } from "../lib/rhythmVoyage/backing";
+import { SAMPLE_SETS } from "../lib/sampleSets";
+import { existsSync } from "node:fs";
+import { VOYAGE_BACKINGS, VOYAGE_CREDITS, VOYAGE_SOUNDS } from "../lib/rhythmVoyage/credits";
 import { normalizePassport, recordStars, isStamped } from "../lib/rhythmVoyage/passport";
 import { GAMES } from "../lib/gameRegistry";
 import { placeLabel } from "../components/rhythmVoyage/Circle";
@@ -171,7 +174,87 @@ for (const id of sounds) {
   if (!s?.credit) fail(`sound ${id}: no credit`);
   else if (!VOYAGE_SOUNDS.some((v) => v.name === s.name && v.credit === s.credit)) fail(`sound ${id}: not on the credits list`);
 }
-for (const st of STOPS) if (!BACKINGS[st.id]?.credit) fail(`backing for ${st.id}: no credit`);
+// ---- recorded sounds ----------------------------------------------------------------------
+for (const id of sounds) {
+  for (const set of SOUNDS[id].sets) {
+    const ss = SAMPLE_SETS[set];
+    const files = ss.kind === "tuned" ? ss.notes.map((n) => n.file) : Object.values(ss.hits);
+    for (const f of files) if (!existsSync(`public/sounds/instruments/v1/${f}`)) fail(`sound ${id}: ${f} is missing`);
+  }
+}
+for (const b of BACKING_SOUNDS) if (!VOYAGE_SOUNDS.some((v) => v.credit === b.credit && v.name.includes(b.name))) fail(`backing sound ${b.name}: not on the credits list`);
+
+// ---- the backing band: each region's own musical language -----------------------------------
+// Written out here from music theory, not taken from the game: maqam scales
+// (no quarter tones) as pitch classes from their tonic.
+const SCALE_PCS: Record<string, number[]> = {
+  hijaz: [0, 1, 4, 5, 7, 8, 10],
+  kurd: [0, 1, 3, 5, 7, 8, 10],
+  nahawand: [0, 2, 3, 5, 7, 8, 11],
+  pentatonic: [0, 2, 4, 7, 9],
+  hirajoshi: [0, 1, 5, 7, 8], // D E♭ G A B♭
+  tanpura: [0, 7], // Sa and Pa
+};
+const EXPECT: Record<string, { voices: string[]; scale?: string; tonicPc: number; chords: boolean }> = {
+  egypt: { voices: ["bass", "psaltery"], scale: "hijaz", tonicPc: 2, chords: false },
+  gulf: { voices: ["bass", "psaltery"], scale: "kurd", tonicPc: 0, chords: false },
+  syria: { voices: ["bass", "psaltery"], scale: "nahawand", tonicPc: 2, chords: false },
+  turkey: { voices: ["bass", "psaltery"], scale: "hijaz", tonicPc: 4, chords: false },
+  india: { voices: ["sitar"], scale: "tanpura", tonicPc: 1, chords: false },
+  westafrica: { voices: ["balafon"], scale: "pentatonic", tonicPc: 0, chords: false },
+  japan: { voices: ["koto"], scale: "hirajoshi", tonicPc: 2, chords: false },
+  cuba: { voices: ["bass", "guitar"], tonicPc: 0, chords: true },
+  usa: { voices: ["bass", "guitar"], tonicPc: 9, chords: true },
+  brazil: { voices: ["bass", "guitar"], tonicPc: 2, chords: true },
+  argentina: { voices: ["guitar"], tonicPc: 9, chords: true },
+  jamaica: { voices: ["bass", "guitar"], tonicPc: 11, chords: true },
+};
+const pc = (m: number) => ((m % 12) + 12) % 12;
+for (const st of STOPS) {
+  const e = EXPECT[st.id];
+  if (!e) {
+    fail(`backing for ${st.id}: not expected`);
+    continue;
+  }
+  if (!VOYAGE_BACKINGS.some((v) => v.place === st.region && v.credit)) fail(`backing for ${st.id}: not on the credits list`);
+  if (BACKING_VOICES[st.id].slice().sort().join() !== e.voices.slice().sort().join()) fail(`backing for ${st.id}: voices ${BACKING_VOICES[st.id]}`);
+  if (STOP_BACKINGS[st.id].kind === "chords" !== e.chords) fail(`backing for ${st.id}: chords ${STOP_BACKINGS[st.id].kind}`);
+  for (const r of RHYTHMS.filter((x) => x.stop === st.id))
+    for (let cyc = 0; cyc < 8; cyc++) {
+      const notes = backingFor(r, cyc);
+      const where = `${r.id} cycle ${cyc + 1}`;
+      if (!notes.length) fail(`${where}: the backing is silent`);
+      for (const n of notes) {
+        if (!Number.isInteger(n.midi)) fail(`${where}: ${n.midi} is not a semitone (quarter tones aren't in these maqamat)`);
+        if (!e.voices.includes(n.voice)) fail(`${where}: plays ${n.voice}`);
+        if (n.step < -1e-9 || n.step >= r.pattern.length - 1e-9 || n.len <= 0) fail(`${where}: a note outside the cycle (${n.step}, ${n.len})`);
+        const set = SAMPLE_SETS[n.voice];
+        if (set.kind !== "tuned") fail(`${where}: ${n.voice} isn't tuned`);
+        else {
+          const near = Math.min(...set.notes.map((x) => Math.abs(x.midi - n.midi)));
+          if (near > 4) fail(`${where}: ${n.voice} ${n.midi} is ${near} semitones from its nearest recording`);
+        }
+        if (e.scale && n.voice !== "bass" && !SCALE_PCS[e.scale].includes(pc(n.midi - e.tonicPc))) fail(`${where}: ${n.midi} is outside ${e.scale}`);
+        if (e.scale && n.voice === "bass" && ![0, 7].includes(pc(n.midi - e.tonicPc))) fail(`${where}: bass ${n.midi} is not the tonic or the fifth`);
+      }
+      if (!e.chords) {
+        // no chords: never three notes starting together, and the melody voice one note at a time
+        const starts = new Map<number, number>();
+        for (const n of notes) starts.set(Math.round(n.step * 1000), (starts.get(Math.round(n.step * 1000)) ?? 0) + 1);
+        if ([...starts.values()].some((k) => k > 2)) fail(`${where}: notes stacked into a chord`);
+        const mel = notes.filter((n) => n.voice !== "bass" && n.voice !== "sitar").sort((a, b) => a.step - b.step);
+        for (let i = 1; i < mel.length; i++) if (mel[i - 1].step + mel[i - 1].len > mel[i].step + 1e-6) fail(`${where}: two melody notes overlap`);
+      } else {
+        // a chord pattern: each strum is the cycle's chord (3 or 4 tones), in key
+        const strums = new Map<number, number[]>();
+        for (const n of notes) if (n.voice === "guitar") strums.set(Math.round(n.step * 1000), [...(strums.get(Math.round(n.step * 1000)) ?? []), n.midi]);
+        if (strums.size < 2) fail(`${where}: no chord pattern (${strums.size} strum)`);
+        const shapes = new Set([...strums.values()].map((ms) => ms.map(pc).sort((a, b) => a - b).join()));
+        if (shapes.size !== 1) fail(`${where}: more than one chord in a cycle`);
+        for (const ms of strums.values()) if (ms.length < 3 || ms.length > 4) fail(`${where}: a strum of ${ms.length} notes`);
+      }
+    }
+}
 const creditsPage = readFileSync("app/credits/page.tsx", "utf8");
 if (!/VOYAGE_CREDITS/.test(creditsPage) || !/VOYAGE_SOUNDS/.test(creditsPage)) fail("the Credits page doesn't list Rhythm Voyage");
 

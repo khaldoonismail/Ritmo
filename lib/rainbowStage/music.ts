@@ -659,6 +659,38 @@ export function recorderHoles(midi: number, system: Fingering): Hole[] {
   return ((RECORDER_CHART[system][midi] ?? "oooooooo").split("") as Hole[]);
 }
 
+// --- the accompaniment's chord pattern ---------------------------------------------------------
+
+// The chords part sounds as a pattern, not a held chord: the bass takes the
+// first beat and the chord answers ("oom-pah-pah" in 3/4, "boom-chick" in
+// 2/4 and 4/4, the off-beat eighths in 6/8 and 3/8). Positions within a bar,
+// in quarter notes; `accent` strums are a little louder. A chord too short
+// to reach any of them is strummed once, as it starts. The score still shows
+// the chord as one block (that is what a child plays).
+export const STRUM_PATTERN: Record<Time, { at: number; len: number; accent: boolean }[]> = {
+  "2/4": [{ at: 1, len: 0.45, accent: true }, { at: 1.5, len: 0.4, accent: false }],
+  "3/4": [{ at: 1, len: 0.7, accent: true }, { at: 2, len: 0.7, accent: false }],
+  "4/4": [{ at: 1, len: 0.7, accent: true }, { at: 2.5, len: 0.4, accent: false }, { at: 3, len: 0.7, accent: true }],
+  "3/8": [{ at: 0.5, len: 0.4, accent: true }, { at: 1, len: 0.4, accent: false }],
+  "6/8": [{ at: 0.5, len: 0.4, accent: true }, { at: 1, len: 0.4, accent: false }, { at: 2, len: 0.4, accent: true }, { at: 2.5, len: 0.4, accent: false }],
+};
+
+// The strums for a chord lasting [start, start + dur) (quarter notes from
+// the song's start; bar lines from s.pickup), as offsets from `start`.
+export function chordStrums(s: Pick<Song, "time" | "pickup">, start: number, dur: number): { at: number; len: number; accent: boolean }[] {
+  const { barQ } = TIME_INFO[s.time];
+  const out: { at: number; len: number; accent: boolean }[] = [];
+  const firstBar = Math.floor((start - s.pickup) / barQ + 1e-9);
+  for (let bar = firstBar; s.pickup + bar * barQ < start + dur - 1e-9; bar++) {
+    for (const p of STRUM_PATTERN[s.time]) {
+      const t = s.pickup + bar * barQ + p.at;
+      if (t >= start - 1e-9 && t < start + dur - 1e-9) out.push({ at: t - start, len: Math.min(p.len, start + dur - t), accent: p.accent });
+    }
+  }
+  if (!out.length) out.push({ at: 0, len: Math.min(0.7, dur), accent: true });
+  return out;
+}
+
 // --- the parts as timed events --------------------------------------------------------------------
 
 export interface PartEvent {

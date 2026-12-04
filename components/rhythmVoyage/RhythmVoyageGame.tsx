@@ -44,7 +44,9 @@ import {
   type TapLane,
   type VoyageSettings,
 } from "@/lib/rhythmVoyage/rhythms";
-import { BACKINGS } from "@/lib/rhythmVoyage/sounds";
+import { BACKING_VOICES, backingFor } from "@/lib/rhythmVoyage/backing";
+import { SOUNDS } from "@/lib/rhythmVoyage/sounds";
+import { preloadSampleSets } from "@/lib/instrumentSamples";
 import { isStamped, loadPassport, recordStars, stampCount, type Passport } from "@/lib/rhythmVoyage/passport";
 import { Balloon, INK, InstrumentBadge, LAND, LEVEL_COLOUR, PassportIcon, StopStage } from "./art";
 import { DUM, Notation, ORANGE, RhythmCircle, TAK, TAK_RING, type Mark } from "./Circle";
@@ -319,6 +321,10 @@ export default function RhythmVoyageGame({
   const echoRunRef = useRef<{ round: number; scores: number[] } | null>(null);
 
   useEffect(() => setPassport(loadPassport()), []);
+  // The recordings this rhythm needs: its drum and, with the backing on, its band.
+  useEffect(() => {
+    preloadSampleSets([...SOUNDS[r.sound].sets, ...(settings.backing ? BACKING_VOICES[r.stop] : [])]);
+  }, [r.sound, r.stop, settings.backing]);
 
   // ---- the audio clock loop ----
   const stopTake = useCallback(() => {
@@ -403,6 +409,8 @@ export default function RhythmVoyageGame({
     const guide = s.kind === "play" && t.kind === "play" && settings.scoring === "practice";
     const strokes = s.kind === "listen" || (s.kind === "play" && t.kind !== "play") || guide;
     if (strokes) for (const hh of hitsOf(t.r)) t.bus.stroke(t.r.sound, hh.lane, s.from + hh.step * sp, hh.stroke === "t" || guide);
+    // the optional backing band, cycle by cycle (Play Along and class only)
+    if (settings.backing && (t.kind === "play" || t.kind === "class")) t.bus.backing(backingFor(t.r, s.cycle), s.from, sp);
     if (s.kind === "yours" || (s.kind === "play" && t.judged)) for (const b of beatStarts(t.r)) t.bus.click(s.from + b * sp, b === 0, s.kind === "yours" ? 0.7 : 0.45);
   };
   const scheduleRef = useRef(schedule);
@@ -429,7 +437,6 @@ export default function RhythmVoyageGame({
       at += len;
     }
     t.scheduledTo = at;
-    if (settings.backing && (kind === "play" || kind === "class")) bus.startDrone(BACKINGS[rr.stop], c.currentTime + 0.1);
     takeRef.current = t;
     setMarks([]);
     setSummary(null);

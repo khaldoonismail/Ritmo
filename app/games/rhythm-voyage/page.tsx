@@ -187,7 +187,7 @@ export default function RhythmVoyagePage() {
           />
           <Choice label="Syllables (Dum, Tak…)" value={settings.syllables ? "on" : "off"} options={onOff} onChange={(v) => set({ syllables: v === "on" })} />
           <Choice label="Notation" value={settings.notation ? "on" : "off"} options={onOff} onChange={(v) => set({ notation: v === "on" })} />
-          <Choice label="Backing drone (Play Along)" value={settings.backing ? "on" : "off"} options={onOff} onChange={(v) => set({ backing: v === "on" })} />
+          <Choice label="Backing band (Play Along)" value={settings.backing ? "on" : "off"} options={onOff} onChange={(v) => set({ backing: v === "on" })} />
         </section>
         {settings.where === "practice" && (
           <section style={card}>

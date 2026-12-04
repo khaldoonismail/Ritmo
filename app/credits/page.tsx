@@ -5,8 +5,9 @@ import { HARD_MELODIES, PIECES } from "@/lib/happyOrSad/pieces";
 import { MELODIES as TRAIN_MELODIES, TRAPS } from "@/lib/fastOrSlow/music";
 import { MELODIES as TOWN_MELODIES } from "@/lib/loudOrSoft/music";
 import { ORIGINALS_CREDIT, PIECES as CIRCUS_PIECES } from "@/lib/rhythmCircus/music";
-import { STAGE_ABOUT, STAGE_CREDITS } from "@/lib/rainbowStage/credits";
-import { VOYAGE_ABOUT, VOYAGE_CREDITS, VOYAGE_SOUNDS } from "@/lib/rhythmVoyage/credits";
+import { STAGE_ABOUT, STAGE_CREDITS, STAGE_SOUNDS } from "@/lib/rainbowStage/credits";
+import { FLUIDR3_MIT_NOTICE, SAMPLE_SOURCES } from "@/lib/instrumentCredits";
+import { VOYAGE_ABOUT, VOYAGE_BACKINGS, VOYAGE_CREDITS, VOYAGE_SOUNDS } from "@/lib/rhythmVoyage/credits";
 
 // Credits: who made the sounds and music in Ritmo. A server page (no
 // JavaScript sent), built from the games' own music lists, so it always
@@ -16,7 +17,7 @@ import { VOYAGE_ABOUT, VOYAGE_CREDITS, VOYAGE_SOUNDS } from "@/lib/rhythmVoyage/
 
 export const metadata: Metadata = {
   title: "Credits · Ritmo",
-  description: "The piano sounds, music and artwork used in Ritmo, and who made them.",
+  description: "The piano and instrument sounds, music and artwork used in Ritmo, and who made them.",
 };
 
 type Origin = "public-domain" | "traditional" | "original";
@@ -94,8 +95,8 @@ export default function CreditsPage() {
         <header style={{ textAlign: "center" }}>
           <h1 style={{ margin: "0.2rem 0", fontSize: "2.2rem", fontWeight: 900 }}>Credits</h1>
           <p style={{ margin: 0, fontWeight: 600, opacity: 0.75, lineHeight: 1.5 }}>
-            Thank you to everyone whose work helps Ritmo sound and look the way it does. Here is where our piano sounds, music and
-            pictures come from.
+            Thank you to everyone whose work helps Ritmo sound and look the way it does. Here is where our piano and instrument
+            sounds, music and pictures come from.
           </p>
         </header>
 
@@ -127,6 +128,55 @@ export default function CreditsPage() {
             </a>
             ). Alexander Holm does not endorse Ritmo.
           </p>
+        </section>
+
+        <section style={card} aria-labelledby="instruments">
+          <h2 id="instruments" style={h2}>
+            🥁 Instrument sounds
+          </h2>
+          <p style={p}>
+            The drums of Rhythm Voyage, its backing band and Rainbow Stage&apos;s instruments are recordings of real instruments, from
+            these free sources. None is under a non-commercial licence.
+          </p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column" }}>
+            {SAMPLE_SOURCES.map((x) => (
+              <li key={x.name} style={row}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 800 }}>
+                    <a href={x.url} style={a} rel="noopener" target="_blank">
+                      {x.name}
+                    </a>{" "}
+                    · {x.author}
+                  </div>
+                  <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.7 }}>
+                    <a href={x.licenceUrl} style={a} rel="license noopener" target="_blank">
+                      {x.licence}
+                    </a>{" "}
+                    · {x.used}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p style={p}>
+            <b>What we changed:</b> we cut each sound to a short clip with a fade, converted it to mono, evened out the loudness,
+            compressed it to small MP3 files and measured each note&apos;s pitch so the games play it exactly in tune. Where no free
+            recording of an instrument exists, the nearest one stands in, and we say so: hand chimes for handbells, a soft-mallet marimba
+            for Boomwhackers, a psaltery for the qanun, sitar strings for the tanpura, an agogô for the West African iron bell. The
+            authors do not endorse Ritmo.
+          </p>
+          <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 900 }}>Rainbow Stage</h3>
+          <ul style={{ ...p, margin: 0, paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: 4 }}>
+            {STAGE_SOUNDS.map((x) => (
+              <li key={x.name}>
+                <b>{x.name}:</b> {x.credit}
+              </li>
+            ))}
+          </ul>
+          <details>
+            <summary style={{ fontWeight: 800, cursor: "pointer" }}>FluidR3_GM SoundFont licence (MIT)</summary>
+            <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.8rem", lineHeight: 1.45, margin: "0.6rem 0 0" }}>{FLUIDR3_MIT_NOTICE}</pre>
+          </details>
         </section>
 
         <section style={card} aria-labelledby="music">
@@ -222,6 +272,14 @@ export default function CreditsPage() {
             {VOYAGE_SOUNDS.map((s) => (
               <li key={s.name}>
                 <b>{s.name}:</b> {s.credit}
+              </li>
+            ))}
+          </ul>
+          <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 900 }}>Backing band (Ritmo originals)</h3>
+          <ul style={{ ...p, margin: 0, paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: 4 }}>
+            {VOYAGE_BACKINGS.map((b) => (
+              <li key={b.place}>
+                <b>{b.place}:</b> {b.part}
               </li>
             ))}
           </ul>

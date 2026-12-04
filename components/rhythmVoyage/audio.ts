@@ -1,11 +1,22 @@
+import { hitSample, playSample, tunedSample, type SampleSetId } from "@/lib/instrumentSamples";
 import { getAudioContext } from "@/lib/playNote";
+import type { BackingNote, BackingVoice } from "@/lib/rhythmVoyage/backing";
 import type { Lane, SoundId } from "@/lib/rhythmVoyage/rhythms";
-import type { Backing } from "@/lib/rhythmVoyage/sounds";
 
-// Rhythm Voyage's drums, all synthesised on the shared AudioContext
+// Rhythm Voyage's drums and backing band, on the shared AudioContext
 // (lib/playNote.ts: the iPhone silent-switch fix and recovery after
-// interruptions). Everything is scheduled ahead on the audio clock, never
+// interruptions). Every drum stroke and backing note is a real recording
+// (lib/instrumentSamples.ts, credited in lib/rhythmVoyage/sounds.ts); a drum
+// whose recording hasn't loaded yet is synthesised instead, so a stroke is
+// never silent. Everything is scheduled ahead on the audio clock, never
 // with timers. Each take gets its own bus, so stopping silences at once.
+
+// How loud each backing voice is: about 10-12 dB under the drums (measured
+// on the files: every recording shares one loudness).
+const VOICE_GAIN: Record<BackingVoice, number> = { bass: 0.5, guitar: 0.35, psaltery: 0.6, sitar: 0.45, balafon: 0.55, koto: 0.55 };
+// Each drum's recordings, evened out to one loudness, then this (peaks stay
+// under 0.8 after the bus).
+const DRUM_GAIN = 1.2;
 
 let noise: AudioBuffer | null = null;
 function noiseBuffer(c: AudioContext): AudioBuffer {
@@ -21,13 +32,17 @@ export class VoyageBus {
   readonly ctx: AudioContext;
   private out: GainNode;
   private live = new Set<AudioScheduledSourceNode>();
-  private drone: { nodes: AudioScheduledSourceNode[]; gain: GainNode } | null = null;
+  private band: GainNode;
+  private alt = 0; // alternates between a drum's two recordings of one stroke
 
   constructor(ctx: AudioContext) {
     this.ctx = ctx;
     this.out = ctx.createGain();
     this.out.gain.value = 0.9;
     this.out.connect(ctx.destination);
+    this.band = ctx.createGain();
+    this.band.gain.value = 1;
+    this.band.connect(this.out);
   }
 
   private track(n: AudioScheduledSourceNode) {
@@ -76,9 +91,63 @@ export class VoyageBus {
     this.track(s);
   }
 
-  // One stroke of an instrument. `soft` = a quieter (ghost) stroke.
+  // One recorded hit; false if it hasn't loaded.
+  private hit(set: SampleSetId, name: string, at: number, gain: number, rate = 1): boolean {
+    const n = playSample(this.ctx, this.out, hitSample(set, name), at, { gain: gain * DRUM_GAIN, rate });
+    if (n) this.track(n);
+    return !!n;
+  }
+
+  // One stroke of an instrument, recorded. `soft` = a quieter (ghost) stroke.
+  // Returns false if its recording isn't ready (the synth plays instead).
+  private recorded(sound: SoundId, lane: Lane, at: number, v: number): boolean {
+    const low = lane === "low";
+    const two = (this.alt++ % 2) + 1;
+    switch (sound) {
+      case "darbuka":
+        return this.hit("darbuka", low ? `dum${two}` : `tak${two}`, at, low ? v : 0.8 * v);
+      case "riq":
+        if (!low) return this.hit("riq", "tak", at, 0.75 * v);
+        if (!hitSample("riq", "tak")) return false;
+        this.hit("riq", "tak", at, 0.3 * v); // the jingles answer the skin
+        return this.hit("riq", "dum", at, v);
+      case "daff":
+        return this.hit("daff", low ? "dum" : "tek", at, low ? v : 0.85 * v);
+      case "claves":
+        return this.hit("claves", `hit${two}`, at, 0.8 * v);
+      case "paila":
+        return this.hit("paila", lane === "high" ? "rim" : low ? "low" : "high", at, 0.85 * v);
+      case "bass": {
+        const s = tunedSample("bass", 40); // E2, as the synth played
+        const n = playSample(this.ctx, this.out, s, at, { gain: 1.3 * v, rate: s?.rate, seconds: 0.6, release: 0.15 });
+        if (n) this.track(n);
+        return !!n;
+      }
+      case "kit":
+        if (low) return this.hit("kit", "kick", at, v);
+        if (!hitSample("kit", "hat")) return false;
+        this.hit("kit", "hat", at, 0.35 * v);
+        return this.hit("kit", "snare", at, 0.75 * v);
+      case "surdo":
+        // one recorded surdo, tuned a minor third higher for the answering drum
+        return this.hit("surdo", "hit", at, v, lane === "high" ? Math.pow(2, 3 / 12) : 1);
+      case "taiko":
+        return this.hit("taiko", lane === "high" ? "ka" : "don", at, lane === "high" ? 0.7 * v : v);
+      case "bell":
+        return this.hit("bell", lane === "high" ? "high" : "low", at, 0.7 * v);
+      case "tabla":
+        // dha / dhin: the bayan's stroke with the dayan's ringing tun; tin / ta: na alone
+        if (!low) return this.hit("tabla", "na", at, 0.85 * v);
+        if (!hitSample("tabla", "ke")) return false;
+        this.hit("tabla", "ke", at, 0.8 * v);
+        return this.hit("tabla", "tun", at, v);
+    }
+    return false;
+  }
+
   stroke(sound: SoundId, lane: Lane, at: number, soft = false) {
     const v = soft ? 0.5 : 1;
+    if (this.recorded(sound, lane, at, v)) return;
     const low = lane === "low";
     switch (sound) {
       case "darbuka":
@@ -156,60 +225,22 @@ export class VoyageBus {
     this.tone(at, "sine", accent ? 1250 : 980, (accent ? 0.26 : 0.16) * loud, 0.05);
   }
 
-  // The optional backing drone, from `at` until stop().
-  startDrone(b: Backing, at: number) {
-    this.stopDrone(at);
-    const c = this.ctx;
-    const gain = c.createGain();
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(0.06, at + 1.2);
-    const f = c.createBiquadFilter();
-    f.type = "lowpass";
-    f.frequency.value = b.colour === "bright" ? 1600 : b.colour === "hollow" ? 700 : 1000;
-    f.connect(gain);
-    gain.connect(this.out);
-    const hz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
-    const nodes: AudioScheduledSourceNode[] = [];
-    for (const [m, type, det] of [
-      [b.root, "sawtooth", -4],
-      [b.root, "sawtooth", 4],
-      [b.root + b.above, b.colour === "hollow" ? "square" : "triangle", 0],
-      [b.root + 12, "sine", 0],
-    ] as [number, OscillatorType, number][]) {
-      const o = c.createOscillator();
-      o.type = type;
-      o.frequency.value = hz(m);
-      o.detune.value = det;
-      const g = c.createGain();
-      g.gain.value = type === "sine" ? 0.5 : 0.35;
-      o.connect(g);
-      g.connect(f);
-      o.start(at);
-      nodes.push(o);
+  // One cycle of the optional backing band (lib/rhythmVoyage/backing.ts),
+  // from `from` (context time), `step` seconds per step. A note whose
+  // recording hasn't loaded yet is left out (the drums carry on).
+  backing(notes: BackingNote[], from: number, step: number) {
+    for (const n of notes) {
+      const s = tunedSample(n.voice, n.midi);
+      if (!s) continue;
+      const at = from + n.step * step + (n.strum ?? 0) * 0.014;
+      const src = playSample(this.ctx, this.band, s, at, { gain: n.gain * VOICE_GAIN[n.voice], rate: s.rate, seconds: Math.max(0.12, n.len * step), release: n.voice === "sitar" ? 0.4 : 0.12 });
+      if (src) this.track(src);
     }
-    this.drone = { nodes, gain };
-  }
-
-  stopDrone(at = this.ctx.currentTime) {
-    if (!this.drone) return;
-    const { nodes, gain } = this.drone;
-    gain.gain.cancelScheduledValues(at);
-    gain.gain.setValueAtTime(gain.gain.value || 0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
-    nodes.forEach((n) => {
-      try {
-        n.stop(at + 0.35);
-      } catch {
-        // already stopped
-      }
-    });
-    this.drone = null;
   }
 
   // Silences everything still waiting to play.
   cancel() {
     const now = this.ctx.currentTime;
-    this.stopDrone(now);
     this.out.gain.cancelScheduledValues(now);
     this.out.gain.setValueAtTime(this.out.gain.value, now);
     this.out.gain.linearRampToValueAtTime(0, now + 0.03);

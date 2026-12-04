@@ -8,7 +8,7 @@ import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components
 import { CountInLights } from "@/components/CountInLights";
 import { LevelChip, levelOptions } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
-import { getAudioContext, playFeedback, schedulePianoTone, unlockNoteAudio } from "@/lib/playNote";
+import { getAudioContext, playFeedback, unlockNoteAudio } from "@/lib/playNote";
 import { loadCalibration } from "@/lib/rhythmJump";
 import type { Rating } from "@/lib/rhythmJump";
 import {
@@ -19,6 +19,7 @@ import {
   PART_KEYS,
   RHYTHM_INFO,
   RHYTHM_LANES,
+  chordStrums,
   TEMPO,
   TIME_INFO,
   FINGERINGS,
@@ -60,7 +61,8 @@ import {
   type Win,
 } from "@/lib/rainbowStage/music";
 import { GOLD, INK, Mover, Pad, RainbowShell, Recorder, STAGE_BG, StaffNotes, StaffPaper, StageFloor, staffBottom, staffHeight, type LaneLook } from "./StageArt";
-import { StageBus, playHit } from "./sound";
+import { StageBus, playTapSound as tapSound, stageSets } from "./sound";
+import { preloadSampleSets } from "@/lib/instrumentSamples";
 
 // Rainbow Stage (Play-Along), stage 1: performing together. Coloured lanes
 // carry the notes to a play line on a concert stage; a note is played as
@@ -252,6 +254,10 @@ export default function RainbowStageGame({ settings, base, character, onSettings
   const posRef = useRef(0);
   const settingsRef = useRef({ metronome, mute, loop, phrases, qs });
   settingsRef.current = { metronome, mute, loop, phrases, qs };
+  const songRef = useRef(song);
+  songRef.current = song;
+  // The recordings this instrument's play-through needs.
+  useEffect(() => preloadSampleSets(stageSets(inst.id)), [inst.id]);
   const melodyGain = klass ? 1 : 0.45; // practice: the tune is a quiet guide under the child's taps
 
   const stop = useCallback(() => {
@@ -277,7 +283,12 @@ export default function RainbowStageGame({ settings, base, character, onSettings
         if (x.click.count !== null || settingsRef.current.metronome) t.bus.click(at, x.click.accent);
       } else if (x.ev) {
         if (x.ev.part === "rhythm" && x.ev.lane) t.bus.hit(x.ev.lane, at);
-        else if (x.ev.midi !== null) t.bus.note(x.ev.part, x.ev.midi, at, it.seconds);
+        else if (x.ev.part === "chords" && x.ev.midi !== null) {
+          // the chord as a strummed pattern; its notes go low to high
+          const qs = it.seconds / Math.max(1e-6, x.ev.dur);
+          const order = Math.max(0, Math.round((x.ev.midi - 60) / 4));
+          for (const p of chordStrums(songRef.current, x.ev.start, x.ev.dur)) t.bus.strum(x.ev.midi, at + p.at * qs, p.len * qs, p.accent, order);
+        } else if (x.ev.midi !== null) t.bus.note(x.ev.part, x.ev.midi, at, it.seconds);
       }
     }
   }, []);
@@ -301,7 +312,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
       const ph = phraseAt(s.phrases, pos);
       const now = performance.now() / 1000 + 0.12;
       const sch = newScheduler<Item>(start, now, s.qs, song.length, s.loop ? { start: ph.start, end: ph.end } : null);
-      const bus = c ? new StageBus(c, s.mute, melodyGain) : null;
+      const bus = c ? new StageBus(c, s.mute, melodyGain, inst.id) : null;
       tp.current = { sch, bus, aOff: c ? c.currentTime - performance.now() / 1000 : 0, items, timer: window.setInterval(pump, 30), from: pos };
       pump();
       setPlaying(true);
@@ -472,8 +483,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
     const c = getAudioContext();
     if (!c) return;
     if (c.state !== "running") c.resume().catch(() => {});
-    if (key.startsWith("r:")) playHit(c, c.destination, key.slice(2) as (typeof RHYTHM_LANES)[number], c.currentTime + 0.005);
-    else schedulePianoTone(c, c.destination, Number(key.slice(1)), c.currentTime + 0.005, 0.5);
+    tapSound(c, inst.id, key, c.currentTime + 0.005);
   };
 
   const startPractice = () => {

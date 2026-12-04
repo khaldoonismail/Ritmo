@@ -75,7 +75,12 @@ import {
   type Note,
   type PartEvent,
   type Time,
+  chordStrums,
 } from "../lib/rainbowStage/music";
+import { VOICE, stageSets } from "../components/rainbowStage/sound";
+import { SAMPLE_SETS } from "../lib/sampleSets";
+import { STAGE_SOUNDS } from "../lib/rainbowStage/credits";
+import { existsSync as fileThere } from "node:fs";
 import { WINDOWS } from "../lib/rhythmJump";
 import { GAMES } from "../lib/gameRegistry";
 import * as React from "react";
@@ -629,6 +634,69 @@ async function online() {
     }
   }
 }
+
+// --- the recorded instruments -------------------------------------------------------------------
+// How far above the written note each instrument sounds (standard
+// orchestration facts, written out here): soprano recorder and xylophone an
+// octave, glockenspiel two octaves; handbells as written here; the
+// Boomwhackers' stand-in (a marimba) as written.
+{
+  const SOUNDS_AT: Record<string, number> = { recorder: 12, xylophone: 12, glockenspiel: 24, handbells: 0, boomwhackers: 0 };
+  for (const id of INSTRUMENT_KEYS) {
+    const v = VOICE[id];
+    if (id === "piano" || id === "body") {
+      check(`${id}: plays the recorded piano`, v.set === null);
+      continue;
+    }
+    check(`${id}: sounds ${SOUNDS_AT[id]} semitones above written`, v.shift === SOUNDS_AT[id], String(v.shift));
+    check(`${id}: Boomwhackers stand-in is the marimba`, id !== "boomwhackers" || v.set === "marimba");
+    const set = SAMPLE_SETS[v.set!];
+    const files = set.kind === "tuned" ? set.notes : [];
+    check(`${id}: its recordings are there`, files.length > 0 && files.every((n) => fileThere(`public/sounds/instruments/v1/${n.file}`)));
+    for (const lv of LEVEL_KEYS) {
+      for (const d of songsForInstrument(lv, INSTRUMENTS[id])) {
+        const a = arrange(d, INSTRUMENTS[id], lv);
+        if (!a) continue;
+        for (const e of a.events) {
+          if (e.midi === null) continue;
+          const sounding = e.part === "melody" ? e.midi + v.shift : e.part === "bass" ? e.midi - 12 : e.midi;
+          const pool = e.part === "melody" ? files : (() => { const t = SAMPLE_SETS[e.part === "bass" ? "bass" : "guitar"]; return t.kind === "tuned" ? t.notes : []; })();
+          const near = Math.min(...pool.map((n) => Math.abs(n.midi - sounding)));
+          if (near > 4) check(`${d.id} on ${id} (${lv}): ${e.part} ${sounding} is ${near} semitones from its nearest recording`, false);
+        }
+      }
+    }
+    check(`${id}: a play-through loads its sets`, stageSets(id).includes(v.set!) && ["bass", "guitar", "body"].every((x) => stageSets(id).includes(x as never)));
+  }
+  for (const h of ["drum", "stomp", "clap1", "clap2", "snap1", "snap2"]) {
+    const b = SAMPLE_SETS.body;
+    check(`body percussion: ${h} recorded`, b.kind === "perc" && !!(b.hits as Record<string, string>)[h] && fileThere(`public/sounds/instruments/v1/${(b.hits as Record<string, string>)[h]}`));
+  }
+  check("the Credits page names the recorded instruments", STAGE_SOUNDS.length >= 6 && STAGE_SOUNDS.every((x) => x.credit.length > 10));
+}
+
+// --- the chord pattern ----------------------------------------------------------------------
+// The bass takes beat 1; the guitar answers on the other beats (or the
+// off-beat eighths in 6/8 and 3/8); never outside the chord; and a chord
+// always sounds at least once.
+for (const song of ALL_SONGS) {
+  const d = song;
+  const { barQ, beatQ } = TIME_INFO[song.time];
+  for (const c of chordsFor(song)) {
+    const st = chordStrums(song, c.start, c.dur);
+    if (!st.length) check(`${d.id}: chord at ${c.start} never sounds`, false);
+    for (const x of st) {
+      const abs = c.start + x.at;
+      if (x.at < -1e-9 || x.at + x.len > c.dur + 1e-9) check(`${d.id}: strum outside its chord (${c.start}+${x.at})`, false);
+      const inBar = (((abs - song.pickup) % barQ) + barQ) % barQ;
+      if (st.length > 1 && Math.abs(inBar) < 1e-6) check(`${d.id}: a pattern strum on beat 1 (the bass's beat), ${song.time}`, false);
+      const onGrid = Math.abs(inBar / (beatQ / (song.time.endsWith("/8") ? 3 : 2)) - Math.round(inBar / (beatQ / (song.time.endsWith("/8") ? 3 : 2)))) < 1e-6;
+      if (!onGrid) check(`${d.id}: strum off the eighth grid at ${abs}`, false);
+    }
+  }
+}
+check("chord patterns checked for every song", ALL_SONGS.length > 0);
+
 
 (async () => {
   if (process.argv.includes("--online")) await online();

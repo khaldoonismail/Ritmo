@@ -1,12 +1,47 @@
+import { hitSample, playSample, tunedSample, type SampleSetId } from "@/lib/instrumentSamples";
 import { schedulePianoTone } from "@/lib/playNote";
-import type { PartId, RhythmLane } from "@/lib/rainbowStage/music";
+import type { InstrumentId, PartId, RhythmLane } from "@/lib/rainbowStage/music";
 
 // Rainbow Stage's sounds, on the shared AudioContext (lib/playNote.ts: the
-// iPhone silent-switch fix, recovery after interruptions). Every note is
-// the recorded piano (synthesised at exact pitch until the samples load),
-// so a slower tempo never changes the pitch. Each play-through has its own
-// bus: one gain per part (so a part mutes at once), plus the clicks. A new
-// play-through (pause, a jump to another phrase) fades the old bus out.
+// iPhone silent-switch fix, recovery after interruptions). Every part is a
+// real recording (lib/instrumentSamples.ts, credited on the Credits page):
+//   * the melody on the chosen instrument: recorder, xylophone,
+//     glockenspiel, hand chimes for the handbells, a soft-mallet marimba
+//     standing in for the Boomwhackers (no free recording of them exists
+//     yet), the piano for the piano and body percussion;
+//   * the bass on a plucked double bass, an octave below the written part;
+//   * the chords as a nylon-guitar pattern (see chordStrums in music.ts);
+//   * body percussion: real stomps, claps, snaps and a drum.
+// Until a recording loads, the note plays on the piano (or the synthesised
+// hit), so nothing is ever silent. Pitch never depends on tempo. Each
+// play-through has its own bus: one gain per part (so a part mutes at
+// once), plus the clicks. A new play-through (pause, a jump to another
+// phrase) fades the old bus out.
+
+// The recordings each instrument's notes play, and how far above the
+// written note they sound (a soprano recorder and a xylophone sound an
+// octave higher than written, a glockenspiel two).
+export const VOICE: Record<InstrumentId, { set: SampleSetId | null; shift: number }> = {
+  recorder: { set: "recorder", shift: 12 },
+  xylophone: { set: "xylophone", shift: 12 },
+  glockenspiel: { set: "glockenspiel", shift: 24 },
+  handbells: { set: "handbells", shift: 0 },
+  boomwhackers: { set: "marimba", shift: 0 },
+  piano: { set: null, shift: 0 },
+  body: { set: null, shift: 0 },
+};
+// The sets a play-through needs (preloaded when the instrument is chosen).
+export const stageSets = (inst: InstrumentId): SampleSetId[] => [...(VOICE[inst].set ? [VOICE[inst].set!] : []), "bass", "guitar", "body"];
+
+// Levels of the recordings against the piano. The files share one loudness
+// (RMS over a note's first 0.3 s, measured: the same as the piano's files),
+// and the piano plays at 2.4 (lib/playNote.ts), so 2.4 matches it; the
+// xylophone and glockenspiel have sharp attacks (peaks twice the others'),
+// so they play lower to stay clear of clipping.
+const MELODY_LEVEL: Partial<Record<SampleSetId, number>> = { recorder: 2.4, handbells: 2.2, marimba: 2.2, xylophone: 1.2, glockenspiel: 1.3 };
+const BASS_LEVEL = 2.4;
+const GUITAR_LEVEL = 2.2;
+const BODY_LEVEL = 1;
 
 let noise: AudioBuffer | null = null;
 function noiseBuffer(c: AudioContext): AudioBuffer {
@@ -29,8 +64,12 @@ export class StageBus {
   private live = new Set<AudioScheduledSourceNode>();
   private closed = false;
 
-  constructor(ctx: AudioContext, muted: Record<PartId, boolean>, melodyGain = 1) {
+  readonly voice: InstrumentId;
+  private alt = 0;
+
+  constructor(ctx: AudioContext, muted: Record<PartId, boolean>, melodyGain = 1, voice: InstrumentId = "piano") {
     this.ctx = ctx;
+    this.voice = voice;
     this.out = ctx.createGain();
     this.out.connect(ctx.destination);
     const mk = (p: PartId) => {
@@ -61,11 +100,38 @@ export class StageBus {
   note(part: PartId, midi: number, at: number, seconds: number) {
     if (this.closed) return;
     // a little gap so repeated notes are heard as two
-    schedulePianoTone(this.ctx, this.parts[part], midi, at, Math.max(0.12, seconds * 0.92), 1, part === "melody" ? 4 : 2);
+    const len = Math.max(0.12, seconds * 0.92);
+    if (part === "melody") {
+      const v = VOICE[this.voice];
+      if (v.set) {
+        const s = tunedSample(v.set, midi + v.shift);
+        const n = playSample(this.ctx, this.parts.melody, s, at, { gain: MELODY_LEVEL[v.set] ?? 1, rate: s?.rate, seconds: len, release: 0.1 });
+        if (n) return this.track(n);
+      }
+    } else if (part === "bass") {
+      const s = tunedSample("bass", midi - 12);
+      const n = playSample(this.ctx, this.parts.bass, s, at, { gain: BASS_LEVEL, rate: s?.rate, seconds: len, release: 0.12 });
+      if (n) return this.track(n);
+    }
+    schedulePianoTone(this.ctx, this.parts[part], midi, at, len, 1, part === "melody" ? 4 : 2);
+  }
+
+  // One chord tone, strummed: `order` is its place low to high (a strum
+  // takes a few milliseconds from the lowest string to the highest).
+  strum(midi: number, at: number, seconds: number, accent: boolean, order: number) {
+    if (this.closed) return;
+    const s = tunedSample("guitar", midi);
+    const t = at + order * 0.012;
+    const n = playSample(this.ctx, this.parts.chords, s, t, { gain: GUITAR_LEVEL * (accent ? 1 : 0.75), rate: s?.rate, seconds: Math.max(0.15, seconds), release: 0.1 });
+    if (n) return this.track(n);
+    schedulePianoTone(this.ctx, this.parts.chords, midi, t, Math.max(0.15, seconds), accent ? 1 : 0.75, 2);
   }
 
   hit(lane: RhythmLane, at: number) {
-    if (!this.closed) playHit(this.ctx, this.parts.rhythm, lane, at, (n) => this.track(n));
+    if (this.closed) return;
+    const n = playBodyHit(this.ctx, this.parts.rhythm, lane, at, this.alt++);
+    if (n) return this.track(n);
+    playHit(this.ctx, this.parts.rhythm, lane, at, (x) => this.track(x));
   }
 
   // A wooden "tock": higher and louder on beat 1 (and the count-in's 1).
@@ -105,8 +171,32 @@ export class StageBus {
   }
 }
 
-// Body percussion, synthesised: stomp (a low thump), clap (a bright noise
-// burst), snap (a short, high click) and drum (a tom).
+// A recorded body-percussion hit (two claps and two snaps alternate), or
+// null if not loaded.
+export function playBodyHit(c: AudioContext, dest: AudioNode, lane: RhythmLane, at: number, alt = 0): AudioBufferSourceNode | null {
+  const name = lane === "clap" ? `clap${(alt % 2) + 1}` : lane === "snap" ? `snap${(alt % 2) + 1}` : lane;
+  return playSample(c, dest, hitSample("body", name), at, { gain: BODY_LEVEL * (lane === "snap" ? 0.8 : 1) });
+}
+
+// A tap on a lane, played at once: the instrument's own sound (or a body
+// hit), falling back to the piano / synthesised hit.
+export function playTapSound(c: AudioContext, inst: InstrumentId, key: string, at: number) {
+  if (key.startsWith("r:")) {
+    const lane = key.slice(2) as RhythmLane;
+    if (!playBodyHit(c, c.destination, lane, at)) playHit(c, c.destination, lane, at);
+    return;
+  }
+  const midi = Number(key.slice(1));
+  const v = VOICE[inst];
+  if (v.set) {
+    const s = tunedSample(v.set, midi + v.shift);
+    if (playSample(c, c.destination, s, at, { gain: (MELODY_LEVEL[v.set] ?? 1) * 0.9, rate: s?.rate, seconds: 0.6, release: 0.15 })) return;
+  }
+  schedulePianoTone(c, c.destination, midi, at, 0.5);
+}
+
+// Body percussion, synthesised (until the recordings load): stomp (a low
+// thump), clap (a bright noise burst), snap (a short, high click) and drum (a tom).
 export function playHit(c: AudioContext, dest: AudioNode, lane: RhythmLane, at: number, track?: (n: AudioScheduledSourceNode) => void) {
   if (lane === "stomp" || lane === "drum") {
     const o = c.createOscillator();

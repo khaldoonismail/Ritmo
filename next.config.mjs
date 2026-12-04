@@ -9,6 +9,11 @@ const nextConfig = {
         source: "/sounds/piano/v1/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        // The instrument samples (lib/instrumentSamples.ts), the same way.
+        source: "/sounds/instruments/v1/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
 };

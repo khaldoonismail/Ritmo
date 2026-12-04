@@ -1,0 +1,581 @@
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_A#4_rr1_Main.wav 92616
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_A#5_rr1_Main.wav 91860
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_C4_rr1_Main.wav 98312
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_C5_rr1_Main.wav 90592
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_D4_rr1_Main.wav 80348
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_D5_rr1_Main.wav 89284
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_E4_rr1_Main.wav 82664
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_E5_rr1_Main.wav 85044
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_F#4_rr1_Main.wav 90224
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_F#5_rr1_Main.wav 99280
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_G#4_rr1_Main.wav 84660
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_G5_rr1_Main.wav 99836
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_A#4_rr1_Main.wav 2148688
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_A#5_rr1_Main.wav 2064280
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C4_rr1_Main.wav 1992312
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C5_rr1_Main.wav 2031908
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C6_rr1_Main.wav 1979600
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_D4_rr1_Main.wav 2696024
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_D5_rr1_Main.wav 2393280
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_E4_rr1_Main.wav 2616636
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_E5_rr1_Main.wav 2747436
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_F#4_rr1_Main.wav 2254524
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_F#5_rr1_Main.wav 2777292
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G#4_rr1_Main.wav 1727644
+Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G5_rr1_Main.wav 2469240
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#1_v2_RR1.wav 1418986
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#1_v3_RR1.wav 2021686
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#2_v2_RR1.wav 1109786
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#2_v3_RR1.wav 1421070
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#3_v2_RR1.wav 691094
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#3_v3_RR1.wav 928246
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#4_v2_RR1.wav 339042
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#4_v3_RR1.wav 487118
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C1_v2_RR1.wav 3515478
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C1_v3_RR1.wav 5312742
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C2_v2_RR1.wav 1807522
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C2_v3_RR1.wav 2269150
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C3_v2_RR1.wav 1382798
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C3_v3_RR1.wav 1694154
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C4_v2_RR1.wav 775134
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C4_v3_RR1.wav 1920290
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C5_v2_RR1.wav 366550
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_C5_v3_RR1.wav 535838
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D1_v2_RR1.wav 3182430
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D1_v3_RR1.wav 3885054
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D2_v2_RR1.wav 1177714
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D2_v3_RR1.wav 2242510
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v2_RR1.wav 1008386
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v3_RR1.wav 1685798
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v2_RR1.wav 955322
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v3_RR1.wav 1420538
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav 460266
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v3_RR1.wav 445474
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E1_v2_RR1.wav 2516318
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E1_v3_RR1.wav 2866818
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E2_v2_RR1.wav 1371190
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E2_v3_RR1.wav 1488406
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E3_v2_RR1.wav 1177490
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E3_v3_RR1.wav 1682518
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E4_v2_RR1.wav 723350
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E4_v3_RR1.wav 1247870
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E5_v2_RR1.wav 284994
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_E5_v3_RR1.wav 332134
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#1_v2_RR1.wav 1473982
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#1_v3_RR1.wav 2749402
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#2_v2_RR1.wav 1587074
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#2_v3_RR1.wav 1669302
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#3_v2_RR1.wav 1166902
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#3_v3_RR1.wav 1832782
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v2_RR1.wav 517414
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v3_RR1.wav 1026958
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#5_v2_RR1.wav 276122
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#5_v3_RR1.wav 400606
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#1_v2_RR1.wav 3231918
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#1_v3_RR1.wav 3424654
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#2_v2_RR1.wav 1327638
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#2_v3_RR1.wav 1155814
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#3_v2_RR1.wav 718130
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#3_v3_RR1.wav 1029406
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v2_RR1.wav 348666
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v3_RR1.wav 606230
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#5_v2_RR1.wav 222890
+Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#5_v3_RR1.wav 269894
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl1_rr1.wav 2373956
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl2_rr1.wav 3466544
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl3_rr1.wav 3300848
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_E2_vl1_rr1.wav 1633730
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_E2_vl2_rr1.wav 1889636
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_E2_vl3_rr1.wav 1182272
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_F#2_vl1_rr1.wav 750152
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_F#2_vl2_rr1.wav 1524986
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_F#2_vl3_rr2.wav 1549838
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_G2_vl1_rr1.wav 1649696
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_G2_vl2_rr1.wav 1555622
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_G2_vl3_rr1.wav 2121968
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_A2_vl1_rr1.wav 1238996
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_A2_vl2_rr1.wav 2448434
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_A2_vl3_rr1.wav 2840030
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_B2_vl1_rr1.wav 1455998
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_B2_vl2_rr1.wav 1532882
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_B2_vl3_rr1.wav 1674452
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_C#3_vl1_rr1.wav 1564484
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_C#3_vl2_rr1.wav 1948022
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_C#3_vl3_rr1.wav 1926350
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_D3_vl1_rr2.wav 1125104
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_D3_vl2_rr1.wav 2256716
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_D3_vl3_rr1.wav 1703492
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_A3_vl1_rr1.wav 1909766
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_A3_vl2_rr1.wav 2144744
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_A3_vl3_rr1.wav 2101328
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_A4_vl1_rr1.wav 370190
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_A4_vl2_rr1.wav 339980
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_A4_vl3_rr1.wav 494714
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_B3_vl1_rr1.wav 1496834
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_B3_vl2_rr1.wav 2108888
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_B3_vl3_rr1.wav 1799858
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_C#4_vl1_rr1.wav 1255706
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_C#4_vl2_rr1.wav 1825982
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_C#4_vl3_rr1.wav 1812314
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_D4_vl1_rr1.wav 1640948
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_D4_vl2_rr1.wav 1729442
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_D4_vl3_rr1.wav 1698860
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_E3_vl1_rr1.wav 1601948
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_E3_vl2_rr1.wav 1592642
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_E3_vl3_rr1.wav 1364666
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_E4_vl1_rr1.wav 921230
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_E4_vl2_rr1.wav 1591118
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_E4_vl3_rr1.wav 1227914
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_F#3_vl1_rr1.wav 1171676
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_F#3_vl2_rr1.wav 1143626
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_F#3_vl3_rr1.wav 1213304
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_F#4_vl1_rr1.wav 560678
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_F#4_vl2_rr1.wav 1035302
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_F#4_vl3_rr1.wav 1071926
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_G3_vl1_rr1.wav 1813292
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_G3_vl2_rr1.wav 1750172
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_G3_vl3_rr1.wav 1875608
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_G4_vl1_rr1.wav 752930
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_G4_vl2_rr2.wav 628832
+Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_G4_vl3_rr1.wav 762200
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_A#3_Main_LongBow_rr2.wav 2029394
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_A#4_Main_LongBow_rr2.wav 1540940
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_C4_Main_LongBow_rr1.wav 2226584
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_C5_Main_LongBow_rr1.wav 1727012
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_D4_Main_LongBow_rr1.wav 1672514
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_D5_Main_LongBow_rr2.wav 1502318
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_E4_Main_LongBow_rr2.wav 2036780
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_E5_Main_LongBow_rr2.wav 1424648
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_F#4_Main_LongBow_rr1.wav 1990082
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_F#5_Main_LongBow_rr2.wav 1257752
+Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_G#4_Main_LongBow_rr1.wav 1785356
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_A#3_Main_Pluck_rr1.wav 1295120
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_A#4_Main_Pluck_rr1.wav 1310642
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_C4_Main_Pluck_rr1.wav 1558100
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_C5_Main_Pluck_rr1.wav 1245590
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_D4_Main_Pluck_rr1.wav 1189394
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_D5_Main_Pluck_rr1.wav 954200
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_E4_Main_Pluck_rr2.wav 1149704
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_E5_Main_Pluck_rr1.wav 1218518
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_F#4_Main_Pluck_rr1.wav 1298180
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_F#5_Main_Pluck_rr3.wav 956006
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_G#4_Main_Pluck_rr3.wav 1157630
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_A#3_Main_Spic_rr1.wav 800168
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_A#4_Main_Spic_rr1.wav 990062
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_C4_Main_Spic_rr1.wav 1390166
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_C5_Main_Spic_rr1.wav 956576
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_D4_Main_Spic_rr1.wav 1157438
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_D5_Main_Spic_rr1.wav 1180292
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_E4_Main_Spic_rr3.wav 1106324
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_E5_Main_Spic_rr2.wav 1079912
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_F#4_Main_Spic_rr1.wav 696734
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_F#5_Main_Spic_rr4.wav 762434
+Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_G#4_Main_Spic_rr3.wav 695282
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_A#2_k8_50_100_rr2.wav 1519282
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_A#3_k18_50_100_rr2.wav 675160
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_A#4_k2_50_100_rr2.wav 401296
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_B1_k13_50_100_rr2.wav 1567306
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_B4_k23_50_100_rr2.wav 318232
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_C#2_k10_50_100_rr2.wav 1720294
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_C#3_k16_50_100_rr2.wav 925192
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_C#4_k5_50_100_rr2.wav 716518
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_C#5_k24_50_100_rr2.wav 566284
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_C#6_k27_50_100_rr2.wav 543886
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_D#2_k14_50_100_rr2.wav 1285486
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_D#3_k7_50_100_rr2.wav 1234402
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_D#4_k20_50_100_rr2.wav 488326
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_D#4_k4_50_100_rr2.wav 537622
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_D4_k19_50_100_rr2.wav 605566
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_E5_k25_50_100_rr2.wav 600946
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_F#5_k1_50_100_rr2.wav 508924
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_F2_k9alt_50_100_rr2.wav 1038820
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_F3_k17_50_100_rr2.wav 927430
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_F4_k21_50_100_rr2.wav 481162
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_F4_k3_50_100_rr2.wav 512152
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_G#1_k11_50_100_rr2.wav 2159638
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_G#5_k26_50_100_rr2.wav 487948
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_G1_k12_50_100_rr2.wav 1281556
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_G2_k15_50_100_rr2.wav 1562464
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_G3_k6_50_100_rr2.wav 962998
+Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_G4_k22_50_100_rr2.wav 554566
+Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v1_rr1_Mid.wav 196284
+Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v2_rr1_Mid.wav 200936
+Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v3_rr1_Mid.wav 197312
+Idiophones/Struck Idiophones/Agogo Bells/Agogo_Low_v1_rr1_Mid.wav 349748
+Idiophones/Struck Idiophones/Agogo Bells/Agogo_Low_v2_rr1_Mid.wav 431804
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell2_mf_1.wav 341770
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell2_mp_1.wav 294958
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell2_mp_2.wav 411982
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell3_f_1.wav 308998
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell3_f_2.wav 318364
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell3_ff_1.wav 290278
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell3_ff_2.wav 318358
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell3_ff_3.wav 482200
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell_f_1.wav 449434
+Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell_mf1.wav 411982
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C#3_vl1_rr1_Mid.wav 158840
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C#3_vl2_rr1_Mid.wav 252252
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C#3_vl3_rr1_Mid.wav 251176
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C4_vl1_rr1_Mid.wav 145332
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C4_vl2_rr1_Mid.wav 200068
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C4_vl3_rr1_Mid.wav 243244
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C5_vl1_rr1_Mid.wav 135216
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C5_vl2_rr1_Mid.wav 189952
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C5_vl3_rr1_Mid.wav 169828
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F3_vl1_rr1_Mid.wav 146436
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F3_vl2_rr1_Mid.wav 218428
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F3_vl3_rr1_Mid.wav 218972
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F4_vl1_rr1_Mid.wav 132012
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F4_vl2_rr1_Mid.wav 174740
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F4_vl3_rr1_Mid.wav 181052
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F5_vl1_rr1_Mid.wav 129060
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F5_vl2_rr1_Mid.wav 169744
+Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_F5_vl3_rr1_Mid.wav 236816
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C#3_vl1_rr1_Mid.wav 225720
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C#3_vl2_rr1_Mid.wav 238352
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C#3_vl3_rr1_Mid.wav 384052
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C4_vl1_rr1_Mid.wav 148940
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C4_vl2_rr1_Mid.wav 139372
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C4_vl3_rr2_Mid.wav 165928
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C5_vl1_rr1_Mid.wav 110204
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C5_vl2_rr1_Mid.wav 152480
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C5_vl3_rr1_Mid.wav 149488
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F3_vl1_rr1_Mid.wav 130272
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F3_vl2_rr1_Mid.wav 154856
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F3_vl3_rr1_Mid.wav 243448
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F4_vl1_rr2_Mid.wav 114404
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F4_vl2_rr1_Mid.wav 120068
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F4_vl3_rr1_Mid.wav 162412
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F5_vl1_rr1_Mid.wav 94872
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F5_vl2_rr2_Mid.wav 112588
+Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_F5_vl3_rr1_Mid.wav 124176
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C#3_vl1_rr1_Mid.wav 216936
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C#3_vl2_rr1_Mid.wav 184820
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C#3_vl3_rr1_Mid.wav 285056
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C4_vl1_rr1_Mid.wav 121528
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C4_vl2_rr1_Mid.wav 160356
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C4_vl3_rr1_Mid.wav 184944
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C5_vl1_rr1_Mid.wav 146576
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C5_vl2_rr1_Mid.wav 137996
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C5_vl3_rr1_Mid.wav 211132
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F3_vl1_rr1_Mid.wav 153036
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F3_vl2_rr1_Mid.wav 186680
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F3_vl3_rr1_Mid.wav 225676
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F4_vl1_rr1_Mid.wav 146900
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F4_vl2_rr1_Mid.wav 149236
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F4_vl3_rr1_Mid.wav 219700
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F5_vl1_rr1_Mid.wav 124208
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F5_vl2_rr1_Mid.wav 153092
+Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_F5_vl3_rr1_Mid.wav 219952
+Idiophones/Struck Idiophones/Claps/Clap_rr1.wav 141974
+Idiophones/Struck Idiophones/Claps/Clap_rr2.wav 136950
+Idiophones/Struck Idiophones/Claps/Clap_rr3.wav 132222
+Idiophones/Struck Idiophones/Claps/Clap_rr4.wav 147686
+Idiophones/Struck Idiophones/Claps/Clap_rr5.wav 126446
+Idiophones/Struck Idiophones/Claps/Clap_rr6.wav 89770
+Idiophones/Struck Idiophones/Claps/SoloClap_vl1.wav 81214
+Idiophones/Struck Idiophones/Claps/SoloClap_vl2.wav 95536
+Idiophones/Struck Idiophones/Claps/SoloClap_vl3.wav 167158
+Idiophones/Struck Idiophones/Claps/SoloClap_vl4.wav 119404
+Idiophones/Struck Idiophones/Claves/Claves1_Hit_v1_rr1_Mid.wav 199848
+Idiophones/Struck Idiophones/Claves/Claves1_Hit_v2_rr1_Mid.wav 191812
+Idiophones/Struck Idiophones/Claves/Claves1_Hit_v3_rr1_Mid.wav 228764
+Idiophones/Struck Idiophones/Claves/Claves2_Hit_v1_rr1_Mid.wav 126800
+Idiophones/Struck Idiophones/Claves/Claves2_Hit_v2_rr1_Mid.wav 182084
+Idiophones/Struck Idiophones/Claves/Claves2_Hit_v3_rr1_Mid.wav 225848
+Idiophones/Struck Idiophones/Claves/Legacy/claves_ff.wav 211600
+Idiophones/Struck Idiophones/Claves/Legacy/claves_mf.wav 140164
+Idiophones/Struck Idiophones/Claves/Legacy/claves_mf_2.wav 120934
+Idiophones/Struck Idiophones/Claves/Legacy/claves_mf_3.wav 118186
+Idiophones/Struck Idiophones/Claves/Legacy/claves_mp.wav 107194
+Idiophones/Struck Idiophones/Claves/Legacy/claves_pp1.wav 38512
+Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v2_rr1_Mid.wav 199568
+Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v3_rr1_Mid.wav 204528
+Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v4_rr1_Mid.wav 195080
+Idiophones/Struck Idiophones/Cowbells/Cowbell1_Muted_v2_rr1_Mid.wav 186792
+Idiophones/Struck Idiophones/Cowbells/Cowbell1_Muted_v3_rr1_Mid.wav 195688
+Idiophones/Struck Idiophones/Cowbells/Cowbell1_Normal_v2_rr1_Mid.wav 174968
+Idiophones/Struck Idiophones/Cowbells/Cowbell1_Normal_v3_rr1_Mid.wav 165900
+Idiophones/Struck Idiophones/Cowbells/Cowbell2_Double_v2_rr1_Mid.wav 200800
+Idiophones/Struck Idiophones/Cowbells/Cowbell2_Double_v3_rr1_Mid.wav 202872
+Idiophones/Struck Idiophones/Cowbells/Cowbell2_Muted_v2_rr1_Mid.wav 179500
+Idiophones/Struck Idiophones/Cowbells/Cowbell2_Muted_v3_rr1_Mid.wav 218256
+Idiophones/Struck Idiophones/Cowbells/Cowbell2_Normal_v2_rr1_Mid.wav 298192
+Idiophones/Struck Idiophones/Cowbells/Cowbell2_Normal_v3_rr1_Mid.wav 315048
+Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C5_01.wav 1323482
+Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C6_01.wav 1323482
+Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C7_01.wav 464710
+Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G#6_01.wav 931630
+Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G4_01.wav 1323482
+Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G5_01.wav 1323482
+Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C5_01.wav 1271310
+Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C6_01.wav 1271310
+Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C7_01.wav 492418
+Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G4_01.wav 1271310
+Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G5_01.wav 1226714
+Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G6_01.wav 843122
+Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C5_02.wav 709206
+Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C6_01.wav 706962
+Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C7_03.wav 706962
+Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G4_01.wav 706962
+Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G5_01.wav 706962
+Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G6_01.wav 585962
+Idiophones/Struck Idiophones/Hand Chimes/sus_A#3_r01_main.wav 2214486
+Idiophones/Struck Idiophones/Hand Chimes/sus_A#5_r01_main.wav 1083072
+Idiophones/Struck Idiophones/Hand Chimes/sus_A4_r01_main.wav 2349762
+Idiophones/Struck Idiophones/Hand Chimes/sus_C3_r01_main.wav 3438132
+Idiophones/Struck Idiophones/Hand Chimes/sus_C4_r01_main.wav 2177592
+Idiophones/Struck Idiophones/Hand Chimes/sus_C5_r01_main.wav 1894740
+Idiophones/Struck Idiophones/Hand Chimes/sus_C6_r01_main.wav 960096
+Idiophones/Struck Idiophones/Hand Chimes/sus_D3_r01_main.wav 2989254
+Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav 2595720
+Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav 2411250
+Idiophones/Struck Idiophones/Hand Chimes/sus_E3_r01_main.wav 4311288
+Idiophones/Struck Idiophones/Hand Chimes/sus_E4_r01_main.wav 1827102
+Idiophones/Struck Idiophones/Hand Chimes/sus_E5_r01_main.wav 1359780
+Idiophones/Struck Idiophones/Hand Chimes/sus_F#3_r01_main.wav 3708690
+Idiophones/Struck Idiophones/Hand Chimes/sus_F#4_r01_main.wav 1218348
+Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav 1531950
+Idiophones/Struck Idiophones/Hand Chimes/sus_G#3_r01_main.wav 3142980
+Idiophones/Struck Idiophones/Hand Chimes/sus_G#4_r01_main.wav 2442000
+Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav 1285992
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_Close_rr1_Mid.wav 236820
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_Close_rr2_Mid.wav 254600
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v1_rr1_Mid.wav 210708
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v1_rr2_Mid.wav 234640
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr1_Mid.wav 247272
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr2_Mid.wav 250072
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v3_rr1_Mid.wav 218792
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v3_rr2_Mid.wav 279024
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v4_rr1_Mid.wav 266280
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v4_rr2_Mid.wav 237564
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitLoose_rr1_Mid.wav 488080
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitLoose_rr2_Mid.wav 438896
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitOC_rr5_Mid.wav 341944
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitO_rr1_Mid.wav 1026612
+Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitO_rr2_Mid.wav 1086072
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_loud_01.wav 1585778
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_med_01.wav 1495616
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_soft_01.wav 1406594
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B4_loud_01.wav 694454
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav 433802
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B4_soft_01.wav 492602
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C2_loud_01.wav 2236004
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C2_med_01.wav 1785050
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C2_soft_01.wav 1697402
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav 1016564
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_med_01.wav 655244
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_soft_01.wav 915446
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C6_loud_01.wav 472142
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C6_med_01.wav 451844
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C6_soft_01.wav 663584
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F1_loud_01.wav 972392
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F1_med_01.wav 1027292
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F1_soft_01.wav 796046
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_loud_01.wav 1589876
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_med_01.wav 1382924
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_soft_01.wav 1455272
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F5_loud_01.wav 551306
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav 566924
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F5_soft_01.wav 373694
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G2_loud_01.wav 1855448
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G2_med_01.wav 1513244
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G2_soft_01.wav 1699184
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_loud_01.wav 800102
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav 580262
+Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_soft_01.wav 860570
+Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v1_rr1_Mid.wav 338496
+Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v2_rr1_Mid.wav 293256
+Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Roll_v1_rr1_Mid.wav 1849956
+Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Roll_v2_rr1_Mid.wav 1857924
+Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Roll_v3_rr1_Mid.wav 1711720
+Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr1_Mid.wav 258948
+Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr2_Mid.wav 237792
+Idiophones/Struck Idiophones/Tambourine 2/Tamb2_Hit_v1_rr1_Mid.wav 206516
+Idiophones/Struck Idiophones/Tambourine 2/Tamb2_Hit_v2_rr2_Mid.wav 257716
+Idiophones/Struck Idiophones/Tambourine 2/Tamb2_Roll_v1_rr1_Mid.wav 1940412
+Idiophones/Struck Idiophones/Tambourine 2/Tamb2_Roll_v2_rr1_Mid.wav 1783812
+Idiophones/Struck Idiophones/Tambourine 2/Tamb2_Roll_v3_rr1_Mid.wav 1693096
+Idiophones/Struck Idiophones/Tambourine 2/Tamb2_Shake_rr3_Mid.wav 186804
+Idiophones/Struck Idiophones/Tambourine 2/Tamb2_Shake_rr4_Mid.wav 184900
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C4_ff_01_far.wav 897126
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C4_pp_01_far.wav 586296
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C5_ff_01_far.wav 504372
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C5_pp_01_far.wav 496566
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C6_ff_01_far.wav 393930
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C6_pp_01_far.wav 338118
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C7_ff_01_far.wav 306732
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_C7_pp_01_far.wav 241332
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G3_ff_01_far.wav 963174
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G3_pp_01_far.wav 883338
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G4_ff_01_far.wav 669186
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G4_pp_01_far.wav 551346
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G5_ff_01_far.wav 432828
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G5_pp_01_far.wav 354978
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G6_ff_01_far.wav 371682
+Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_G6_pp_01_far.wav 270420
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C4_ff_01_far.wav 674844
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C4_pp_01_far.wav 720396
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C5_ff_01_far.wav 443964
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C5_pp_01_far.wav 575388
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C6_ff_01_far.wav 424200
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C6_pp_01_far.wav 550254
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C7_ff_01_far.wav 345900
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C7_pp_01_far.wav 612576
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G3_ff_01_far.wav 1521576
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G3_pp_01_far.wav 744258
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G4_ff_01_far.wav 573270
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G4_pp_01_far.wav 577140
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G5_ff_01_far.wav 462762
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G5_pp_01_far.wav 596544
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G6_ff_01_far.wav 432090
+Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G6_pp_01_far.wav 528360
+Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v2_rr1_Sum.wav 281616
+Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v2_rr2_Sum.wav 302396
+Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v3_rr1_Sum.wav 367124
+Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v3_rr2_Sum.wav 354580
+Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr1_Sum.wav 588092
+Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr2_Sum.wav 614388
+Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v7_rr1_Sum.wav 1105152
+Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v7_rr2_Sum.wav 993988
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_cresc_med.wav 4676306
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_cresc_short.wav 2866570
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_f.wav 1933602
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_ff.wav 2198042
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf1.wav 1888698
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf2.wav 1760210
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp1.wav 1737466
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mp2.wav 1697842
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp1.wav 1526626
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp2.wav 1596962
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_f.wav 1931846
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_f_rel.wav 1375554
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_mf.wav 2431150
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_mf_rel.wav 1308322
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_mp.wav 1901806
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_mp_rel.wav 1305682
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_pp.wav 1015130
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_pp_rel.wav 1130282
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_ff.wav 2760298
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_ff_rel.wav 2146262
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_mf.wav 2221186
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_mf_rel.wav 1644314
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_mp.wav 1361546
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_mp_rel.wav 1375838
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_pp.wav 2363098
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_pp_rel.wav 878466
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_rub10.wav 1534070
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_rub12.wav 1974098
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_rub2.wav 1361218
+Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_rub7.wav 860954
+Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl1_rr1.wav 188300
+Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl1_rr2.wav 211692
+Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr1.wav 221192
+Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr2.wav 215640
+Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl1_rr1.wav 113988
+Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl1_rr2.wav 114964
+Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl2_rr1.wav 103708
+Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl2_rr2.wav 109480
+Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl1_rr1.wav 90756
+Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl1_rr2.wav 88580
+Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl2_rr1.wav 91936
+Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl2_rr2.wav 90244
+Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl1_rr1.wav 108392
+Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl1_rr2.wav 106952
+Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl2_rr1.wav 128996
+Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl2_rr2.wav 114672
+Membranophones/Struck Membranophones/Darbuka/Darbuka_5_hit_vl1_rr1.wav 95288
+Membranophones/Struck Membranophones/Darbuka/Darbuka_5_hit_vl1_rr2.wav 112332
+Membranophones/Struck Membranophones/Darbuka/Darbuka_5_hit_vl2_rr1.wav 98860
+Membranophones/Struck Membranophones/Darbuka/Darbuka_5_hit_vl2_rr2.wav 106304
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hand_rr1_Sum.wav 205484
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v2_rr1_Sum.wav 305388
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v2_rr2_Sum.wav 287200
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v3_rr1_Sum.wav 301668
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v3_rr2_Sum.wav 326976
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav 659856
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav 607780
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav 637712
+Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr2_Sum.wav 575896
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hand_v1_rr1_Sum.wav 148516
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v2_rr1_Sum.wav 180420
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v2_rr2_Sum.wav 164000
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v3_rr1_Sum.wav 173168
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v3_rr2_Sum.wav 175876
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr1_Sum.wav 456272
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr2_Sum.wav 377260
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v3_rr1_Sum.wav 370992
+Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v3_rr2_Sum.wav 491912
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v2_rr1_Mid.wav 155408
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v2_rr2_Mid.wav 127576
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v4_rr1_Mid.wav 166260
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v4_rr2_Mid.wav 165192
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v5_rr1_Mid.wav 168240
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v5_rr2_Mid.wav 148416
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v6_rr1_Mid.wav 196508
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v6_rr2_Mid.wav 212804
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v3_rr1_Mid.wav 305304
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v3_rr2_Mid.wav 231264
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v5_rr1_Mid.wav 240496
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v5_rr2_Mid.wav 255456
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v6_rr1_Mid.wav 240660
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v6_rr2_Mid.wav 241176
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v7_rr1_Mid.wav 271480
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v7_rr2_Mid.wav 258420
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v9_rr1_Mid.wav 294868
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v9_rr2_Mid.wav 272616
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollNS_v2_rr1_Mid.wav 1220696
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollNS_v3_rr1_Mid.wav 1127380
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollNS_v4_rr1_Mid.wav 1265740
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollNS_v5_rr1_Mid.wav 1232148
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v2_rr1_Mid.wav 1616864
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v4_rr1_Mid.wav 1649100
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v5_rr2_Mid.wav 1560852
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_stick_v1_rr1_Mid.wav 132812
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_stick_v1_rr2_Mid.wav 150356
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_taps_v4_rr1_Mid.wav 247020
+Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_taps_v4_rr2_Mid.wav 187948
+Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v2_rr1_Mid.wav 444968
+Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v2_rr2_Mid.wav 462680
+Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v3_rr1_Mid.wav 497412
+Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v3_rr2_Mid.wav 460900
+Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v4_rr1_Mid.wav 462416
+Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v4_rr2_Mid.wav 493220
+Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_RollM_v1_rr1_Mid.wav 2005448
+Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_RollM_v2_rr1_Mid.wav 1446552
+Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v2_rr1_Mid.wav 413568
+Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v2_rr2_Mid.wav 449628
+Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v3_rr1_Mid.wav 424648
+Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v3_rr2_Mid.wav 438836
+Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v4_rr1_Mid.wav 525140
+Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v4_rr2_Mid.wav 557280
+Membranophones/Struck Membranophones/Tom 1/Stick/TomH_RollS_v1_rr1_Mid.wav 1747048
+Membranophones/Struck Membranophones/Tom 1/Stick/TomH_RollS_v2_rr1_Mid.wav 1892220
+Membranophones/Struck Membranophones/Tom 1/TomH_rimFLS_rr2_Mid.wav 260028
+Membranophones/Struck Membranophones/Tom 1/TomH_rimFLS_rr4_Mid.wav 230304
+Membranophones/Struck Membranophones/Tom 1/TomH_rimS_v2_rr1_Mid.wav 186556
+Membranophones/Struck Membranophones/Tom 1/TomH_rimS_v2_rr2_Mid.wav 209096
+Membranophones/Struck Membranophones/Tom 1/TomH_rimS_v4_rr1_Mid.wav 333288
+Membranophones/Struck Membranophones/Tom 1/TomH_rimS_v4_rr2_Mid.wav 303892
+Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_HitM_v2_rr1_Mid.wav 398900
+Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_HitM_v2_rr2_Mid.wav 451772
+Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_HitM_v3_rr1_Mid.wav 421476
+Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_HitM_v3_rr2_Mid.wav 417812
+Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_HitM_v4_rr1_Mid.wav 416188
+Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_HitM_v4_rr2_Mid.wav 554524
+Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_RollM_v1_rr1_Mid.wav 1793404
+Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_RollM_v2_rr1_Mid.wav 1628744
+Membranophones/Struck Membranophones/Tom 2/Stick/TomL_HitS_v2_rr1_Mid.wav 411556
+Membranophones/Struck Membranophones/Tom 2/Stick/TomL_HitS_v2_rr2_Mid.wav 457960
+Membranophones/Struck Membranophones/Tom 2/Stick/TomL_HitS_v3_rr1_Mid.wav 508520
+Membranophones/Struck Membranophones/Tom 2/Stick/TomL_HitS_v3_rr2_Mid.wav 555880
+Membranophones/Struck Membranophones/Tom 2/Stick/TomL_HitS_v4_rr1_Mid.wav 603516
+Membranophones/Struck Membranophones/Tom 2/Stick/TomL_HitS_v4_rr2_Mid.wav 575896
+Membranophones/Struck Membranophones/Tom 2/Stick/TomL_RollS_v1_rr1_Mid.wav 1419556
+Membranophones/Struck Membranophones/Tom 2/Stick/TomL_RollS_v2_rr1_Mid.wav 1869508
+Membranophones/Struck Membranophones/Tom 2/TomL_rimFLS_rr2_Mid.wav 278588
+Membranophones/Struck Membranophones/Tom 2/TomL_rimFLS_rr4_Mid.wav 226252
+Membranophones/Struck Membranophones/Tom 2/TomL_rimS_v2_rr1_Mid.wav 184352
+Membranophones/Struck Membranophones/Tom 2/TomL_rimS_v2_rr2_Mid.wav 171024
+Membranophones/Struck Membranophones/Tom 2/TomL_rimS_v4_rr1_Mid.wav 322812
+Membranophones/Struck Membranophones/Tom 2/TomL_rimS_v4_rr2_Mid.wav 326796
