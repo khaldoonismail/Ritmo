@@ -259,6 +259,26 @@ function Bakery() {
   );
 }
 
+// Rhythm Circus: a little big top with a flag and an open doorway.
+function Circus() {
+  return (
+    <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+      <path d="M0,-150 L0,-128" strokeWidth={3.5} />
+      <path d="M0,-150 L28,-142 L0,-134 Z" fill="#FFD24A" />
+      <path d="M-74,-62 Q-30,-96 0,-128 Q30,-96 74,-62 Z" fill="#D63F3A" />
+      <path d="M-40,-62 Q-16,-98 0,-128 Q-6,-96 -10,-62 Z M10,-62 Q6,-96 0,-128 Q16,-98 40,-62 Z" fill="#FFF1DC" strokeWidth={0} />
+      <path d="M-74,-62 Q-30,-96 0,-128 Q30,-96 74,-62 Z" fill="none" />
+      <rect x={-66} y={-62} width={132} height={62} fill="#FFF1DC" />
+      {[-66, -34, 2, 34].map((x) => (
+        <rect key={x} x={x} y={-62} width={16} height={62} fill="#D63F3A" strokeWidth={0} />
+      ))}
+      <rect x={-66} y={-62} width={132} height={62} fill="none" />
+      <path d="M-74,-62 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 18,0 q9,12 22,0" fill="#FFC93D" />
+      <path d="M-18,0 L0,-40 L18,0 Z" fill="#2B2150" />
+    </g>
+  );
+}
+
 function Arena() {
   return (
     <g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
@@ -305,6 +325,7 @@ export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   "bell-tree": BellTree,
   "sound-garden": SoundGarden,
   bakery: Bakery,
+  circus: Circus,
   arena: Arena,
 };
 

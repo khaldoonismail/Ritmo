@@ -38,6 +38,7 @@ export type LandmarkArt =
   | "bell-tree"
   | "sound-garden"
   | "bakery"
+  | "circus"
   | "arena";
 
 export interface GameEntry {
@@ -57,7 +58,7 @@ export interface GameEntry {
   // The island's free-practice page, when it isn't `route` (Note Reading).
   practice?: string;
   // The shared library game it is assigned as (games.generator), or null
-  // when it can't be assigned yet (Bell Tree, Sound Garden and Beat Bakery: stage 1, "Assign soon"; Team
+  // when it can't be assigned yet (Bell Tree, Sound Garden, Beat Bakery and Rhythm Circus: stage 1, "Assign soon"; Team
   // Battle: live, from the teacher's quizzes).
   generator: string | null;
   art: LandmarkArt; // the landmark on the island, and the library preview
@@ -175,6 +176,23 @@ export const GAMES: GameEntry[] = [
     generator: null,
     art: "bakery",
     spot: 1,
+    isNew: true,
+  },
+  {
+    id: "rhythm-circus",
+    title: "Rhythm Circus",
+    description: "March or waltz? Feel whether the music goes in 2, 3 or 4, and the circus act dances in time.",
+    skill: "rhythm",
+    ages: [5, 11],
+    teaches:
+      "Metre: feeling the strong beat 1 and hearing whether beats group in 2 (march), 3 (waltz) or 4, and 6/8 in 2 big beats against 3/4; finding beat 1 by tapping in time; conducting patterns in 2, 3 and 4. Public-domain marches and waltzes (Tchaikovsky, Schubert, Mozart, Brahms, Chopin, Sousa) and original tunes.",
+    levels: ["Easy", "Medium", "Hard"],
+    roundLength: "5, 10 or 15 pieces",
+    minutes: 5,
+    route: "/games/rhythm-circus",
+    generator: null,
+    art: "circus",
+    spot: 2,
     isNew: true,
   },
   {

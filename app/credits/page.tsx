@@ -4,6 +4,7 @@ import { colors, radius, solidShadow } from "@/lib/theme";
 import { HARD_MELODIES, PIECES } from "@/lib/happyOrSad/pieces";
 import { MELODIES as TRAIN_MELODIES, TRAPS } from "@/lib/fastOrSlow/music";
 import { MELODIES as TOWN_MELODIES } from "@/lib/loudOrSoft/music";
+import { ORIGINALS_CREDIT, PIECES as CIRCUS_PIECES } from "@/lib/rhythmCircus/music";
 
 // Credits: who made the sounds and music in Ritmo. A server page (no
 // JavaScript sent), built from the games' own music lists, so it always
@@ -47,6 +48,12 @@ const GAMES: { name: string; about: string; tunes: Tune[] }[] = [
     about: "The same tunes played softly and loudly.",
     tunes: unique(TOWN_MELODIES),
   },
+  {
+    name: "Rhythm Circus (March or Waltz)",
+    about:
+      "Marches and waltzes in 2, 3, 4 and 6/8. Each melody was copied note for note from a public-domain edition on the Mutopia Project (grace notes left out), with our own simple accompaniment. The game also makes its own short original marches and waltzes from patterns.",
+    tunes: unique([...CIRCUS_PIECES, ORIGINALS_CREDIT]),
+  },
 ];
 
 const ALL_ORIGINALS = unique(GAMES.flatMap((g) => g.tunes).filter((t) => t.origin === "original"));
@@ -63,9 +70,11 @@ const ORIGIN_COLOR: Record<Origin, { bg: string; fg: string }> = {
 };
 
 // "Mutopia Project, piece 246 (…)" → its page on mutopiaproject.org.
-function mutopiaLink(reference: string): { id: string; href: string } | null {
+function mutopiaLink(reference: string): { id: string; href: string; detail: string } | null {
   const m = /Mutopia Project, piece (\d+)/.exec(reference);
-  return m ? { id: m[1], href: `https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=${m[1]}` } : null;
+  // The edition and bars after the piece number: "(Schirmer, 1904), bars 1–8".
+  const detail = reference.slice((m?.index ?? 0) + (m?.[0].length ?? 0)).trim();
+  return m ? { id: m[1], href: `https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=${m[1]}`, detail } : null;
 }
 
 export default function CreditsPage() {
@@ -152,13 +161,14 @@ export default function CreditsPage() {
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 800 }}>{t.title}</div>
                         <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.7 }}>
-                          {t.origin === "original" ? "Written for Ritmo" : t.source}
+                          {t.origin === "original" ? (/patterns/.test(t.source) ? "Made by the game from patterns, for Ritmo" : "Written for Ritmo") : t.source}
                           {mut && (
                             <>
                               {" · notes checked against "}
                               <a href={mut.href} style={a} rel="noopener" target="_blank">
                                 Mutopia piece {mut.id}
-                              </a>
+                              </a>{" "}
+                              {mut.detail}
                             </>
                           )}
                         </div>
@@ -190,7 +200,7 @@ export default function CreditsPage() {
               code in our own cartoon style.
             </li>
             <li>
-              <b>Pictures and scenes:</b> the pond, the village, the train, Sleepy Town and all the answer pictures and icons.
+              <b>Pictures and scenes:</b> the pond, the village, the train, Sleepy Town, the bakery, the circus big top and all the answer pictures and icons.
             </li>
             <li>
               <b>Sound effects:</b> the little &ldquo;ding&rdquo; and &ldquo;bump&rdquo; sounds are made in the browser, not recorded.
