@@ -301,6 +301,7 @@ export default function RhythmVoyageGame({
   const [passport, setPassport] = useState<Passport>({});
   const [view, setView] = useState<View>(IDLE);
   const [marks, setMarks] = useState<Mark[]>([]);
+  const [summary, setSummary] = useState<string | null>(null); // "4 Perfect · 1 Missed" after a round
   const [lit, setLit] = useState<TapLane | null>(null);
   const [learnStep, setLearnStep] = useState(0); // 0 listen, 1 watch, 2 try slowly
   const [round, setRound] = useState(0);
@@ -429,6 +430,7 @@ export default function RhythmVoyageGame({
     if (settings.backing && (kind === "play" || kind === "class")) bus.startDrone(BACKINGS[rr.stop], c.currentTime + 0.1);
     takeRef.current = t;
     setMarks([]);
+    setSummary(null);
     setFeedback(null);
     rafRef.current = requestAnimationFrame(onFrame);
   };
@@ -458,7 +460,7 @@ export default function RhythmVoyageGame({
         done[res.hit] = true;
         t.ratings.push(res.rating);
         const hh = hitsOf(t.r)[res.hit];
-        const label = res.wrongDrum ? (hh.lane === "low" ? `Use ${t.r.say.D}` : `Use ${t.r.say.T}`) : res.rating === "perfect" ? "Perfect" : res.rating === "good" ? (res.offset < 0 ? "Early" : "Late") : "Missed";
+        const label = res.wrongDrum ? (hh.lane === "low" ? `Use ${t.r.say.D}` : `Use ${t.r.say.T}`) : res.rating === "perfect" ? "Perfect" : res.rating === "good" ? "Good" : "Missed";
         const m: Mark = { step: hh.step + res.offset / stepSeconds(t.r, t.bpm), rating: res.rating, label };
         if (t.lastCycle !== seg.cycle) {
           t.lastCycle = seg.cycle;
@@ -509,6 +511,7 @@ export default function RhythmVoyageGame({
   // ---- when a take ends ----
   const onTakeEnd = (t: Take) => {
     takeRef.current = null;
+    if (t.judged && (t.kind === "echo" || t.kind === "play")) setSummary(summarize(t.ratings, t.extras));
     if (t.kind === "demo") {
       setLearnStep((s) => Math.max(s, 2));
       return;
@@ -665,6 +668,7 @@ export default function RhythmVoyageGame({
         mode={mode}
         view={view}
         marks={marks}
+        summary={summary}
         lit={lit}
         bpm={bpm}
         loop={loop}
@@ -932,6 +936,7 @@ function StageScreen(p: {
   mode: Mode;
   view: View;
   marks: Mark[];
+  summary: string | null;
   lit: TapLane | null;
   bpm: number;
   loop: boolean;
@@ -973,7 +978,14 @@ function StageScreen(p: {
   const centerW = w - 2 * side - 4 * pad;
   const notScale = phone ? 0.78 : big ? Math.min(2, w / 1000) : tabletEcho ? 0.9 : 1.05;
   const notH = settings.notation ? (phone ? 74 : 104) * notScale : 0;
-  const circle = Math.max(160, Math.min(centerW, h - tb - notH - pad * (settings.notation ? 3 : 2)));
+  // keep a line free under the circle for the round summary (tablet, Echo / Play Along)
+  const summaryRoom = !phone && !big && (mode === "echo" || mode === "play") ? fs * 2 : 0;
+  const circle = Math.max(160, Math.min(centerW, h - tb - notH - pad * (settings.notation ? 3 : 2) - summaryRoom));
+  // The round summary sits in the gap under the circle when there is room,
+  // else on the disc's bottom edge (below the hit circles).
+  const gapBelow = h - tb - pad - circle - (settings.notation ? notH + fs * 0.7 : 0);
+  const summaryBelow = gapBelow >= fs * 1.75;
+  const summaryTop = circle + gapBelow / 2;
   const one = voices(r) === 1;
   const yours = view.phase === "yours";
   const echoMode = mode === "echo";
@@ -985,6 +997,8 @@ function StageScreen(p: {
 
   // centre of the circle
   const hub = (() => {
+    if (p.summary && !p.running && !summaryBelow)
+      return <div role="status" style={{ fontWeight: 900, fontSize: Math.max(11, circle * 0.048), color: INK, lineHeight: 1.25, padding: "0 4px" }}>{p.summary.split(" · ").map((x) => <div key={x}>{x}</div>)}</div>;
     if (view.phase === "count") return <HubText big={String(view.count)} small="Get ready" colour={ORANGE} size={circle} />;
     if (naming && p.question && !p.question.picked) return <HubText big="?" small="Which rhythm is it?" size={circle} />;
     if (view.phase === "listen") return <HubText big="👂" small="Listen" size={circle} />;
@@ -1205,7 +1219,16 @@ function StageScreen(p: {
       {/* centre: circle, notation */}
       <div style={{ position: "absolute", left: side + pad * 2, width: centerW, top: tb, bottom: pad, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ position: "relative" }}>
-          <RhythmCircle r={r} size={circle} pos={view.phase === "count" ? null : view.pos} syllables={settings.syllables} dots={revealed} ghost={echoMode && yours && !klass} marks={p.marks} markScale={tabletEcho ? 1.45 : big ? 1.2 : 1} hub={hub} />
+          <RhythmCircle r={r} size={circle} pos={view.phase === "count" ? null : view.pos} syllables={settings.syllables} dots={revealed} ghost={echoMode && yours && !klass} marks={p.marks} markScale={tabletEcho ? 1.3 : big ? 1.2 : 1} hub={hub} />
+          {p.summary && !p.running && summaryBelow && (
+            // the round's result, just under the circle (on the disc's bottom edge, clear of the hit circles)
+            <div
+              role="status"
+              style={{ position: "absolute", left: "50%", top: summaryTop, transform: "translate(-50%, -50%)", whiteSpace: "nowrap", background: INK, color: "#fff", fontWeight: 900, fontSize: Math.max(12, Math.round(fs * (phone ? 0.95 : 1))), padding: `${fs * 0.25}px ${fs * 0.8}px`, borderRadius: 999, boxShadow: "0 3px 0 rgba(0,0,0,0.15)", zIndex: 2 }}
+            >
+              {p.summary}
+            </div>
+          )}
         </div>
         {settings.notation && (
           <Card style={{ padding: `${fs * 0.35}px ${fs * 0.6}px`, width: centerW }}>
@@ -1239,6 +1262,18 @@ function StageScreen(p: {
       </div>
     </div>
   );
+}
+
+// One short line after a round: "4 Perfect · 1 Good · 1 Missed".
+function summarize(ratings: Rating[], extras: number): string {
+  const n = (k: Rating) => ratings.filter((x) => x === k).length;
+  const parts = [
+    n("perfect") && `${n("perfect")} Perfect`,
+    n("good") && `${n("good")} Good`,
+    n("miss") && `${n("miss")} Missed`,
+    extras && `${extras} extra`,
+  ].filter(Boolean);
+  return parts.join(" · ");
 }
 
 function HubText({ big, small, colour = INK, size, word }: { big: string; small: string; colour?: string; size: number; word?: boolean }) {

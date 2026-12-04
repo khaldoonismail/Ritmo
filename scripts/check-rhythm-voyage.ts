@@ -42,6 +42,7 @@ import { BACKINGS, SOUNDS } from "../lib/rhythmVoyage/sounds";
 import { VOYAGE_CREDITS, VOYAGE_SOUNDS } from "../lib/rhythmVoyage/credits";
 import { normalizePassport, recordStars, isStamped } from "../lib/rhythmVoyage/passport";
 import { GAMES } from "../lib/gameRegistry";
+import { placeLabel } from "../components/rhythmVoyage/Circle";
 
 let failures = 0;
 const fail = (msg: string) => {
@@ -196,6 +197,44 @@ pp = recordStars(pp, "maqsum", "echo", 3).passport;
 if (isStamped(pp, "maqsum")) fail("passport: stamped after Echo alone");
 const st = recordStars(pp, "maqsum", "play", 3);
 if (!st.stamped || !isStamped(st.passport, "maqsum")) fail("passport: no stamp after 3 stars in Echo and Play Along");
+
+// ---- hit labels on the rhythm circle: never over a hit circle, a dot or the centre text --
+// (the same geometry as RhythmCircle: ring at 0.34 × size, dots at 0.118 × size inside it)
+{
+  let checked = 0;
+  for (const r of RHYTHMS)
+    for (const size of [230, 300, 420, 520, 760]) {
+      const n = r.pattern.length;
+      const R = size * 0.34;
+      const hitR = Math.min(size * 0.078, ((Math.PI * R) / n) * 0.95);
+      const dotR = Math.max(7, size * 0.03);
+      const pt = (p: number, rad: number) => {
+        const a = (p / n) * Math.PI * 2 - Math.PI / 2;
+        return [size / 2 + Math.cos(a) * rad, size / 2 + Math.sin(a) * rad];
+      };
+      const hits = hitsOf(r);
+      for (const label of ["Perfect", "Good", "Missed", "Use Dum"]) {
+        const marks = hits.map((h, i) => ({ step: h.step + ((i % 3) - 1) * 0.25, rating: "perfect" as const, label }));
+        for (let k = 1; k <= marks.length; k++) {
+          const shown = marks.slice(0, k);
+          const { lx, ly, fsz, m } = placeLabel(shown, size, pt, R, hits.map((h) => h.step), hitR, dotR);
+          const w = (fsz * 0.6 * m.label.length) / 2 + 2;
+          const hh = fsz * 0.6;
+          const box = { x0: lx - w, x1: lx + w, y0: ly - hh, y1: ly + hh };
+          const hitsBox = (x: number, y: number, rr: number) => box.x0 < x + rr && box.x1 > x - rr && box.y0 < y + rr && box.y1 > y - rr;
+          const c = size / 2;
+          const clash =
+            hits.some((h) => hitsBox(pt(h.step, R)[0], pt(h.step, R)[1], hitR)) ||
+            shown.some((d) => hitsBox(pt(d.step, R - size * 0.118)[0], pt(d.step, R - size * 0.118)[1], dotR)) ||
+            (box.x0 < c + size * 0.2 && box.x1 > c - size * 0.2 && box.y0 < c + size * 0.095 && box.y1 > c - size * 0.095) ||
+            box.x0 < 0 || box.y0 < 0 || box.x1 > size || box.y1 > size;
+          if (clash) fail(`${r.id} @${size}px: the "${label}" label of hit ${k - 1} overlaps a hit circle, a dot or the centre`);
+          checked++;
+        }
+      }
+    }
+  console.log(`✓ ${checked} hit labels placed clear of hit circles, dots and the centre text`);
+}
 
 // ---- Music Island ----------------------------------------------------------------------------
 const g = GAMES.find((x) => x.id === "rhythm-voyage");

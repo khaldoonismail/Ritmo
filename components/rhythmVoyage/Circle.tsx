@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { beatStarts, hitsOf, voices, type Rating, type Rhythm } from "@/lib/rhythmVoyage/rhythms";
 import { INK } from "./art";
 
@@ -36,7 +36,7 @@ export function RhythmCircle({
   dots?: boolean; // false: the rhythm is hidden (Name that Rhythm)
   ghost?: boolean; // faded (Echo: your turn)
   marks?: Mark[];
-  markScale?: number; // bigger rating dots and labels (Echo on a tablet)
+  markScale?: number; // bigger result dots (Echo on a tablet)
   hub?: ReactNode;
 }) {
   const n = r.pattern.length;
@@ -59,6 +59,13 @@ export function RhythmCircle({
           return `M${c} ${c} L${c} ${c - R} A${R} ${R} 0 ${large} 1 ${x} ${y} Z`;
         })();
   const starts = beatStarts(r);
+  const dotR = Math.max(7, size * 0.03 * Math.sqrt(markScale));
+  // placed once per new hit, not every frame
+  const latest = useMemo(
+    () => (marks.length ? placeLabel(marks, size, pt, R, hits.map((h) => h.step), big, dotR) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [marks, size, r, dotR],
+  );
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display: "block", overflow: "visible" }} role="img" aria-label={`${r.name} rhythm circle`}>
       <circle cx={c} cy={c} r={size * 0.49} fill="#FFFDF6" stroke="#EADFC4" strokeWidth={size * 0.012} />
@@ -108,17 +115,26 @@ export function RhythmCircle({
             </g>
           );
         })}
-      {placeMarks(marks, markScale, size, pt, R, hits.map((h) => h.step), big).map(({ m, x, y, lx, ly, fsz }, i) => {
-        const col = RATING_COLOUR[m.rating];
+      {marks.map((m, i) => {
+        // the lasting result: a coloured dot with ✓ or ✗
+        const [x, y] = pt(m.step, R - size * 0.118);
+        const ok = m.rating !== "miss";
         return (
           <g key={"m" + i}>
-            <circle cx={x} cy={y} r={size * 0.028 * Math.sqrt(markScale)} fill={col} stroke="#fff" strokeWidth={size * 0.006} />
-            <text x={lx} y={ly + fsz * 0.34} textAnchor="middle" fontSize={fsz} fontWeight={900} fill={col} stroke="#FFFDF6" strokeWidth={size * 0.009 * markScale} paintOrder="stroke">
-              {m.label}
+            <circle cx={x} cy={y} r={dotR} fill={RATING_COLOUR[m.rating]} stroke="#fff" strokeWidth={Math.max(1.5, size * 0.005)} />
+            <text x={x} y={y + dotR * 0.42} textAnchor="middle" fontSize={dotR * 1.25} fontWeight={900} fill="#fff">
+              {ok ? "✓" : "✗"}
             </text>
           </g>
         );
       })}
+      {latest && (
+        // the latest hit's word, small, next to its own dot, fading out
+        <text key={`w${marks.length}-${latest.m.step}`} x={latest.lx} y={latest.ly + latest.fsz * 0.35} textAnchor="middle" fontSize={latest.fsz} fontWeight={900} fill={RATING_COLOUR[latest.m.rating]} stroke="#FFFDF6" strokeWidth={latest.fsz * 0.22} paintOrder="stroke" style={{ animation: "rvMarkFade 0.8s ease-in forwards" }}>
+          {latest.m.label}
+        </text>
+      )}
+      <style>{"@keyframes rvMarkFade{0%{opacity:1}60%{opacity:1}100%{opacity:0}}"}</style>
       {hub && (
         <foreignObject x={c - size * 0.2} y={c - size * 0.2} width={size * 0.4} height={size * 0.4}>
           <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", textAlign: "center" }}>{hub}</div>
@@ -134,45 +150,60 @@ type Ev = { step: number; len: number; stroke: string; hit: number | null };
 
 // The cycle as notes and rests: each note lasts until the next hit or the
 // end of its beat; silence at the start of a beat is a rest.
-// Where each rating label goes: near its dot, inside the ring, at whichever
-// nearby spot overlaps least with the labels already placed, the dots and
-// the hit circles, so neighbouring hits stay readable at the bigger size.
+// Where the latest hit's word goes: next to its own dot, at the nearby
+// spot that covers no hit circle, no other dot and not the centre text.
 type Box = { x0: number; x1: number; y0: number; y1: number };
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
-function placeMarks(marks: Mark[], scale: number, size: number, pt: (p: number, rad: number) => number[], R: number, hitSteps: number[], hitR: number) {
-  const fsz = size * 0.044 * scale;
-  const dotR = size * 0.028 * Math.sqrt(scale);
+export function placeLabel(marks: Mark[], size: number, pt: (p: number, rad: number) => number[], R: number, hitSteps: number[], hitR: number, dotR: number) {
+  const m = marks[marks.length - 1];
+  const fsz = Math.max(11, size * 0.03);
   const square = (x: number, y: number, r: number): Box => ({ x0: x - r, x1: x + r, y0: y - r, y1: y + r });
-  const fixed: Box[] = hitSteps.map((st) => {
-    const [x, y] = pt(st, R);
-    return square(x, y, hitR);
-  });
-  const placed: Box[] = [];
-  const dots: Box[] = marks.map((m) => {
-    const [x, y] = pt(m.step, R - size * 0.105);
-    return square(x, y, dotR);
-  });
-  return marks.map((m) => {
-    const [x, y] = pt(m.step, R - size * 0.105);
-    const wHalf = (fsz * 0.58 * m.label.length) / 2;
-    const box = (cx: number, cy: number): Box => ({ x0: cx - wHalf, x1: cx + wHalf, y0: cy - fsz * 0.5, y1: cy + fsz * 0.5 });
-    let best: { lx: number; ly: number; cost: number } | null = null;
-    let order = 0;
-    // far enough in that the label's box clears its own dot, whatever the angle
-    const a = Math.atan2(y - size / 2, x - size / 2);
-    const clear = (wHalf * Math.abs(Math.cos(a)) + fsz * 0.5 * Math.abs(Math.sin(a)) + dotR + size * 0.01) / size;
-    for (const back of [0.105 + clear, 0.105 + clear + fsz / size])
-      for (const [dx, dy] of [[0, 0], [0, 1], [0, -1], [0.6, 0], [-0.6, 0], [0.6, 1], [-0.6, 1], [0.6, -1], [-0.6, -1], [0, 2], [0, -2]]) {
-        const [bx, by] = pt(m.step, R - size * back);
-        const lx = bx + dx * wHalf;
-        const ly = by + dy * fsz * 1.05;
-        const b = box(lx, ly);
-        const cost = placed.reduce((s, q) => s + 3 * overlap(b, q), 0) + dots.reduce((s, q) => s + 2 * overlap(b, q), 0) + fixed.reduce((s, q) => s + overlap(b, q), 0) + order++ * 0.5;
-        if (!best || cost < best.cost) best = { lx, ly, cost };
-      }
-    placed.push(box(best!.lx, best!.ly));
-    return { m, x, y, lx: best!.lx, ly: best!.ly, fsz };
-  });
+  const c = size / 2;
+  const blocks: Box[] = [
+    ...hitSteps.map((st) => {
+      const [x, y] = pt(st, R);
+      return square(x, y, hitR);
+    }),
+    ...marks.map((k) => {
+      const [x, y] = pt(k.step, R - size * 0.118);
+      return square(x, y, dotR + 1);
+    }),
+    { x0: c - size * 0.2, x1: c + size * 0.2, y0: c - size * 0.095, y1: c + size * 0.095 }, // the centre text
+  ];
+  const [x, y] = pt(m.step, R - size * 0.118);
+  const wHalf = (fsz * 0.6 * m.label.length) / 2 + 2;
+  const hHalf = fsz * 0.6;
+  const box = (cx: number, cy: number): Box => ({ x0: cx - wHalf, x1: cx + wHalf, y0: cy - hHalf, y1: cy + hHalf });
+  const cands: number[][] = [];
+  // inward along the radius, then to either side, then above / below the dot
+  const a = Math.atan2(y - c, x - c);
+  const away = (k: number) => [x - Math.cos(a) * k, y - Math.sin(a) * k];
+  const reach = wHalf * Math.abs(Math.cos(a)) + hHalf * Math.abs(Math.sin(a)) + dotR + 3;
+  cands.push(away(reach), away(reach + fsz));
+  const tx = -Math.sin(a), ty = Math.cos(a);
+  for (const sgn of [1, -1]) {
+    const k = wHalf * Math.abs(tx) + hHalf * Math.abs(ty) + dotR + 3;
+    cands.push([x + tx * k * sgn, y + ty * k * sgn]);
+  }
+  cands.push([x, y - dotR - hHalf - 3], [x, y + dotR + hHalf + 3], [x - dotR - wHalf - 3, y], [x + dotR + wHalf + 3, y]);
+  const inDisc = (b: Box) => Math.max(...[[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].map(([px, py]) => Math.hypot(px - c, py - c))) <= size * 0.47;
+  let best = { lx: cands[0][0], ly: cands[0][1], cost: Infinity };
+  const tryAll = (list: number[][], near: boolean) =>
+    list.forEach(([lx, ly], i) => {
+      const b = box(lx, ly);
+      const clash = blocks.reduce((s2, q) => s2 + overlap(b, q), 0) + (inDisc(b) ? 0 : size * size);
+      const cost = clash * 1000 + (near ? i * 0.01 : Math.hypot(lx - x, ly - y) + size * 0.02);
+      if (cost < best.cost) best = { lx, ly, cost };
+    });
+  tryAll(cands, true);
+  if (best.cost >= 1000) {
+    // nothing clear next to the dot: the nearest clear spot on the disc (crowded circles like Teental)
+    const grid: number[][] = [];
+    const stepG = fsz * 0.5;
+    for (let gy = hHalf + 2; gy <= size - hHalf - 2; gy += stepG) for (let gx = wHalf + 2; gx <= size - wHalf - 2; gx += stepG) grid.push([gx, gy]);
+    tryAll(grid, false);
+  }
+  return { m, lx: best.lx, ly: best.ly, fsz };
 }
 
 export function events(r: Rhythm): Ev[] {
