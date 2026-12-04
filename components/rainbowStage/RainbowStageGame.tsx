@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import SvgPuppet from "@/components/characters/SvgPuppet";
 import type { CharacterChoice, CharacterKind } from "@/components/characters/choice";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
+import { CountInLights } from "@/components/CountInLights";
 import { LevelChip, levelOptions } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
 import { getAudioContext, playFeedback, schedulePianoTone, unlockNoteAudio } from "@/lib/playNote";
@@ -361,21 +362,24 @@ export default function RainbowStageGame({ settings, base, character, onSettings
     return () => cancelAnimationFrame(raf);
   }, [song.length, stop]);
 
-  frame.current = (pos) => {
+  frame.current = (rawPos) => {
     const g = geo.current;
+    // During the count-in the notes hold still where the music starts, so
+    // the first notes can be read before they move.
+    const pos = tp.current && rawPos < tp.current.from ? tp.current.from : rawPos;
     lanesRef.current?.setAttribute("transform", `translate(${(g.lineX - pos * g.ppb).toFixed(1)} 0)`);
     staffRef.current?.setAttribute("transform", `translate(${(g.lineX - pos * g.ppb).toFixed(1)} 0)`);
     fallRef.current?.setAttribute("transform", `translate(0 ${(pos * g.ppbV).toFixed(1)})`);
     const ph = phraseAt(phrases, Math.max(0, pos));
     cursorRef.current?.setAttribute("transform", `translate(${(g.staffX0 + (pos - ph.start) * g.staffPpb).toFixed(1)} 0)`);
     // what is sounding now (lights the pads, the keys, the fingering)
-    const nowKeys = visible.filter((e) => e.start <= pos + 1e-6 && pos < e.start + e.dur - 0.02).map(keyOfEvent);
+    const nowKeys = visible.filter((e) => e.start <= rawPos + 1e-6 && rawPos < e.start + e.dur - 0.02).map(keyOfEvent);
     const sig = [...new Set(nowKeys)].sort().join(",");
     if (sig !== live) setLive(sig);
     // the count-in number
     if (tp.current) {
       const t = tp.current;
-      const c = t.items.find((x) => x.click?.count && pos >= x.start - 1e-6 && pos < x.start + TIME_BEAT(song));
+      const c = t.items.find((x) => x.click?.count && rawPos >= x.start - 1e-6 && rawPos < x.start + TIME_BEAT(song));
       const n = c?.click?.count ?? null;
       if (n !== count) setCount(n);
     }
@@ -387,7 +391,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
     if (b !== bar) setBar(b);
     // practice: notes that went by unplayed are misses
     if (!klass && phase === "play" && tp.current) {
-      const missed = missedBy(pos * qs, targets, wins, resultsRef.current);
+      const missed = missedBy(rawPos * qs, targets, wins, resultsRef.current);
       if (missed.length) {
         const next = [...resultsRef.current];
         for (const i of missed) next[i] = "miss";
@@ -642,7 +646,10 @@ export default function RainbowStageGame({ settings, base, character, onSettings
             </div>
           )
         )}
-        <div style={{ flex: 1 }} />
+        {/* the count-in: beat lights in the top bar, never over the notes */}
+        <div style={{ flex: 1, minWidth: 0, height: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          {count !== null && <CountInLights beats={Math.max(count, countBeats(song))} current={count} size={G.klass ? 58 : G.compact ? 32 : G.w < 800 ? 38 : 44} />}
+        </div>
         {klass && (
           <>
             <button type="button" onClick={() => setPanel(true)} style={chip()}>
@@ -683,26 +690,6 @@ export default function RainbowStageGame({ settings, base, character, onSettings
           <Key k="Space" /> play / pause <Key k="←" />
           <Key k="→" /> phrase <Key k="L" /> loop <Key k="+" />
           <Key k="−" /> tempo <Key k="M" /> melody {mute.melody ? "🔇" : "🔊"}
-        </div>
-      )}
-
-      {/* the count-in */}
-      {count !== null && (
-        <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", zIndex: 9, pointerEvents: "none" }}>
-          <div className="rs-in" key={count} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: G.klass ? 20 : 10, background: "rgba(11,19,48,0.85)", padding: G.klass ? "28px 54px" : G.compact ? "12px 24px" : "18px 34px", borderRadius: G.klass ? 40 : 26 }}>
-            <div style={{ display: "flex", gap: G.klass ? 30 : 14 }}>
-              {Array.from({ length: Math.max(count, countBeats(song)) }, (_, i) => {
-                const n = i + 1;
-                const d = G.klass ? 150 : G.compact ? 64 : 96;
-                return (
-                  <div key={n} style={{ width: d, height: d, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: d * 0.62, fontWeight: 900, background: n === count ? GOLD : n < count ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)", color: n === count ? INK : "#fff", transform: n === count ? "scale(1.12)" : undefined }}>
-                    {n}
-                  </div>
-                );
-              })}
-            </div>
-            <div style={{ color: "#fff", fontWeight: 900, fontSize: G.klass ? 44 : G.compact ? 18 : 24 }}>{klass ? "Get ready… everyone together!" : "Get ready…"}</div>
-          </div>
         </div>
       )}
 

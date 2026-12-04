@@ -1,5 +1,6 @@
 "use client";
 
+import { CountInLights } from "@/components/CountInLights";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SvgPuppet from "@/components/characters/SvgPuppet";
 import { DEFAULT_CHARACTER, type CharacterChoice } from "@/components/characters/choice";
@@ -778,9 +779,13 @@ export default function RhythmJumpGame({
           )}
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             {counted > 0 && !echo && !compact && <span style={{ fontWeight: 800, fontSize: "0.9rem", opacity: 0.65 }}>Read it… get ready</span>}
-            {counted > 0 && <span style={{ fontWeight: 900, color: "#F28C28", fontSize: compact ? "0.95rem" : "1.05rem", minWidth: "1.2em" }}>{counted}</span>}
-            {/* Phones: no dots beside the notation (it needs the width). */}
-            {!(compact && notationVisible) && <BeatDots beat={step === "between" ? -1 : beatInBar} total={layout.meter} size={compact ? 9 : 12} />}
+            {/* The count-in: numbered beat lights under the notation, never over it. */}
+            {counted > 0 ? (
+              <CountInLights beats={layout.meter} current={counted} size={compact ? 24 : size.w >= 1400 ? 42 : 32} tone="light" />
+            ) : (
+              /* Phones: no dots beside the notation (it needs the width). */
+              !(compact && notationVisible) && <BeatDots beat={step === "between" ? -1 : beatInBar} total={layout.meter} size={compact ? 9 : 12} />
+            )}
           </div>
           {echo && step === "between" && !compact && <div style={{ fontWeight: 800, fontSize: "0.8rem", opacity: 0.6 }}>That was the rhythm!</div>}
         </div>

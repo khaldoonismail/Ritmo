@@ -1,5 +1,6 @@
 "use client";
 
+import { CountInLights } from "@/components/CountInLights";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import SvgPuppet from "@/components/characters/SvgPuppet";
 import type { CharacterChoice, CharacterKind } from "@/components/characters/choice";
@@ -548,6 +549,14 @@ export default function BeatBakeryGame({ settings, character, onSettings, onLeve
   const wrongMask = outcome === "wrong" && round.target ? wrongPieces(tray, round.target) : null;
   const left = ticksLeft(shownTray, meter);
   const ovenOn = phase === "baking" || phase === "result";
+  // the count-in before a rhythm plays (the tray's bake, or a Listen & Bake order)
+  const counting = phase !== "result" && !!play && play.count >= 0 && play.count < countIn(meter, 60).length;
+  const countSize = compact ? 26 : L.portrait ? 34 : 38;
+  const countBeats = countIn(meter, 60).length;
+  // where the lights go: on the oven's top edge (phones: in the button
+  // corner, the oven edge is too thin); for a Listen & Bake order, on its card
+  const countingTray = counting && play!.target === "tray";
+  const countingCard = counting && play!.target === "card";
   const right = results.filter(Boolean).length;
   // The ✓ counter goes up the moment an answer is judged right first time
   // (the round itself is recorded on Next).
@@ -678,7 +687,8 @@ export default function BeatBakeryGame({ settings, character, onSettings, onLeve
               padding: "0 8px",
             }}
           >
-            {Array.from({ length: METERS[meter].beats }, (_, i) => (
+            {/* during the count-in the beat lights take the dots' place */}
+            {!countingCard && Array.from({ length: METERS[meter].beats }, (_, i) => (
               <span
                 key={i}
                 style={{
@@ -689,15 +699,19 @@ export default function BeatBakeryGame({ settings, character, onSettings, onLeve
                 }}
               />
             ))}
-            <span
-              style={{
-                fontWeight: 900,
-                fontSize: L.promptFont * 0.85,
-                color: "#9A7B5A",
-              }}
-            >
-              {heard ? "Bake what you heard" : "Listen…"}
-            </span>
+            {countingCard ? (
+              <CountInLights beats={countBeats} current={play!.count + 1} size={compact ? 20 : 30} tone="light" />
+            ) : (
+              <span
+                style={{
+                  fontWeight: 900,
+                  fontSize: L.promptFont * 0.85,
+                  color: "#9A7B5A",
+                }}
+              >
+                {heard ? "Bake what you heard" : "Listen…"}
+              </span>
+            )}
           </div>
         )}
         {(mode === "listen" || failed || phase === "result") && (
@@ -726,9 +740,13 @@ export default function BeatBakeryGame({ settings, character, onSettings, onLeve
     if (phase === "summary") return null;
     if (phase === "baking") {
       return [
-        <Chip key="b" compact={compact} bg="#FFE3B0">
-          Baking… listen!
-        </Chip>,
+        compact && countingTray ? (
+          <CountInLights key="c" beats={countBeats} current={play!.count + 1} size={countSize} />
+        ) : (
+          <Chip key="b" compact={compact} bg="#FFE3B0">
+            Baking… listen!
+          </Chip>
+        ),
       ];
     }
     if (phase === "result") {
@@ -959,33 +977,6 @@ export default function BeatBakeryGame({ settings, character, onSettings, onLeve
               transition: "background .25s",
             }}
           >
-            {ovenOn && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: L.ovenTop * 0.28,
-                  left: 0,
-                  right: 0,
-                  display: "flex",
-                  justifyContent: "center",
-                  gap: 10,
-                }}
-                aria-hidden="true"
-              >
-                {countIn(meter, 60).map((_, i) => (
-                  <span
-                    key={i}
-                    style={{
-                      width: L.ovenTop * 0.45,
-                      height: L.ovenTop * 0.45,
-                      borderRadius: 99,
-                      background: phase === "result" || (play && play.target === "tray" && play.count >= i) ? "#FFE08A" : "#7A2A1C",
-                      boxShadow: play && play.count === i ? "0 0 10px #FFC23D" : "none",
-                    }}
-                  />
-                ))}
-              </div>
-            )}
             <div
               style={{
                 borderRadius: 16,
@@ -1039,8 +1030,14 @@ export default function BeatBakeryGame({ settings, character, onSettings, onLeve
               {METERS[meter].bottom}
             </div>
           )}
-          {/* message */}
-          {toast && (
+          {/* the count-in: beat lights on the oven's top edge, above the tray */}
+          {countingTray && !compact && (
+            <div style={{ position: "absolute", left: 0, right: 0, top: L.ovenTop - countSize - 6, display: "flex", justifyContent: "center", zIndex: 6 }}>
+              <CountInLights beats={countBeats} current={play!.count + 1} size={countSize} />
+            </div>
+          )}
+          {/* message (not while baking: the count-in goes there) */}
+          {toast && phase !== "baking" && (
             <div
               key={toast.key}
               className="bb-pop"
