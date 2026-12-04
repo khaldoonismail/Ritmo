@@ -1,4 +1,4 @@
-// Rainbow Stage: the songs. Every melody is public domain, taken note
+// Rainbow Stage: the songs. Most are public domain, taken note
 // for note from its source (lib/rainbowStage/sources.ts: Walter Crane's
 // nursery-song books of 1877 and 1878, Weckerlin's "Chansons de France"
 // and Poulsson and Roeske's "Finger Plays", 1893) and written here moved into a key
@@ -9,6 +9,13 @@
 // melody: LilyPond-style, absolute octaves (c' = middle C, c'' = high C),
 // durations 16 8 8. 4 4. 2 2. 1, "~" = tied, "r" = rest, "|" = bar line.
 // A short first bar is a pick-up (the last bar makes up the difference).
+//
+// origin "ritmo": a Ritmo original, composed for Ritmo (no source; credited
+// "Ritmo original (composed for Ritmo)"). These are written in G with only
+// Sol La Si and high Do' Re' (G4–D5), the recorder's Easy notes, and come
+// with their own chords (`chords`: G, C and D, bar by bar, chord names in
+// a bar share it equally); the other songs' chords are worked out from the
+// melody.
 
 export type SongLevel = "easy" | "medium";
 
@@ -21,6 +28,8 @@ export interface SongDef {
   tonic: "C" | "F" | "G"; // the home note after moving
   bpm: number; // a good starting tempo (beats a minute: a dotted quarter in 6/8 and 3/8)
   melody: string;
+  origin?: "ritmo";
+  chords?: string;
 }
 
 export const SONGS: SongDef[] = [
@@ -143,6 +152,79 @@ export const SONGS: SongDef[] = [
     tonic: "C",
     bpm: 86,
     melody: "e'8 g'8 f'8 d'8 | e'4 c'4 | d'8 d'8 e'8 e'8 | d'4 r4 | e'8 g'8 f'8 d'8 | e'4 c'4 | d'8 d'8 e'8 d'8 | c'4 r4",
+  },
+  // --- Ritmo originals (composed for Ritmo), Easy recorder: Sol La Si Do' Re' ---
+  {
+    id: "morning-bell",
+    title: "Morning Bell",
+    level: "easy",
+    origin: "ritmo",
+    time: "4/4",
+    transpose: 0,
+    tonic: "G",
+    bpm: 92,
+    melody: "g'4 a'4 b'2 | b'4 a'4 g'2 | a'4 b'4 c''4 b'4 | a'1 | g'4 a'4 b'2 | d''4 c''4 b'2 | b'4 a'4 a'4 b'4 | g'1",
+    chords: "G | G | D C | D | G | G | G D | G",
+  },
+  {
+    id: "little-waltz",
+    title: "Little Waltz",
+    level: "easy",
+    origin: "ritmo",
+    time: "3/4",
+    transpose: 0,
+    tonic: "G",
+    bpm: 100,
+    melody: "b'2 a'4 | g'2. | a'2 b'4 | c''2. | d''2 c''4 | b'4 a'4 b'4 | a'2 a'4 | g'2.",
+    chords: "G | G | D | C | D | G | D | G",
+  },
+  {
+    id: "marching-ants",
+    title: "Marching Ants",
+    level: "easy",
+    origin: "ritmo",
+    time: "4/4",
+    transpose: 0,
+    tonic: "G",
+    bpm: 104,
+    melody: "g'4 g'4 b'4 b'4 | a'8 a'8 a'4 d''2 | c''4 b'4 a'4 b'4 | g'2 r2 | b'4 b'4 c''4 c''4 | d''8 d''8 d''4 b'2 | a'4 c''4 b'4 a'4 | g'1",
+    chords: "G | D | C D | G | G C | G | D | G",
+  },
+  {
+    id: "echo-hill",
+    title: "Echo Hill",
+    level: "easy",
+    origin: "ritmo",
+    time: "4/4",
+    transpose: 0,
+    tonic: "G",
+    bpm: 96,
+    melody: "d''4 b'4 d''4 b'4 | c''4 a'4 c''2 | b'4 g'4 b'4 g'4 | a'1 | d''4 b'4 d''4 b'4 | c''4 a'4 c''2 | b'4 a'4 b'4 a'4 | g'1",
+    chords: "G | C | G | D | G | C | G | G",
+  },
+  {
+    id: "sleepy-moon",
+    title: "Sleepy Moon",
+    level: "easy",
+    origin: "ritmo",
+    time: "3/4",
+    transpose: 0,
+    tonic: "G",
+    bpm: 72,
+    melody: "b'2. | a'2. | g'2 a'4 | b'2. | c''2 b'4 | a'2 b'4 | a'2. | g'2.",
+    chords: "G | D | G | G | C | D | D | G",
+  },
+  {
+    id: "dancing-feet",
+    title: "Dancing Feet",
+    level: "easy",
+    origin: "ritmo",
+    time: "2/4",
+    transpose: 0,
+    tonic: "G",
+    bpm: 116,
+    melody: "g'8 a'8 b'4 | b'8 a'8 g'4 | b'8 c''8 d''4 | d''8 c''8 b'4 | a'8 b'8 a'8 g'8 | a'4 b'4 | a'8 b'8 a'4 | g'2",
+    chords: "G | G | G | G | D | D | D | G",
   },
   {
     id: "baa-baa",

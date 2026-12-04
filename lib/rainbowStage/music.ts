@@ -182,7 +182,7 @@ export function soundingNotes(tokens: Token[]): Note[] {
   return out;
 }
 
-export type SongOrigin = "public-domain" | "mine";
+export type SongOrigin = "public-domain" | "ritmo" | "mine";
 
 export interface Song {
   id: string;
@@ -196,6 +196,7 @@ export interface Song {
   length: number; // quarter notes, first note to the end of the last bar
   tokens: Token[];
   notes: Note[];
+  chordPlan?: Chord[]; // written chords (Ritmo's own songs); otherwise worked out from the melody
   credit?: string;
 }
 
@@ -219,7 +220,32 @@ export function songFromDef(d: SongDef): Song {
     length,
     tokens,
     notes: soundingNotes(tokens),
+    ...(d.origin === "ritmo" ? { origin: "ritmo" as const } : {}),
+    ...(d.chords ? { chordPlan: parseChordPlan(d.chords, d.time, first < barQ - 1e-6 ? first : 0) } : {}),
   };
+}
+
+// A written chord part: bar by bar ("|"), chord names in a bar share it
+// equally ("G | D C | G").
+export function parseChordPlan(text: string, time: Time, pickup = 0): Chord[] {
+  const { barQ } = TIME_INFO[time];
+  const out: Chord[] = [];
+  text.split("|").forEach((bar, i) => {
+    const names = bar.trim().split(/\s+/).filter(Boolean);
+    const each = barQ / names.length;
+    names.forEach((name, j) => {
+      const m = /^([A-G])([#b]?)(m?)$/.exec(name);
+      if (!m) throw new Error(`bad chord "${name}"`);
+      const root = pcOf({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]]! + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0));
+      out.push(makeChord(root, m[3] === "m", pickup + i * barQ + j * each, each));
+    });
+  });
+  return out;
+}
+
+const CHORD_LETTER = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+function makeChord(root: number, minor: boolean, start: number, dur: number): Chord {
+  return { root, name: CHORD_LETTER[root] + (minor ? "m" : ""), tones: chordTones(root, minor), start, dur };
 }
 
 export const ALL_SONGS: Song[] = SONGS.map(songFromDef);
@@ -227,7 +253,7 @@ export const songById = (id: string) => ALL_SONGS.find((s) => s.id === id) ?? nu
 
 // The level's songs that the instrument can play there.
 export function songsForInstrument(level: Level, inst: Instrument): Song[] {
-  return songsFor(level).filter((x) => fitMove(x.notes, inst, level) !== null);
+  return songsFor(level).filter((x) => fitMove(x.notes, inst, level, x.chordPlan) !== null);
 }
 
 export function songsFor(level: Level): Song[] {
@@ -297,6 +323,7 @@ export function transposeSong(s: Song, semis: number): Song {
     tonic: pcOf(s.tonic + semis),
     tokens: s.tokens.map((t) => ({ ...t, midi: t.midi === null ? null : t.midi + semis })),
     notes: s.notes.map((n) => ({ ...n, midi: n.midi + semis })),
+    chordPlan: s.chordPlan?.map((c) => makeChord(pcOf(c.root + semis), pcOf(c.tones[1] - c.root) === 3, c.start, c.dur)),
   };
 }
 
@@ -411,6 +438,7 @@ function scoreChord(tones: number[], root: number, tonic: number, notes: Note[],
 // One chord per bar (two in 4/4), or per beat where no single chord fits
 // the bar; the pick-up has none. The last bar is the home chord if it fits.
 export function chordsFor(s: Song): Chord[] {
+  if (s.chordPlan) return s.chordPlan.map((c) => ({ ...c }));
   const { barQ, beatQ } = TIME_INFO[s.time];
   const span = s.time === "4/4" ? 2 : barQ;
   const out: Chord[] = [];
@@ -565,9 +593,12 @@ const RECORDER_EASE: Record<number, number> = { 71: 1, 69: 1, 67: 1, 72: 2, 74: 
 
 // The transposition (semitones) that makes every note of the song fit the
 // instrument, or null if none does. The recorder takes the easiest key.
-export function fitMove(notes: Note[], inst: Instrument, level: Level = "hard"): number | null {
+// With written chords, the Boomwhackers and handbells (a set of white
+// notes) also need every chord tone on a white note.
+export function fitMove(notes: Note[], inst: Instrument, level: Level = "hard", chords?: Chord[]): number | null {
   if (inst.view === "rhythm") return 0;
-  const fits = MOVES.filter((t) => notes.every((n) => inst.allowed(n.midi + t, level)));
+  const chordsOk = (t: number) => !chords || inst.view !== "lanes" || chords.every((c) => c.tones.every((pc) => isWhite(pc + t)));
+  const fits = MOVES.filter((t) => notes.every((n) => inst.allowed(n.midi + t, level)) && chordsOk(t));
   if (!fits.length) return null;
   if (inst.id !== "recorder") return fits[0];
   const cost = (t: number) => notes.reduce((a, n) => a + (RECORDER_EASE[n.midi + t] ?? 9) * n.dur, 0);
@@ -647,7 +678,7 @@ export interface Arrangement {
 }
 
 export function arrange(base: Song, inst: Instrument, level: Level): Arrangement | null {
-  const move = fitMove(base.notes, inst, level);
+  const move = fitMove(base.notes, inst, level, base.chordPlan);
   if (move === null) return null;
   const song = transposeSong(base, move);
   const chords = chordsFor(song);
@@ -881,7 +912,7 @@ export function normalizeSettings(raw: Partial<StageSettings> | null | undefined
   const level: Level = r.level === "medium" || r.level === "hard" ? r.level : "easy";
   const instrument: InstrumentId = INSTRUMENT_KEYS.includes(r.instrument as InstrumentId) ? (r.instrument as InstrumentId) : "boomwhackers";
   // the level's songs that fit the instrument (the recorder's Easy notes are few)
-  const fitting = songsFor(level).filter((x) => fitMove(x.notes, INSTRUMENTS[instrument], level) !== null);
+  const fitting = songsFor(level).filter((x) => fitMove(x.notes, INSTRUMENTS[instrument], level, x.chordPlan) !== null);
   const list = (fitting.length ? fitting : songsFor(level)).map((x) => x.id);
   const song = typeof r.song === "string" && (list.includes(r.song) || gardenIds.includes(r.song)) ? r.song : list[0];
   const bool = (v: unknown, d: boolean) => (typeof v === "boolean" ? v : d);

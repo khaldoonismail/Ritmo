@@ -167,7 +167,7 @@ export default function CreditsPage() {
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 800 }}>{t.title}</div>
                         <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.7 }}>
-                          {t.origin === "original" ? (/patterns/.test(t.source) ? "Made by the game from patterns, for Ritmo" : "Written for Ritmo") : t.source}
+                          {t.origin === "original" ? (/patterns/.test(t.source) ? "Made by the game from patterns, for Ritmo" : /^Ritmo original/.test(t.source) ? t.source : "Written for Ritmo") : t.source}
                           {mut && (
                             <>
                               {" · notes checked against "}

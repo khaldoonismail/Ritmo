@@ -239,7 +239,7 @@ export default function RainbowStagePage() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }} role="radiogroup" aria-label="Instrument">
             {INSTRUMENT_KEYS.map((k) => {
               // the recorder picks a song that fits its notes at this level
-              const fits = k === "recorder" ? songsForInstrument(settings.level, INSTRUMENTS[k]).length > 0 : fitMove(song.notes, INSTRUMENTS[k], settings.level) !== null;
+              const fits = k === "recorder" ? songsForInstrument(settings.level, INSTRUMENTS[k]).length > 0 : fitMove(song.notes, INSTRUMENTS[k], settings.level, song.chordPlan) !== null;
               return (
                 <button key={k} type="button" role="radio" aria-checked={k === settings.instrument} disabled={!fits} onClick={() => set({ instrument: k, show: defaultShow(k) })} style={{ ...pill(k === settings.instrument), opacity: fits ? 1 : 0.4 }}>
                   {INSTRUMENTS[k].icon} {INSTRUMENTS[k].label}

@@ -6,7 +6,11 @@
 //                                            MusicXML from archive.org again)
 //
 //   * every song's bars add up to its time signature (pick-up + last bar);
-//   * every melody matches its public-domain source (lib/rainbowStage/
+//   * the six Ritmo originals match their written-out tunes (solfège, q h
+//     h. w e r) note for note, keep to the recorder's Easy notes (Sol La Si
+//     Do' Re'), have written G / C / D chords and play on Easy for every
+//     instrument;
+//   * every other melody matches its public-domain source (lib/rainbowStage/
 //     sources.ts) note for note: pitch (moved by the song's `transpose`),
 //     length, ties and rests; with --online, the source excerpts match the
 //     MusicXML files on the Internet Archive;
@@ -95,7 +99,7 @@ const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
 
 // --- songs: bars, sources ------------------------------------------------------------------------
 
-check("17 songs: 12 easy, 5 medium", SONGS.length === 17 && SONGS.filter((s) => s.level === "easy").length === 12 && SONGS.filter((s) => s.level === "medium").length === 5);
+check("23 songs: 18 easy, 5 medium", SONGS.length === 23 && SONGS.filter((s) => s.level === "easy").length === 18 && SONGS.filter((s) => s.level === "medium").length === 5);
 check("song ids are unique", new Set(SONGS.map((s) => s.id)).size === SONGS.length);
 
 for (const d of SONGS) {
@@ -127,6 +131,10 @@ function parseSourceBars(notes: string): SrcTok[][] {
 
 for (const d of SONGS) {
   const src = SOURCES.find((s) => s.id === d.id);
+  if (d.origin === "ritmo") {
+    check(`${d.id}: a Ritmo original has no public-domain source`, !src && d.transpose === 0);
+    continue;
+  }
   check(`${d.id}: has a source`, !!src);
   if (!src) continue;
   check(`${d.id}: same time signature as the source`, src.time === d.time, `${src.time} vs ${d.time}`);
@@ -166,6 +174,69 @@ for (const d of SONGS) {
   check(`${d.id}: ends on a note of its home chord`, [0, 4, 7].includes(((ps[ps.length - 1] - song.tonic) % 12 + 12) % 12));
 }
 
+// --- Ritmo originals: as written out, Easy recorder notes, G / C / D chords -----------------------
+
+// The tunes as given (fixed Do: Sol = G4, La = A4, Si = B4, Do' = C5,
+// Re' = D5; q quarter, h half, h. dotted half, w whole, e eighth, r rest).
+const ORIGINALS: { id: string; title: string; time: string; tune: string }[] = [
+  { id: "morning-bell", title: "Morning Bell", time: "4/4", tune: "Sol q La q Si h | Si q La q Sol h | La q Si q Do' q Si q | La w | Sol q La q Si h | Re' q Do' q Si h | Si q La q La q Si q | Sol w" },
+  { id: "little-waltz", title: "Little Waltz", time: "3/4", tune: "Si h La q | Sol h. | La h Si q | Do' h. | Re' h Do' q | Si q La q Si q | La h La q | Sol h." },
+  { id: "marching-ants", title: "Marching Ants", time: "4/4", tune: "Sol q Sol q Si q Si q | La e La e La q Re' h | Do' q Si q La q Si q | Sol h r h | Si q Si q Do' q Do' q | Re' e Re' e Re' q Si h | La q Do' q Si q La q | Sol w" },
+  { id: "echo-hill", title: "Echo Hill", time: "4/4", tune: "Re' q Si q Re' q Si q | Do' q La q Do' h | Si q Sol q Si q Sol q | La w | Re' q Si q Re' q Si q | Do' q La q Do' h | Si q La q Si q La q | Sol w" },
+  { id: "sleepy-moon", title: "Sleepy Moon", time: "3/4", tune: "Si h. | La h. | Sol h La q | Si h. | Do' h Si q | La h Si q | La h. | Sol h." },
+  { id: "dancing-feet", title: "Dancing Feet", time: "2/4", tune: "Sol e La e Si q | Si e La e Sol q | Si e Do' e Re' q | Re' e Do' e Si q | La e Si e La e Sol e | La q Si q | La e Si e La q | Sol h" },
+];
+const SOLFA: Record<string, number> = { Sol: 67, La: 69, Si: 71, "Do'": 72, "Re'": 74 };
+const LEN: Record<string, number> = { e: 0.5, q: 1, h: 2, "h.": 3, w: 4 };
+const BAR_Q: Record<string, number> = { "2/4": 2, "3/4": 3, "4/4": 4 };
+
+check("six Ritmo originals, all Easy", SONGS.filter((d) => d.origin === "ritmo").map((d) => d.id).join() === ORIGINALS.map((o) => o.id).join() && SONGS.filter((d) => d.origin === "ritmo").every((d) => d.level === "easy"));
+for (const o of ORIGINALS) {
+  const d = SONGS.find((x) => x.id === o.id);
+  check(`${o.id}: in the song list as "${o.title}", ${o.time}, home note Sol`, !!d && d.title === o.title && d.time === o.time && d.tonic === "G" && d.origin === "ritmo");
+  if (!d) continue;
+  // the written-out tune, bar by bar: each bar adds up
+  const want = o.tune.split("|").map((bar) => {
+    const t = bar.trim().split(/\s+/);
+    const notes: { midi: number | null; dur: number }[] = [];
+    for (let i = 0; i < t.length; i += 2) {
+      if (t[i] !== "r" && !(t[i] in SOLFA)) throw new Error(`${o.id}: unknown note ${t[i]}`);
+      if (!(t[i + 1] in LEN)) throw new Error(`${o.id}: unknown length ${t[i + 1]}`);
+      notes.push({ midi: t[i] === "r" ? null : SOLFA[t[i]], dur: LEN[t[i + 1]] });
+    }
+    return notes;
+  });
+  const sums = want.map((b) => b.reduce((a, x) => a + x.dur, 0));
+  check(`${o.id}: every written bar adds up to ${o.time}`, sums.every((x) => near(x, BAR_Q[o.time])), sums.join(","));
+  const got = parseMelody(d.melody);
+  let diff = got.length === want.length ? "" : `${got.length} bars, written ${want.length}`;
+  for (let i = 0; i < want.length && !diff; i++) {
+    if (got[i].length !== want[i].length) diff = `bar ${i + 1}: ${got[i].length} notes, written ${want[i].length}`;
+    for (let j = 0; j < want[i].length && !diff; j++)
+      if (got[i][j].midi !== want[i][j].midi || !near(got[i][j].dur, want[i][j].dur) || got[i][j].tie) diff = `bar ${i + 1} note ${j + 1}`;
+  }
+  check(`${o.id}: melody is the written tune, note for note`, !diff, diff);
+  const song = ALL_SONGS.find((s) => s.id === o.id)!;
+  check(`${o.id}: no pick-up, 8 bars`, song.pickup === 0 && got.length === 8);
+  const used = [...new Set(song.notes.map((n) => n.midi))];
+  check(`${o.id}: only the recorder's Easy notes (Sol La Si Do' Re')`, used.every((m) => RECORDER_NOTES.easy.includes(m)), used.join(","));
+  // played as written on the recorder (no move)
+  const rec = arrange(song, INSTRUMENTS.recorder, "easy");
+  check(`${o.id}: recorder Easy plays it as written (Sol to Re', no move)`, !!rec && rec.move === 0);
+  // shows on Easy for every instrument
+  for (const id of INSTRUMENT_KEYS) check(`${o.id}: offered on Easy for ${id}`, songsForInstrument("easy", INSTRUMENTS[id]).includes(song));
+  // written chords: G, C, D only, a whole bar or half a bar each, fitting the melody, home at the end
+  check(`${o.id}: has written chords`, !!d.chords && !!song.chordPlan);
+  const plan = song.chordPlan ?? [];
+  check(`${o.id}: chords are G, C and D only`, plan.length > 0 && plan.every((c) => ["G", "C", "D"].includes(c.name)), plan.map((c) => c.name).join(" "));
+  check(`${o.id}: one chord per bar or two (8 bars)`, (d.chords ?? "").split("|").length === 8 && (d.chords ?? "").split("|").every((b) => [1, 2].includes(b.trim().split(/\s+/).length)));
+  check(`${o.id}: the chords are the parts' chords`, chordsFor(song).map((c) => `${c.name}@${c.start}`).join() === plan.map((c) => `${c.name}@${c.start}`).join());
+  check(`${o.id}: D chord is D F♯ A, G is G B D, C is C E G`, plan.every((c) => c.tones.join() === { G: "7,11,2", C: "0,4,7", D: "2,6,9" }[c.name]));
+  // moved for the Boomwhackers (into C), the chords move with it
+  const bw = arrange(song, INSTRUMENTS.boomwhackers, "easy")!;
+  check(`${o.id}: on Boomwhackers moved into Do, chords C / F / G`, bw.move === -7 && bw.chords.every((c) => ["C", "F", "G"].includes(c.name)), bw.chords.map((c) => c.name).join(" "));
+}
+
 // --- instruments: fit after the move, parts in range -----------------------------------------------
 
 for (const s of ALL_SONGS) {
@@ -183,7 +254,9 @@ for (const s of ALL_SONGS) {
         check(`${s.id} on ${id}: moved notes are the song's notes moved`, arr.song.notes.every((n, i) => n.midi === s.notes[i].midi + arr.move && near(n.start, s.notes[i].start) && near(n.dur, s.notes[i].dur)));
       }
       const chords = arr.events.filter((e) => e.part === "chords");
-      check(`${s.id} on ${id}: chord notes on the Do–high Do lanes, white keys`, chords.every((e) => e.midi! >= 60 && e.midi! <= 71 && [0, 2, 4, 5, 7, 9, 11].includes(e.midi! % 12)));
+      check(`${s.id} on ${id}: chord notes from Do to Si`, chords.every((e) => e.midi! >= 60 && e.midi! <= 71));
+      // Boomwhackers and handbells: a diatonic set, so white keys only
+      if (id === "boomwhackers" || id === "handbells") check(`${s.id} on ${id}: chord notes on the white-key lanes`, chords.every((e) => [0, 2, 4, 5, 7, 9, 11].includes(e.midi! % 12)));
       const bass = arr.events.filter((e) => e.part === "bass");
       check(`${s.id} on ${id}: bass in C3–B3`, bass.every((e) => e.midi! >= 48 && e.midi! <= 59));
       check(`${s.id} on ${id}: every part within the song`, arr.events.every((e) => e.start >= -1e-9 && e.start + e.dur <= arr.song.length + 1e-6));
@@ -468,7 +541,7 @@ for (const level of LEVEL_KEYS) {
     check(`recorder ${level}: ${s.id} offered exactly when it fits`, ok === offered.includes(s));
   }
 }
-check("recorder Easy offers Bo-Peep, Le bon roi Dagobert and All for Baby", songsForInstrument("easy", INSTRUMENTS.recorder).map((x) => x.id).sort().join() === "all-for-baby,bo-peep,dagobert");
+check("recorder Easy offers Bo-Peep, Le bon roi Dagobert, All for Baby and the six Ritmo originals", songsForInstrument("easy", INSTRUMENTS.recorder).map((x) => x.id).sort().join() === "all-for-baby,bo-peep,dagobert,dancing-feet,echo-hill,little-waltz,marching-ants,morning-bell,sleepy-moon");
 {
   const n = normalizeSettings({ instrument: "recorder", level: "easy", song: "pussy-cat" });
   check("choosing the recorder on Easy picks a song that fits it", fitMove(songById(n.song)!.notes, INSTRUMENTS.recorder, "easy") !== null);
@@ -482,7 +555,9 @@ check("recorder Easy offers Bo-Peep, Le bon roi Dagobert and All for Baby", song
   check("in the registry: Piano Hill spot 1, practice only (no generator), the stage landmark", !!g && g.skill === "piano" && g.spot === 1 && g.generator === null && g.art === "stage" && g.route === "/games/rainbow-stage");
   const credits = read("app/credits/page.tsx");
   check("Credits page lists Rainbow Stage's songs", credits.includes("@/lib/rainbowStage/credits") && credits.includes("Rainbow Stage") && credits.includes("STAGE_CREDITS"));
-  check("every song credited with its book and eBook", STAGE_CREDITS.length === SONGS.length && STAGE_CREDITS.every((c) => /eBook #\d+/.test(c.reference) && SOURCES.some((x) => c.reference.includes(x.book))));
+  check("every song credited: its book and eBook, or Ritmo original", STAGE_CREDITS.length === SONGS.length && STAGE_CREDITS.every((c) => (c.origin === "original" ? c.source === "Ritmo original (composed for Ritmo)" : /eBook #\d+/.test(c.reference) && SOURCES.some((x) => c.reference.includes(x.book)))));
+  check("the six Ritmo originals credited \"Ritmo original (composed for Ritmo)\"", ORIGINALS.every((o) => STAGE_CREDITS.some((c) => c.title === o.title && c.origin === "original" && c.source === "Ritmo original (composed for Ritmo)")) && STAGE_CREDITS.filter((c) => c.origin === "original").length === 6);
+  check("the Credits page shows a Ritmo original's credit as written", credits.includes("/^Ritmo original/.test(t.source) ? t.source"));
   check("All for Baby credited to its composer", STAGE_CREDITS.some((c) => c.title === "All for Baby" && c.source === "Music by Cornelia C. Roeske" && c.origin === "public-domain"));
   const page = read("app/games/rainbow-stage/page.tsx");
   const game = read("components/rainbowStage/RainbowStageGame.tsx");
@@ -561,7 +636,7 @@ async function online() {
     console.error(`\n${checks} checks, ${failures} failed`);
     process.exit(1);
   }
-  console.log(`✓ Rainbow Stage: ${SONGS.length} public-domain songs match their sources note for note and add up; every song fits all ${INSTRUMENT_KEYS.length} instruments (the recorder: the songs offered at each level); chords and bass fit the melody; timing exact at ${TEMPOS.length} tempos with count-in, tempo change and loops; practice windows and scoring right; recorder notes per level and both fingering charts match the standard soprano chart${process.argv.includes("--online") ? "; sources re-checked online" : ""}. ${checks} checks.`);
+  console.log(`✓ Rainbow Stage: ${SONGS.filter((d) => d.origin !== "ritmo").length} public-domain songs match their sources note for note, the ${ORIGINALS.length} Ritmo originals match their written tunes (Easy recorder notes, G / C / D chords), every bar adds up; every song fits all ${INSTRUMENT_KEYS.length} instruments (the recorder: the songs offered at each level); chords and bass fit the melody; timing exact at ${TEMPOS.length} tempos with count-in, tempo change and loops; practice windows and scoring right; recorder notes per level and both fingering charts match the standard soprano chart${process.argv.includes("--online") ? "; sources re-checked online" : ""}. ${checks} checks.`);
 })();
 
 export type { Note };
