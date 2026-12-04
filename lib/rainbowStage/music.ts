@@ -225,6 +225,11 @@ export function songFromDef(d: SongDef): Song {
 export const ALL_SONGS: Song[] = SONGS.map(songFromDef);
 export const songById = (id: string) => ALL_SONGS.find((s) => s.id === id) ?? null;
 
+// The level's songs that the instrument can play there.
+export function songsForInstrument(level: Level, inst: Instrument): Song[] {
+  return songsFor(level).filter((x) => fitMove(x.notes, inst, level) !== null);
+}
+
 export function songsFor(level: Level): Song[] {
   return level === "hard" ? ALL_SONGS : ALL_SONGS.filter((s) => s.level === level);
 }
@@ -520,20 +525,34 @@ export interface Instrument {
   view: View;
   low: number; // lowest note (midi, as written)
   high: number;
-  allowed: (midi: number) => boolean;
+  allowed: (midi: number, level: Level) => boolean; // playable at this level (the recorder grows with the level)
   detail: string;
 }
 
-const RECORDER_OK = (m: number) => m >= 60 && m <= 74 && (isWhite(m) || m === 66 || m === 70);
+// The recorder's notes at each level, as beginner recorder books teach them:
+// Easy is Si, La, Sol (B A G) plus high Do' and Re' (C D), nothing else;
+// Medium adds the low notes Re, Mi, Fa and Fa♯ and low Do; Hard adds Si♭
+// and high Mi' (thumb half-hole).
+export const RECORDER_NOTES: Record<Level, number[]> = {
+  easy: [67, 69, 71, 72, 74],
+  medium: [60, 62, 64, 65, 66, 67, 69, 71, 72, 74],
+  hard: [60, 62, 64, 65, 66, 67, 69, 70, 71, 72, 74, 76],
+};
+export const RECORDER_LEVEL_TEXT: Record<Level, string> = {
+  easy: "Recorder on Easy: only Si, La, Sol (B A G) and high Do', Re' (C D), like a first recorder book. Songs are moved into that range, and only songs that fit it are offered.",
+  medium: "Recorder on Medium: adds low Re, Mi, Fa, Fa♯ and low Do.",
+  hard: "Recorder on Hard: adds Si♭ and high Mi' (thumb half-hole).",
+};
+const RECORDER_OK = (m: number, level: Level) => RECORDER_NOTES[level].includes(m);
 const BARS_OK = (m: number) => m >= 60 && m <= 76 && (isWhite(m) || m === 66 || m === 70);
 
 export const INSTRUMENTS: Record<InstrumentId, Instrument> = {
-  boomwhackers: { id: "boomwhackers", label: "Boomwhackers", icon: "🥁", view: "lanes", low: 60, high: 72, allowed: (m) => m >= 60 && m <= 72 && isWhite(m), detail: "Do to high Do, a colour each" },
-  handbells: { id: "handbells", label: "Handbells", icon: "🔔", view: "lanes", low: 60, high: 72, allowed: (m) => m >= 60 && m <= 72 && isWhite(m), detail: "Do to high Do, a colour each" },
-  piano: { id: "piano", label: "Piano", icon: "🎹", view: "keys", low: 60, high: 83, allowed: (m) => m >= 60 && m <= 83, detail: "Two octaves from middle C" },
+  boomwhackers: { id: "boomwhackers", label: "Boomwhackers", icon: "🥁", view: "lanes", low: 60, high: 72, allowed: (m: number) => m >= 60 && m <= 72 && isWhite(m), detail: "Do to high Do, a colour each" },
+  handbells: { id: "handbells", label: "Handbells", icon: "🔔", view: "lanes", low: 60, high: 72, allowed: (m: number) => m >= 60 && m <= 72 && isWhite(m), detail: "Do to high Do, a colour each" },
+  piano: { id: "piano", label: "Piano", icon: "🎹", view: "keys", low: 60, high: 83, allowed: (m: number) => m >= 60 && m <= 83, detail: "Two octaves from middle C" },
   xylophone: { id: "xylophone", label: "Xylophone", icon: "🪵", view: "bars", low: 60, high: 76, allowed: BARS_OK, detail: "Do to high Mi, plus Fa♯ and Si♭" },
   glockenspiel: { id: "glockenspiel", label: "Glockenspiel", icon: "✨", view: "bars", low: 60, high: 76, allowed: BARS_OK, detail: "Do to high Mi, plus Fa♯ and Si♭" },
-  recorder: { id: "recorder", label: "Recorder", icon: "🪈", view: "recorder", low: 60, high: 74, allowed: RECORDER_OK, detail: "Low Do to high Re, with the fingering" },
+  recorder: { id: "recorder", label: "Recorder", icon: "🪈", view: "recorder", low: 60, high: 76, allowed: RECORDER_OK, detail: "Soprano, with the fingering: B A G first, more notes each level" },
   body: { id: "body", label: "Body percussion", icon: "👏", view: "rhythm", low: 0, high: 127, allowed: () => true, detail: "Stomp, clap, snap and drum" },
 };
 export const INSTRUMENT_KEYS: InstrumentId[] = ["boomwhackers", "handbells", "piano", "xylophone", "glockenspiel", "recorder", "body"];
@@ -542,13 +561,13 @@ export const INSTRUMENT_KEYS: InstrumentId[] = ["boomwhackers", "handbells", "pi
 const MOVES = [0, 12, -12, -5, 7, 5, -7, 2, -10, -2, 10, 3, -9, -3, 9, 4, -8, -4, 8, 1, -11, -1, 11, 6, -6, 24, -24, 19, -17, 17, -19];
 
 // How hard each recorder note is for a beginner (baroque fingering): B A G first.
-const RECORDER_EASE: Record<number, number> = { 71: 1, 69: 1, 67: 1, 72: 2, 74: 2, 64: 3, 62: 3, 66: 3, 60: 4, 65: 4, 70: 4 };
+const RECORDER_EASE: Record<number, number> = { 71: 1, 69: 1, 67: 1, 72: 2, 74: 2, 64: 3, 62: 3, 66: 3, 60: 4, 65: 4, 70: 4, 76: 5 };
 
 // The transposition (semitones) that makes every note of the song fit the
 // instrument, or null if none does. The recorder takes the easiest key.
-export function fitMove(notes: Note[], inst: Instrument): number | null {
+export function fitMove(notes: Note[], inst: Instrument, level: Level = "hard"): number | null {
   if (inst.view === "rhythm") return 0;
-  const fits = MOVES.filter((t) => notes.every((n) => inst.allowed(n.midi + t)));
+  const fits = MOVES.filter((t) => notes.every((n) => inst.allowed(n.midi + t, level)));
   if (!fits.length) return null;
   if (inst.id !== "recorder") return fits[0];
   const cost = (t: number) => notes.reduce((a, n) => a + (RECORDER_EASE[n.midi + t] ?? 9) * n.dur, 0);
@@ -562,21 +581,52 @@ export function moveLabel(semis: number, tonic: number, style: NameStyle): strin
   return `Moved to ${name} so it fits`;
 }
 
-// Recorder (soprano, baroque fingering): holes covered, 0 = the thumb at
-// the back, 1–3 the left hand, 4–7 the right hand.
-export const RECORDER_FINGERING: Record<number, number[]> = {
-  60: [0, 1, 2, 3, 4, 5, 6, 7],
-  62: [0, 1, 2, 3, 4, 5, 6],
-  64: [0, 1, 2, 3, 4, 5],
-  65: [0, 1, 2, 3, 4, 6, 7],
-  66: [0, 1, 2, 3, 5, 6],
-  67: [0, 1, 2, 3],
-  69: [0, 1, 2],
-  70: [0, 1, 3, 4],
-  71: [0, 1],
-  72: [0, 2],
-  74: [2],
+// Recorder fingering (soprano, as written: c' = the lowest note), from
+// Yamaha's soprano recorder fingering charts, Baroque and German
+// (yamaha.com musical instrument guide, fingering_baroque.pdf and
+// fingering_german.pdf): the standard fingering for each note, no
+// alternates. Each chart: the thumb hole (at the back), then holes 1–7
+// from the top (1–3 left hand, 4–7 right hand). x = covered, o = open,
+// h = half-covered (the thumb "pinched" for high notes; the double holes
+// 6 and 7 half-covered for the low sharps). The two systems differ only on
+// Fa and Fa♯, low and high. npm run check:rainbow-stage checks both charts
+// against a separately written copy and against the rules of each system.
+export type Fingering = "baroque" | "german";
+export const FINGERINGS: Record<Fingering, { label: string; detail: string }> = {
+  baroque: { label: "Baroque (English)", detail: "Most school recorders: forked Fa (thumb, 1 2 3 4, 6 7)" },
+  german: { label: "German", detail: "Recorders marked “G”: simple Fa (thumb, 1 2 3 4)" },
 };
+export type Hole = "x" | "o" | "h";
+const BAROQUE: Record<number, string> = {
+  60: "xxxxxxxx", // Do
+  61: "xxxxxxxh",
+  62: "xxxxxxxo", // Re
+  63: "xxxxxxho",
+  64: "xxxxxxoo", // Mi
+  65: "xxxxxoxx", // Fa (forked)
+  66: "xxxxoxxo", // Fa♯
+  67: "xxxxoooo", // Sol
+  68: "xxxoxxho",
+  69: "xxxooooo", // La
+  70: "xxoxxooo", // Si♭
+  71: "xxoooooo", // Si
+  72: "xoxooooo", // Do'
+  73: "oxxooooo",
+  74: "ooxooooo", // Re'
+  75: "ooxxxxxo",
+  76: "hxxxxxoo", // Mi' (thumb half-hole)
+  77: "hxxxxoxo", // Fa'
+  78: "hxxxoxoo", // Fa♯'
+  79: "hxxxoooo", // Sol'
+};
+export const RECORDER_CHART: Record<Fingering, Record<number, string>> = {
+  baroque: BAROQUE,
+  german: { ...BAROQUE, 65: "xxxxxooo", 66: "xxxxoxxx", 77: "hxxxxooo", 78: "hxxxoxox" },
+};
+// Each hole's state for `midi` (index 0 = the thumb).
+export function recorderHoles(midi: number, system: Fingering): Hole[] {
+  return ((RECORDER_CHART[system][midi] ?? "oooooooo").split("") as Hole[]);
+}
 
 // --- the parts as timed events --------------------------------------------------------------------
 
@@ -597,7 +647,7 @@ export interface Arrangement {
 }
 
 export function arrange(base: Song, inst: Instrument, level: Level): Arrangement | null {
-  const move = fitMove(base.notes, inst);
+  const move = fitMove(base.notes, inst, level);
   if (move === null) return null;
   const song = transposeSong(base, move);
   const chords = chordsFor(song);
@@ -818,6 +868,7 @@ export interface StageSettings {
   names: NameStyle;
   notation: boolean;
   noteNames: boolean; // names on the notes
+  fingering: Fingering; // the recorder's fingering system
 }
 
 export function defaultShow(inst: InstrumentId): Record<PartId, boolean> {
@@ -828,9 +879,11 @@ export function normalizeSettings(raw: Partial<StageSettings> | null | undefined
   const r = raw ?? {};
   const mode: Mode = r.mode === "class" ? "class" : "practice";
   const level: Level = r.level === "medium" || r.level === "hard" ? r.level : "easy";
-  const list = songsFor(level).map((s) => s.id);
-  const song = typeof r.song === "string" && (list.includes(r.song) || gardenIds.includes(r.song)) ? r.song : list[0];
   const instrument: InstrumentId = INSTRUMENT_KEYS.includes(r.instrument as InstrumentId) ? (r.instrument as InstrumentId) : "boomwhackers";
+  // the level's songs that fit the instrument (the recorder's Easy notes are few)
+  const fitting = songsFor(level).filter((x) => fitMove(x.notes, INSTRUMENTS[instrument], level) !== null);
+  const list = (fitting.length ? fitting : songsFor(level)).map((x) => x.id);
+  const song = typeof r.song === "string" && (list.includes(r.song) || gardenIds.includes(r.song)) ? r.song : list[0];
   const bool = (v: unknown, d: boolean) => (typeof v === "boolean" ? v : d);
   const parts = (v: unknown, d: Record<PartId, boolean>): Record<PartId, boolean> => {
     const o = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
@@ -851,5 +904,6 @@ export function normalizeSettings(raw: Partial<StageSettings> | null | undefined
     names: r.names === "letters" ? "letters" : "solfege",
     notation: bool(r.notation, true),
     noteNames: bool(r.noteNames, true),
+    fingering: r.fingering === "german" ? "german" : "baroque",
   };
 }

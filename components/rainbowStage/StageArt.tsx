@@ -3,7 +3,7 @@
 import { forwardRef, memo } from "react";
 import { glyphPaths } from "@/lib/noteGlyphs";
 import { QUARTER_REST } from "@/components/soundGarden/Staff";
-import { RECORDER_FINGERING, colorOf, staffStep, type Token } from "@/lib/rainbowStage/music";
+import { colorOf, recorderHoles, staffStep, type Fingering, type Hole, type Token } from "@/lib/rainbowStage/music";
 
 // Rainbow Stage's pictures, plain 2D SVG (light for old tablets): a night
 // concert stage under a rainbow band-shell, Boomwhacker pads, handbells,
@@ -196,20 +196,39 @@ export const staffBottom = (y: number, s: number) => y + s * 6.1;
 
 // --- the recorder ---------------------------------------------------------------------------
 
-// A soprano recorder seen from the front, holes filled where covered; the
-// thumb hole (at the back) is drawn beside the head.
-export function Recorder({ x, y, h, midi, labels = false }: { x: number; y: number; h: number; midi: number; labels?: boolean }) {
-  const closed = RECORDER_FINGERING[midi] ?? [];
+// A soprano recorder seen from the front, holes filled where covered,
+// half-filled where half covered (the thumb "pinched" for the high notes);
+// the thumb hole (at the back) is drawn beside the head. The fingering is
+// the chosen system's (lib/rainbowStage/music.ts, RECORDER_CHART).
+// data-hole / data-state let the checks read back what is drawn.
+function HoleMark({ cx, cy, r, state, k }: { cx: number; cy: number; r: number; state: Hole; k: number }) {
+  return (
+    <g data-hole={k} data-state={state}>
+      <circle cx={cx} cy={cy} r={r} fill={state === "x" ? INK : "#fff"} stroke={INK} strokeWidth={2.5} />
+      {state === "h" && (
+        <>
+          {/* the lower half covered, with a slash as on printed charts */}
+          <path d={`M${cx - r} ${cy} A ${r} ${r} 0 0 0 ${cx + r} ${cy} Z`} fill={INK} />
+          <path d={`M${cx - r * 1.25} ${cy + r * 1.25} L ${cx + r * 1.25} ${cy - r * 1.25}`} stroke={INK} strokeWidth={2.5} />
+        </>
+      )}
+    </g>
+  );
+}
+
+export function Recorder({ x, y, h, midi, system = "baroque", labels = false }: { x: number; y: number; h: number; midi: number; system?: Fingering; labels?: boolean }) {
+  const holes = recorderHoles(midi, system);
   const w = h * 0.14;
   const holeR = w * 0.22;
   const hy = (k: number) => y + h * 0.27 + (k - 1) * h * 0.088 + (k >= 4 ? h * 0.035 : 0);
+  const fs = Math.max(12, h * 0.035);
   return (
-    <g aria-hidden="true">
+    <g aria-hidden="true" data-recorder={midi} data-system={system}>
       <circle cx={x - w * 0.95} cy={y + h * 0.2} r={holeR * 1.6} fill="#F3E2BF" stroke="#B48A4A" strokeWidth={2} />
-      <circle cx={x - w * 0.95} cy={y + h * 0.2} r={holeR * 1.1} fill={closed.includes(0) ? INK : "#fff"} stroke={INK} strokeWidth={2.5} />
+      <HoleMark cx={x - w * 0.95} cy={y + h * 0.2} r={holeR * 1.1} state={holes[0]} k={0} />
       {labels && (
-        <text x={x - w * 0.95} y={y + h * 0.2 + holeR * 2.9} textAnchor="middle" fontSize={Math.max(12, h * 0.035)} fontWeight={800} fill="#fff" opacity={0.85}>
-          thumb
+        <text x={x - w * 0.95} y={y + h * 0.2 + holeR * 2.9} textAnchor="middle" fontSize={fs} fontWeight={800} fill="#fff" opacity={0.85}>
+          {holes[0] === "h" ? "thumb: half" : "thumb"}
         </text>
       )}
       <path
@@ -220,7 +239,7 @@ export function Recorder({ x, y, h, midi, labels = false }: { x: number; y: numb
       />
       <rect x={x - w * 0.18} y={y + h * 0.1} width={w * 0.36} height={h * 0.035} rx={3} fill="#7A5A2A" />
       {[1, 2, 3, 4, 5, 6, 7].map((k) => (
-        <circle key={k} cx={x} cy={hy(k)} r={k >= 6 ? holeR * 0.95 : holeR} fill={closed.includes(k) ? INK : "#fff"} stroke={INK} strokeWidth={2.5} />
+        <HoleMark key={k} cx={x} cy={hy(k)} r={k >= 6 ? holeR * 0.95 : holeR} state={holes[k]} k={k} />
       ))}
       {labels && (
         <g fontSize={Math.max(12, h * 0.034)} fontWeight={800} fill="#fff" opacity={0.85}>

@@ -57,6 +57,16 @@ import {
   songFromGarden,
   targetsFor,
   windowsFor,
+  FINGERINGS,
+  RECORDER_CHART,
+  RECORDER_NOTES,
+  fitMove,
+  recorderHoles,
+  songById,
+  songsFor,
+  songsForInstrument,
+  type Fingering,
+  type Hole,
   type Level,
   type Note,
   type PartEvent,
@@ -64,6 +74,12 @@ import {
 } from "../lib/rainbowStage/music";
 import { WINDOWS } from "../lib/rhythmJump";
 import { GAMES } from "../lib/gameRegistry";
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Recorder } from "../components/rainbowStage/StageArt";
+
+// the components are compiled for Next (JSX left to it): tsx needs React global
+(globalThis as unknown as { React: typeof React }).React = React;
 
 let checks = 0;
 let failures = 0;
@@ -79,7 +95,7 @@ const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
 
 // --- songs: bars, sources ------------------------------------------------------------------------
 
-check("15 songs: 10 easy, 5 medium", SONGS.length === 15 && SONGS.filter((s) => s.level === "easy").length === 10 && SONGS.filter((s) => s.level === "medium").length === 5);
+check("17 songs: 12 easy, 5 medium", SONGS.length === 17 && SONGS.filter((s) => s.level === "easy").length === 12 && SONGS.filter((s) => s.level === "medium").length === 5);
 check("song ids are unique", new Set(SONGS.map((s) => s.id)).size === SONGS.length);
 
 for (const d of SONGS) {
@@ -114,7 +130,10 @@ for (const d of SONGS) {
   check(`${d.id}: has a source`, !!src);
   if (!src) continue;
   check(`${d.id}: same time signature as the source`, src.time === d.time, `${src.time} vs ${d.time}`);
+  // the source's bars, with any bar it splits in two (a line break) joined
   const a = parseSourceBars(src.notes);
+  for (const [x, y] of [...(src.joinedBars ?? [])].reverse()) a.splice(x - 1, 2, [...a[x - 1], ...a[y - 1]]);
+  check(`${d.id}: joined bars are neighbours`, (src.joinedBars ?? []).every(([x, y]) => y === x + 1));
   const b = parseMelody(d.melody);
   check(`${d.id}: same number of bars as the source`, a.length === b.length, `${a.length} vs ${b.length}`);
   let diff = "";
@@ -129,7 +148,15 @@ for (const d of SONGS) {
     }
   }
   check(`${d.id}: melody matches its source note for note (moved ${d.transpose})`, !diff, diff);
-  check(`${d.id}: source is a Crane book on Project Gutenberg`, (src.ebook === 25418 && src.book === "The Baby's Opera" && src.year === 1877) || (src.ebook === 25432 && src.book === "The Baby's Bouquet" && src.year === 1878));
+  const BOOKS: Record<number, { book: string; author: string; year?: number }> = {
+    25418: { book: "The Baby's Opera", author: "Walter Crane", year: 1877 },
+    25432: { book: "The Baby's Bouquet", author: "Walter Crane", year: 1878 },
+    48878: { book: "Chansons de France pour les petits Français", author: "J.-B. Weckerlin" },
+    24912: { book: "Finger Plays for Nursery and Kindergarten", author: "Emilie Poulsson", year: 1893 },
+  };
+  const bk = BOOKS[src.ebook];
+  check(`${d.id}: source is a known public-domain book on Project Gutenberg`, !!bk && bk.book === src.book && bk.author === src.author && bk.year === src.year);
+  check(`${d.id}: a composed tune names its composer`, src.origin === "traditional" || !!src.composer);
   // the moved song uses only white notes (it plays on Boomwhackers as written)
   const song = ALL_SONGS.find((s) => s.id === d.id)!;
   const ps = song.notes.map((n) => n.midi);
@@ -146,10 +173,12 @@ for (const s of ALL_SONGS) {
     const inst = INSTRUMENTS[id];
     for (const level of LEVEL_KEYS) {
       const arr = arrange(s, inst, level);
+      // the recorder only offers the songs that fit its notes at the level (checked below)
+      if (id === "recorder" && !songsForInstrument(level, inst).includes(s)) continue;
       check(`${s.id} fits ${id}`, !!arr);
       if (!arr) continue;
       if (inst.view !== "rhythm") {
-        const out = arr.song.notes.filter((n) => !inst.allowed(n.midi));
+        const out = arr.song.notes.filter((n) => !inst.allowed(n.midi, level));
         check(`${s.id} on ${id}: every melody note is playable`, out.length === 0, out.map((n) => n.midi).join(","));
         check(`${s.id} on ${id}: moved notes are the song's notes moved`, arr.song.notes.every((n, i) => n.midi === s.notes[i].midi + arr.move && near(n.start, s.notes[i].start) && near(n.dur, s.notes[i].dur)));
       }
@@ -350,6 +379,102 @@ function groupBars(tokens: { bar: number }[]) {
   check("a saved Sound Garden song is kept", normalizeSettings({ song: "garden-1" }, ["garden-1"]).song === "garden-1");
 }
 
+// --- the recorder: notes per level, fingering charts ---------------------------------------------
+
+// A standard soprano recorder fingering chart, written out here separately
+// from the game's (lib/rainbowStage/music.ts, RECORDER_CHART), as Yamaha's
+// charts print it (yamaha.com musical instrument guide: "Soprano recorder
+// (Baroque) fingering chart" and "Soprano recorder (German) fingering
+// chart"): the holes covered, 0 = the thumb, 1–7 from the top; "½" =
+// half-covered (the thumb pinched for the high notes, the double holes 6
+// and 7 for the low sharps). Standard fingerings only, no alternates.
+const STANDARD_BAROQUE: Record<number, string> = {
+  60: "0 1 2 3 4 5 6 7", // C
+  61: "0 1 2 3 4 5 6 ½7", // C♯
+  62: "0 1 2 3 4 5 6", // D
+  63: "0 1 2 3 4 5 ½6", // D♯
+  64: "0 1 2 3 4 5", // E
+  65: "0 1 2 3 4 6 7", // F (forked)
+  66: "0 1 2 3 5 6", // F♯
+  67: "0 1 2 3", // G
+  68: "0 1 2 4 5 ½6", // G♯
+  69: "0 1 2", // A
+  70: "0 1 3 4", // B♭
+  71: "0 1", // B
+  72: "0 2", // C'
+  73: "1 2", // C♯'
+  74: "2", // D'
+  75: "2 3 4 5 6", // D♯'
+  76: "½0 1 2 3 4 5", // E'
+  77: "½0 1 2 3 4 6", // F'
+  78: "½0 1 2 3 5", // F♯'
+  79: "½0 1 2 3", // G'
+};
+const STANDARD_GERMAN: Record<number, string> = {
+  ...STANDARD_BAROQUE,
+  65: "0 1 2 3 4", // F (simple)
+  66: "0 1 2 3 5 6 7", // F♯
+  77: "½0 1 2 3 4", // F'
+  78: "½0 1 2 3 5 7", // F♯'
+};
+const STANDARD: Record<Fingering, Record<number, string>> = { baroque: STANDARD_BAROQUE, german: STANDARD_GERMAN };
+// "0 1 ½7" → the game's hole states (thumb first)
+function standardHoles(chart: string): Hole[] {
+  const out: Hole[] = Array(8).fill("o");
+  for (const t of chart.split(" ").filter(Boolean)) out[Number(t.replace("½", ""))] = t.startsWith("½") ? "h" : "x";
+  return out;
+}
+const NAME = (m: number) => ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B"][m % 12] + (m >= 72 ? "'" : "");
+
+for (const sys of Object.keys(FINGERINGS) as Fingering[]) {
+  const chart = RECORDER_CHART[sys];
+  check(`${sys}: the chart has every note from low C to high G (C4–G5 written)`, Object.keys(chart).map(Number).sort((a, b) => a - b).join() === Array.from({ length: 20 }, (_, i) => 60 + i).join());
+  for (let m = 60; m <= 79; m++) {
+    const want = standardHoles(STANDARD[sys][m]);
+    const got = recorderHoles(m, sys);
+    check(`${sys} ${NAME(m)}: matches the standard soprano chart (${STANDARD[sys][m]})`, got.join("") === want.join(""), `game ${got.join("")}, chart ${want.join("")}`);
+    // what is drawn: the picture's holes read back
+    const svg = renderToStaticMarkup(React.createElement("svg", null, React.createElement(Recorder, { x: 100, y: 0, h: 400, midi: m, system: sys })));
+    const drawn = [...svg.matchAll(/data-hole="(\d)" data-state="([xoh])"/g)].sort((a, b) => Number(a[1]) - Number(b[1])).map((x) => x[2]);
+    check(`${sys} ${NAME(m)}: the recorder picture shows that fingering`, drawn.join("") === want.join("") && svg.includes(`data-system="${sys}"`), drawn.join(""));
+  }
+}
+{
+  const diff = Array.from({ length: 20 }, (_, i) => 60 + i).filter((m) => RECORDER_CHART.baroque[m] !== RECORDER_CHART.german[m]);
+  check("Baroque and German differ only on Fa and Fa♯ (low and high)", diff.join() === "65,66,77,78", diff.join());
+  check("Baroque Fa is forked (5 open, 6 and 7 covered); German Fa is simple (5, 6, 7 open)", RECORDER_CHART.baroque[65] === "xxxxxoxx" && RECORDER_CHART.german[65] === "xxxxxooo");
+  check("the high notes from Mi' up use the thumb half-hole, the lower ones never", [76, 77, 78, 79].every((m) => recorderHoles(m, "baroque")[0] === "h" && recorderHoles(m, "german")[0] === "h") && Array.from({ length: 16 }, (_, i) => 60 + i).every((m) => recorderHoles(m, "baroque")[0] !== "h"));
+  check("Re' and Do♯' leave the thumb open", recorderHoles(74, "baroque")[0] === "o" && recorderHoles(73, "baroque")[0] === "o");
+}
+
+// Notes per level: Easy = Si La Sol + high Do' Re' (B A G C D), as first recorder books.
+check("recorder Easy is only Si, La, Sol, Do', Re'", RECORDER_NOTES.easy.join() === "67,69,71,72,74");
+check("recorder Medium adds low Re, Mi, Fa, Fa♯ and Do, nothing else", RECORDER_NOTES.medium.join() === "60,62,64,65,66,67,69,71,72,74");
+check("recorder Hard adds Si♭ and high Mi' (thumb half-hole)", RECORDER_NOTES.hard.join() === "60,62,64,65,66,67,69,70,71,72,74,76");
+check("every recorder note has a fingering in both systems", RECORDER_NOTES.hard.every((m) => RECORDER_CHART.baroque[m] && RECORDER_CHART.german[m]));
+for (const level of LEVEL_KEYS) {
+  const inst = INSTRUMENTS.recorder;
+  const offered = songsForInstrument(level, inst);
+  check(`recorder ${level}: at least 3 songs to play`, offered.length >= 3, offered.map((x) => x.id).join(","));
+  for (const s of offered) {
+    const arr = arrange(s, inst, level)!;
+    const used = [...new Set(arr.song.notes.map((n) => n.midi))];
+    check(`recorder ${level} ${s.id}: only the level's notes (${used.map(NAME).join(" ")})`, used.every((m) => RECORDER_NOTES[level].includes(m)));
+    if (level === "easy") check(`recorder easy ${s.id}: no Fa♯ or low notes`, used.every((m) => m >= 67 && m !== 66));
+  }
+  // a song that doesn't fit the level's notes isn't offered
+  for (const s of songsFor(level)) {
+    const ok = fitMove(s.notes, inst, level) !== null;
+    check(`recorder ${level}: ${s.id} offered exactly when it fits`, ok === offered.includes(s));
+  }
+}
+check("recorder Easy offers Bo-Peep, Le bon roi Dagobert and All for Baby", songsForInstrument("easy", INSTRUMENTS.recorder).map((x) => x.id).sort().join() === "all-for-baby,bo-peep,dagobert");
+{
+  const n = normalizeSettings({ instrument: "recorder", level: "easy", song: "pussy-cat" });
+  check("choosing the recorder on Easy picks a song that fits it", fitMove(songById(n.song)!.notes, INSTRUMENTS.recorder, "easy") !== null);
+  check("fingering: Baroque by default, German kept", normalizeSettings({}).fingering === "baroque" && normalizeSettings({ fingering: "german" }).fingering === "german" && normalizeSettings({ fingering: "x" as never }).fingering === "baroque");
+}
+
 // --- registry, credits, page ----------------------------------------------------------------------
 
 {
@@ -357,7 +482,8 @@ function groupBars(tokens: { bar: number }[]) {
   check("in the registry: Piano Hill spot 1, practice only (no generator), the stage landmark", !!g && g.skill === "piano" && g.spot === 1 && g.generator === null && g.art === "stage" && g.route === "/games/rainbow-stage");
   const credits = read("app/credits/page.tsx");
   check("Credits page lists Rainbow Stage's songs", credits.includes("@/lib/rainbowStage/credits") && credits.includes("Rainbow Stage") && credits.includes("STAGE_CREDITS"));
-  check("every song credited with its book and eBook", STAGE_CREDITS.length === SONGS.length && STAGE_CREDITS.every((c) => /Baby's (Opera|Bouquet) \(18\d\d\).*eBook #\d+/.test(c.reference)));
+  check("every song credited with its book and eBook", STAGE_CREDITS.length === SONGS.length && STAGE_CREDITS.every((c) => /eBook #\d+/.test(c.reference) && SOURCES.some((x) => c.reference.includes(x.book))));
+  check("All for Baby credited to its composer", STAGE_CREDITS.some((c) => c.title === "All for Baby" && c.source === "Music by Cornelia C. Roeske" && c.origin === "public-domain"));
   const page = read("app/games/rainbow-stage/page.tsx");
   const game = read("components/rainbowStage/RainbowStageGame.tsx");
   check("the game uses the shared exit, level chip and rotate message", game.includes("useGameExit") && game.includes("<LevelChip") && game.includes("RotateDevice"));
@@ -435,7 +561,7 @@ async function online() {
     console.error(`\n${checks} checks, ${failures} failed`);
     process.exit(1);
   }
-  console.log(`✓ Rainbow Stage: ${SONGS.length} public-domain songs match their sources note for note and add up; every song fits all ${INSTRUMENT_KEYS.length} instruments; chords and bass fit the melody; timing exact at ${TEMPOS.length} tempos with count-in, tempo change and loops; practice windows and scoring right${process.argv.includes("--online") ? "; sources re-checked online" : ""}. ${checks} checks.`);
+  console.log(`✓ Rainbow Stage: ${SONGS.length} public-domain songs match their sources note for note and add up; every song fits all ${INSTRUMENT_KEYS.length} instruments (the recorder: the songs offered at each level); chords and bass fit the melody; timing exact at ${TEMPOS.length} tempos with count-in, tempo change and loops; practice windows and scoring right; recorder notes per level and both fingering charts match the standard soprano chart${process.argv.includes("--online") ? "; sources re-checked online" : ""}. ${checks} checks.`);
 })();
 
 export type { Note };

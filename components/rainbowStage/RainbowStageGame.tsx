@@ -20,6 +20,8 @@ import {
   RHYTHM_LANES,
   TEMPO,
   TIME_INFO,
+  FINGERINGS,
+  type Fingering,
   accuracy,
   arrange,
   barLines,
@@ -184,6 +186,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
   const [names, setNames] = useState(settings.names);
   const [notation, setNotation] = useState(settings.notation);
   const [noteNames, setNoteNames] = useState(settings.noteNames);
+  const [fingering, setFingering] = useState<Fingering>(settings.fingering);
   const [loop, setLoop] = useState(false);
   const [panel, setPanel] = useState(false);
   const [groups, setGroups] = useState<Record<PartId, number>>({ melody: 1, bass: 2, chords: 3, rhythm: 4 });
@@ -585,7 +588,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
         {view === "keys" || view === "bars" ? (
           <KeysView G={G} arr={arr} view={view} visible={visible} liveSet={liveSet} names={names} noteNames={noteNames} fallRef={fallRef} cursorRef={cursorRef} geo={geo} phrases={phrases} phraseIdx={phraseIdx} lines={lines} onTap={tap} flash={flash} interactive={!klass} xylo={fitted.inst === "xylophone"} />
         ) : (
-          <LanesView melIdx={melIdx} G={G} arr={arr} view={view} inst={fitted.inst} laneKeys={laneKeys} visible={visible} liveSet={liveSet} names={names} noteNames={noteNames} lanesRef={lanesRef} staffRef={staffRef} geo={geo} lines={lines} onTap={tap} flash={flash} interactive={!klass} klass={klass} groups={klass && PART_KEYS.filter((p) => show[p]).length > 1 ? groups : null} />
+          <LanesView melIdx={melIdx} G={G} arr={arr} view={view} inst={fitted.inst} laneKeys={laneKeys} visible={visible} liveSet={liveSet} names={names} noteNames={noteNames} lanesRef={lanesRef} staffRef={staffRef} geo={geo} lines={lines} onTap={tap} flash={flash} interactive={!klass} klass={klass} groups={klass && PART_KEYS.filter((p) => show[p]).length > 1 ? groups : null} fingering={fingering} />
         )}
         {/* the cast */}
         {G.floor && klass && cast.map((c, i) => <Puppet key={i} c={c} x={40 + i * 135} y={G.floor!.y - 26} h={196} hop={playing ? bar : -1} />)}
@@ -741,6 +744,11 @@ export default function RainbowStageGame({ settings, base, character, onSettings
           onNotation={() => {
             setNotation(!notation);
             remember({ notation: !notation });
+          }}
+          fingering={fingering}
+          onFingering={(f) => {
+            setFingering(f);
+            remember({ fingering: f });
           }}
           noteNames={noteNames}
           onNoteNames={() => {
@@ -904,6 +912,7 @@ function LanesView({
   interactive,
   klass,
   groups,
+  fingering,
 }: {
   melIdx: number;
   G: Geometry;
@@ -924,6 +933,7 @@ function LanesView({
   interactive: boolean;
   klass: boolean;
   groups: Record<PartId, number> | null;
+  fingering: Fingering;
 }) {
   const side = G.side;
   const ax = G.area.x + side;
@@ -1047,7 +1057,7 @@ function LanesView({
       })}
       {/* the recorder's fingering */}
       {view === "recorder" && (
-        <RecorderPanel G={G} notes={arr.song.notes} idx={melIdx} names={names} cards={recorderCards ? { x: ax, y: lanesTop + H + 14, w: aw, h: G.area.y + G.area.h - (lanesTop + H + 14) } : null} />
+        <RecorderPanel G={G} notes={arr.song.notes} idx={melIdx} names={names} fingering={fingering} cards={recorderCards ? { x: ax, y: lanesTop + H + 14, w: aw, h: G.area.y + G.area.h - (lanesTop + H + 14) } : null} />
       )}
       {G.staff && (
         <g>
@@ -1068,7 +1078,7 @@ function LanesView({
 }
 
 // The recorder's "Play now" fingering, and the next three notes.
-function RecorderPanel({ G, notes, idx, names, cards }: { G: Geometry; notes: { midi: number; start: number; dur: number }[]; idx: number; names: "solfege" | "letters"; cards: { x: number; y: number; w: number; h: number } | null }) {
+function RecorderPanel({ G, notes, idx, names, fingering, cards }: { G: Geometry; notes: { midi: number; start: number; dur: number }[]; idx: number; names: "solfege" | "letters"; fingering: Fingering; cards: { x: number; y: number; w: number; h: number } | null }) {
   const midi = notes[Math.max(0, idx)]?.midi ?? 67;
   const x = G.area.x;
   const w = G.side - 14;
@@ -1077,7 +1087,7 @@ function RecorderPanel({ G, notes, idx, names, cards }: { G: Geometry; notes: { 
   const c = colorOf(midi);
   const big = G.klass ? 40 : G.compact ? 20 : 30;
   const nexts = notes.slice(idx + 1, idx + 4);
-  const rh = Math.min(h - big * 3.2, w * 3);
+  const rh = Math.min(h - big * (G.compact ? 3.2 : 4.1), w * 3);
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={24} fill="rgba(255,255,255,0.08)" />
@@ -1088,12 +1098,17 @@ function RecorderPanel({ G, notes, idx, names, cards }: { G: Geometry; notes: { 
       )}
       <rect x={x + w / 2 - big * 2.2} y={y + big * (G.compact ? 0.3 : 1.3)} width={big * 4.4} height={big * 1.55} rx={big * 0.78} fill={c.color} />
       <text x={x + w / 2} y={y + big * (G.compact ? 0.3 : 1.3) + big * 1.1} textAnchor="middle" fontSize={big} fontWeight={900} fill={c.text}>
-        {noteName(midi, names)}
+        {noteName(midi, names) + (midi >= 72 ? "'" : "")}
         <tspan fontSize={big * 0.6} dx={big * 0.2} opacity={0.8}>
-          {noteName(midi, names === "solfege" ? "letters" : "solfege")}
+          {noteName(midi, names === "solfege" ? "letters" : "solfege") + (midi >= 72 ? "'" : "")}
         </tspan>
       </text>
-      <Recorder x={x + w / 2 + w * 0.06} y={y + big * (G.compact ? 2.2 : 3.3)} h={rh} midi={midi} labels={!G.compact} />
+      <Recorder x={x + w / 2 + w * 0.06} y={y + big * (G.compact ? 2.2 : 3.3)} h={rh} midi={midi} system={fingering} labels={!G.compact} />
+      {!G.compact && (
+        <text x={x + w / 2} y={y + h - big * 0.35} textAnchor="middle" fontSize={big * 0.5} fontWeight={800} fill="#fff" opacity={0.75}>
+          {FINGERINGS[fingering].label} fingering
+        </text>
+      )}
       {cards && cards.h > 120 &&
         nexts.map((n, i) => {
           const cw = Math.min(200, (cards.w - 24) / 3);
@@ -1108,9 +1123,9 @@ function RecorderPanel({ G, notes, idx, names, cards }: { G: Geometry; notes: { 
               )}
               <rect x={cx} y={cards.y + 28} width={cw} height={cards.h - 30} rx={18} fill="rgba(255,255,255,0.1)" stroke={nc.color} strokeWidth={3} />
               <text x={cx + 14} y={cards.y + 66} fontSize={28} fontWeight={900} fill={nc.color}>
-                {noteName(n.midi, names)}
+                {noteName(n.midi, names) + (n.midi >= 72 ? "'" : "")}
               </text>
-              <Recorder x={cx + cw * 0.66} y={cards.y + 38} h={Math.min(cards.h - 48, 220)} midi={n.midi} />
+              <Recorder x={cx + cw * 0.66} y={cards.y + 38} h={Math.min(cards.h - 48, 220)} midi={n.midi} system={fingering} />
             </g>
           );
         })}
@@ -1338,6 +1353,8 @@ function ClassPanel(p: {
   onNames: (n: "solfege" | "letters") => void;
   notation: boolean;
   onNotation: () => void;
+  fingering: Fingering;
+  onFingering: (f: Fingering) => void;
   noteNames: boolean;
   onNoteNames: () => void;
   countIn: boolean;
@@ -1402,6 +1419,16 @@ function ClassPanel(p: {
           </button>
         ))}
       </div>
+      {p.inst === "recorder" && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <span style={{ fontWeight: 900 }}>Fingering:</span>
+          {(Object.keys(FINGERINGS) as Fingering[]).map((f) => (
+            <button key={f} type="button" onClick={() => p.onFingering(f)} style={pillBtn(p.fingering === f)} aria-pressed={p.fingering === f}>
+              {FINGERINGS[f].label}
+            </button>
+          ))}
+        </div>
+      )}
       <div style={{ fontSize: 20, fontWeight: 900, marginTop: 4 }}>Tempo: {p.beat} = {p.bpm}</div>
       <input type="range" min={TEMPO.min} max={TEMPO.max} step={TEMPO.step} value={p.bpm} onChange={(e) => p.onBpm(Number(e.target.value))} aria-label="Tempo" style={{ width: "100%", height: 36 }} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>

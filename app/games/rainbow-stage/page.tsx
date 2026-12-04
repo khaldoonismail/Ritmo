@@ -10,20 +10,25 @@ import { usePianoSamples } from "@/lib/usePianoSamples";
 import { loadMelodies } from "@/lib/soundGarden/storage";
 import { rowsFor, totalLength } from "@/lib/soundGarden/music";
 import {
+  FINGERINGS,
   INSTRUMENTS,
   INSTRUMENT_KEYS,
   LEVELS,
   LEVEL_KEYS,
   PARTS,
   PART_KEYS,
+  RECORDER_LEVEL_TEXT,
   TEMPO,
+  TIME_INFO,
   defaultShow,
   fitMove,
   normalizeSettings,
   songById,
   songFromGarden,
   songsFor,
+  songsForInstrument,
   startTempo,
+  type Fingering,
   type InstrumentId,
   type Level,
   type Song,
@@ -138,7 +143,7 @@ export default function RainbowStagePage() {
         character={runner}
         onSettings={() => setPlaying(null)}
         onLevel={(level) => {
-          set({ level, song: songsFor(level).some((s) => s.id === settings.song) || gardenIds.includes(settings.song) ? settings.song : songsFor(level)[0].id, bpm: null });
+          set({ level, bpm: null });
           setPlaying(Date.now());
         }}
         onChange={(patch) => set(patch)}
@@ -160,7 +165,9 @@ export default function RainbowStagePage() {
     );
   }
 
-  const songs = songsFor(settings.level);
+  // the level's songs that fit the instrument (the recorder's Easy notes are few)
+  const songs = songsForInstrument(settings.level, INSTRUMENTS[settings.instrument]);
+  const recorder = settings.instrument === "recorder";
   return (
     <main style={{ minHeight: "100dvh", background: colors.background, color: colors.textPrimary, padding: "1.25rem 16px 2.5rem", display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ width: "min(620px, 100%)", display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -196,7 +203,7 @@ export default function RainbowStagePage() {
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVEL_KEYS.map((key: Level) => (
-            <button key={key} type="button" role="radio" aria-checked={key === settings.level} onClick={() => set({ level: key, song: songsFor(key).some((s) => s.id === settings.song) || gardenIds.includes(settings.song) ? settings.song : songsFor(key)[0].id, bpm: null })} style={option(key === settings.level)}>
+            <button key={key} type="button" role="radio" aria-checked={key === settings.level} onClick={() => set({ level: key, bpm: null })} style={option(key === settings.level)}>
               <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{LEVELS[key].label}</div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{LEVELS[key].detail}</div>
             </button>
@@ -205,6 +212,7 @@ export default function RainbowStagePage() {
 
         <section style={card} role="radiogroup" aria-label="Song">
           <div style={{ fontWeight: 900 }}>Song</div>
+          {recorder && <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>🪈 {RECORDER_LEVEL_TEXT[settings.level]}</div>}
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
             {songs.map((s) => (
               <button key={s.id} type="button" role="radio" aria-checked={s.id === settings.song} onClick={() => set({ song: s.id, bpm: null })} style={pill(s.id === settings.song)}>
@@ -230,7 +238,8 @@ export default function RainbowStagePage() {
           <div style={{ fontWeight: 900 }}>Instrument</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }} role="radiogroup" aria-label="Instrument">
             {INSTRUMENT_KEYS.map((k) => {
-              const fits = fitMove(song.notes, INSTRUMENTS[k]) !== null;
+              // the recorder picks a song that fits its notes at this level
+              const fits = k === "recorder" ? songsForInstrument(settings.level, INSTRUMENTS[k]).length > 0 : fitMove(song.notes, INSTRUMENTS[k], settings.level) !== null;
               return (
                 <button key={k} type="button" role="radio" aria-checked={k === settings.instrument} disabled={!fits} onClick={() => set({ instrument: k, show: defaultShow(k) })} style={{ ...pill(k === settings.instrument), opacity: fits ? 1 : 0.4 }}>
                   {INSTRUMENTS[k].icon} {INSTRUMENTS[k].label}
@@ -239,6 +248,19 @@ export default function RainbowStagePage() {
             })}
           </div>
           <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.7 }}>{INSTRUMENTS[settings.instrument].detail}. A song that doesn&apos;t fit is moved to a key that does.</div>
+          {recorder && (
+            <>
+              <Choice
+                label="Recorder fingering"
+                value={settings.fingering}
+                options={(Object.keys(FINGERINGS) as Fingering[]).map((f) => ({ key: f, label: FINGERINGS[f].label }))}
+                onChange={(v) => set({ fingering: v as Fingering })}
+              />
+              <div style={{ fontWeight: 600, fontSize: "0.85rem", opacity: 0.65 }}>
+                {FINGERINGS[settings.fingering].detail}. Not sure? Look under the thumb hole: a &ldquo;B&rdquo; means Baroque, a &ldquo;G&rdquo; German.
+              </div>
+            </>
+          )}
           {settings.mode === "class" && (
             <>
               <div style={{ fontWeight: 900, marginTop: 4 }}>Parts to show</div>
@@ -254,7 +276,9 @@ export default function RainbowStagePage() {
         </section>
 
         <section style={card}>
-          <div style={{ fontWeight: 900 }}>Tempo: ♩ = {tempo}</div>
+          <div style={{ fontWeight: 900 }}>
+            Tempo: {TIME_INFO[song.time].beatQ === 1.5 ? "♩." : "♩"} = {tempo}
+          </div>
           <input type="range" min={TEMPO.min} max={TEMPO.max} step={TEMPO.step} value={tempo} onChange={(e) => set({ bpm: Number(e.target.value) })} aria-label="Tempo" style={{ width: "100%", height: 36 }} />
           <div style={{ fontWeight: 600, fontSize: "0.85rem", opacity: 0.65 }}>Slower or faster, never higher or lower: the notes stay the same.</div>
           <Choice label="Count-in (1 2 3 4)" value={settings.countIn ? "on" : "off"} options={onOff} onChange={(v) => set({ countIn: v === "on" })} />

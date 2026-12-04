@@ -1,6 +1,7 @@
 // Rainbow Stage: the songs. Every melody is public domain, taken note
-// for note from its source (lib/rainbowStage/sources.ts, Walter Crane's
-// nursery-song books of 1877 and 1878) and written here moved into a key
+// for note from its source (lib/rainbowStage/sources.ts: Walter Crane's
+// nursery-song books of 1877 and 1878, Weckerlin's "Chansons de France"
+// and Poulsson and Roeske's "Finger Plays", 1893) and written here moved into a key
 // that fits the Boomwhackers (Do to high Do, no sharps or flats): `transpose`
 // semitones from the source. npm run check:rainbow-stage checks each one
 // against its source, note for note.
@@ -122,6 +123,26 @@ export const SONGS: SongDef[] = [
     tonic: "C",
     bpm: 50,
     melody: "c'8 | c'4 e'8 g'4 e'8 | a'4 f'8 d'4 c'8 | c'4 e'8 g'4 e'8 | a'4 f'8 d'4 c'8 | c'4 e'8 g'4 e'8 | a'4 f'8 d'4 g'8 | g'4.~ g'8. f'16 e'16 f'16 | d'4.~ d'4 e'8 | f'4.~ f'8. e'16 d'16 e'16 | c'4.~ c'4",
+  },
+  {
+    id: "dagobert",
+    title: "Le bon roi Dagobert",
+    level: "easy",
+    time: "6/8",
+    transpose: -7,
+    tonic: "C",
+    bpm: 50,
+    melody: "e'8 | e'4 d'8 d'4 c'8 | c'4. d'4. | e'8 f'8 e'8 d'8 c'8 d'8 | d'4.~ d'4 e'8 | e'4 d'8 d'4 c'8 | c'4. d'4. | e'8 f'8 e'8 d'8 c'8 d'8 | c'4.~ c'8 c'8 d'8 | e'4 e'8 e'8 f'8 g'8 | d'4 d'8 d'8 c'8 d'8 | e'4 e'8 e'8 f'8 g'8 | d'4 d'8 d'4 e'8 | e'4 d'8 d'4 c'8 | c'4. d'4. | e'8 f'8 e'8 d'8 c'8 d'8 | c'4.~ c'4",
+  },
+  {
+    id: "all-for-baby",
+    title: "All for Baby",
+    level: "easy",
+    time: "2/4",
+    transpose: -3,
+    tonic: "C",
+    bpm: 86,
+    melody: "e'8 g'8 f'8 d'8 | e'4 c'4 | d'8 d'8 e'8 e'8 | d'4 r4 | e'8 g'8 f'8 d'8 | e'4 c'4 | d'8 d'8 e'8 d'8 | c'4 r4",
   },
   {
     id: "baa-baa",
