@@ -101,6 +101,8 @@ interface Take {
   // judging
   done: Map<number, boolean[]>; // cycle → hits judged
   ratings: Rating[];
+  early: number; // Good hits before the beat
+  late: number; // Good hits after it
   extras: number;
   lastMarks: Mark[];
   lastCycle: number;
@@ -415,7 +417,7 @@ export default function RhythmVoyageGame({
     const rr = opts.rhythm ?? r;
     const tempo = opts.bpm ?? bpm;
     const bus = new VoyageBus(c);
-    const t: Take = { bus, r: rr, bpm: tempo, segs: [], judged: !!opts.judged, loop: !!opts.loop, scheduledTo: 0, kind, done: new Map(), ratings: [], extras: 0, lastMarks: [], lastCycle: -1, closed: new Set() };
+    const t: Take = { bus, r: rr, bpm: tempo, segs: [], judged: !!opts.judged, loop: !!opts.loop, scheduledTo: 0, kind, done: new Map(), ratings: [], early: 0, late: 0, extras: 0, lastMarks: [], lastCycle: -1, closed: new Set() };
     let at = c.currentTime + 0.15;
     const cyc = cycleSeconds(rr, tempo);
     let cycle = 0;
@@ -460,7 +462,11 @@ export default function RhythmVoyageGame({
         done[res.hit] = true;
         t.ratings.push(res.rating);
         const hh = hitsOf(t.r)[res.hit];
-        const label = res.wrongDrum ? (hh.lane === "low" ? `Use ${t.r.say.D}` : `Use ${t.r.say.T}`) : res.rating === "perfect" ? "Perfect" : res.rating === "good" ? "Good" : "Missed";
+        const label = res.wrongDrum ? (hh.lane === "low" ? `Use ${t.r.say.D}` : `Use ${t.r.say.T}`) : res.rating === "perfect" ? "Perfect" : res.rating === "good" ? (res.offset < 0 ? "Early" : "Late") : "Missed";
+        if (!res.wrongDrum && res.rating === "good") {
+          if (res.offset < 0) t.early += 1;
+          else t.late += 1;
+        }
         const m: Mark = { step: hh.step + res.offset / stepSeconds(t.r, t.bpm), rating: res.rating, label };
         if (t.lastCycle !== seg.cycle) {
           t.lastCycle = seg.cycle;
@@ -511,7 +517,7 @@ export default function RhythmVoyageGame({
   // ---- when a take ends ----
   const onTakeEnd = (t: Take) => {
     takeRef.current = null;
-    if (t.judged && (t.kind === "echo" || t.kind === "play")) setSummary(summarize(t.ratings, t.extras));
+    if (t.judged && (t.kind === "echo" || t.kind === "play")) setSummary(summarize(t.ratings, t.extras, t.early, t.late));
     if (t.kind === "demo") {
       setLearnStep((s) => Math.max(s, 2));
       return;
@@ -972,7 +978,7 @@ function StageScreen(p: {
   const tb = phone ? 54 : big ? fs * 4.3 : 72;
   const pad = phone ? 10 : big ? fs * 1.2 : 16;
   // Echo on a tablet: narrower pads and smaller notation give the circle
-  // (and its Perfect / Good / Early labels) more room.
+  // (and its result dots) more room.
   const tabletEcho = !phone && !big && mode === "echo";
   const side = phone ? 168 : big ? Math.round(w * 0.23) : tabletEcho ? Math.round(Math.min(205, w * 0.19)) : Math.round(Math.min(250, w * 0.225));
   const centerW = w - 2 * side - 4 * pad;
@@ -1264,12 +1270,13 @@ function StageScreen(p: {
   );
 }
 
-// One short line after a round: "4 Perfect · 1 Good · 1 Missed".
-function summarize(ratings: Rating[], extras: number): string {
+// One short line after a round: "3 Perfect · 1 Early · 1 Missed".
+function summarize(ratings: Rating[], extras: number, early: number, late: number): string {
   const n = (k: Rating) => ratings.filter((x) => x === k).length;
   const parts = [
     n("perfect") && `${n("perfect")} Perfect`,
-    n("good") && `${n("good")} Good`,
+    early && `${early} Early`,
+    late && `${late} Late`,
     n("miss") && `${n("miss")} Missed`,
     extras && `${extras} extra`,
   ].filter(Boolean);

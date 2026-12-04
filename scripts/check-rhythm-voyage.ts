@@ -213,7 +213,7 @@ if (!st.stamped || !isStamped(st.passport, "maqsum")) fail("passport: no stamp a
         return [size / 2 + Math.cos(a) * rad, size / 2 + Math.sin(a) * rad];
       };
       const hits = hitsOf(r);
-      for (const label of ["Perfect", "Good", "Missed", "Use Dum"]) {
+      for (const label of ["Perfect", "Early", "Late", "Missed", "Use Dum"]) {
         const marks = hits.map((h, i) => ({ step: h.step + ((i % 3) - 1) * 0.25, rating: "perfect" as const, label }));
         for (let k = 1; k <= marks.length; k++) {
           const shown = marks.slice(0, k);
