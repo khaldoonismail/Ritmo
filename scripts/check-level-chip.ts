@@ -3,7 +3,7 @@
 //
 //   npm run check:level-chip
 //
-//   * all 13 games show the shared level chip in their top bar, wired to
+//   * all 14 games show the shared level chip in their top bar, wired to
 //     their own level, with "is a round going?" (so a change mid-round asks
 //     "Start again at …?" first) and the pause menu still offering
 //     "Change level or game" / the game's change-settings button;
@@ -45,8 +45,9 @@ const GAMES: [string, string, string][] = [
   ["Beat Bakery", "components/beatBakery/BeatBakeryGame.tsx", "app/games/beat-bakery/page.tsx"],
   ["Rhythm Circus", "components/rhythmCircus/RhythmCircusGame.tsx", "app/games/rhythm-circus/page.tsx"],
   ["Rainbow Stage", "components/rainbowStage/RainbowStageGame.tsx", "app/games/rainbow-stage/page.tsx"],
+  ["Rhythm Voyage", "components/rhythmVoyage/RhythmVoyageGame.tsx", "app/games/rhythm-voyage/page.tsx"],
 ];
-if (GAMES.length !== 13) fail(`expected 13 games, found ${GAMES.length}`);
+if (GAMES.length !== 14) fail(`expected 14 games, found ${GAMES.length}`);
 
 // The <LevelChip … /> elements in a file, as text.
 function chips(src: string): string[] {

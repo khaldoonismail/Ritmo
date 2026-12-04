@@ -38,6 +38,7 @@ export type LandmarkArt =
   | "bell-tree"
   | "sound-garden"
   | "bakery"
+  | "balloon"
   | "circus"
   | "stage"
   | "arena";
@@ -59,7 +60,7 @@ export interface GameEntry {
   // The island's free-practice page, when it isn't `route` (Note Reading).
   practice?: string;
   // The shared library game it is assigned as (games.generator), or null
-  // when it can't be assigned yet (Bell Tree, Sound Garden, Beat Bakery, Rhythm Circus and Rainbow Stage: stage 1, "Assign soon"; Team
+  // when it can't be assigned yet (Bell Tree, Sound Garden, Beat Bakery, Rhythm Circus, Rhythm Voyage and Rainbow Stage: stage 1, "Assign soon"; Team
   // Battle: live, from the teacher's quizzes).
   generator: string | null;
   art: LandmarkArt; // the landmark on the island, and the library preview
@@ -194,6 +195,23 @@ export const GAMES: GameEntry[] = [
     generator: null,
     art: "circus",
     spot: 2,
+    isNew: true,
+  },
+  {
+    id: "rhythm-voyage",
+    title: "Rhythm Voyage",
+    description: "Fly a hot-air balloon around the world and learn each place's rhythm on its own drum: hear it, echo it, play along and collect passport stamps.",
+    skill: "rhythm",
+    ages: [6, 12],
+    teaches:
+      "Rhythms of the world (the Connect strand): Maqsum, Baladi, Saidi, Malfuf, Ayyub, Khaliji and Sama'i thaqil, Karşılama, son clave, habanera, tango, samba, reggae one drop, taiko, the West African 12/8 bell and Teental with tabla bols. Each on its real instrument, with its own name, a rhythm circle, notation and syllables (Dum and Tak), echo and play-along in time, and naming rhythms by ear.",
+    levels: ["Easy", "Medium", "Hard"],
+    roundLength: "5, 10 or 15 rhythms",
+    minutes: 6,
+    route: "/games/rhythm-voyage",
+    generator: null,
+    art: "balloon",
+    spot: 4,
     isNew: true,
   },
   {

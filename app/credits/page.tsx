@@ -6,6 +6,7 @@ import { MELODIES as TRAIN_MELODIES, TRAPS } from "@/lib/fastOrSlow/music";
 import { MELODIES as TOWN_MELODIES } from "@/lib/loudOrSoft/music";
 import { ORIGINALS_CREDIT, PIECES as CIRCUS_PIECES } from "@/lib/rhythmCircus/music";
 import { STAGE_ABOUT, STAGE_CREDITS } from "@/lib/rainbowStage/credits";
+import { VOYAGE_ABOUT, VOYAGE_CREDITS, VOYAGE_SOUNDS } from "@/lib/rhythmVoyage/credits";
 
 // Credits: who made the sounds and music in Ritmo. A server page (no
 // JavaScript sent), built from the games' own music lists, so it always
@@ -192,6 +193,40 @@ export default function CreditsPage() {
           </p>
         </section>
 
+        <section style={card} aria-labelledby="voyage">
+          <h2 id="voyage" style={h2}>
+            🎈 Rhythm Voyage: rhythms of the world
+          </h2>
+          <p style={p}>{VOYAGE_ABOUT}</p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column" }}>
+            {VOYAGE_CREDITS.map((c) => (
+              <li key={c.rhythm} style={row}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 800 }}>
+                    {c.rhythm} {c.original.toLowerCase() !== c.rhythm.toLowerCase() && <span style={{ fontWeight: 700, opacity: 0.7 }}>({c.original})</span>} · {c.place}
+                  </div>
+                  <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.7 }}>
+                    Pattern from{" "}
+                    <a href={c.url} style={a} rel="noopener" target="_blank">
+                      {c.source}
+                    </a>
+                    {c.cites ? (/^cited/i.test(c.cites) ? `; ${c.cites.replace(/^Cited/, "cited")}` : `, citing ${c.cites}`) : ""}
+                  </div>
+                </div>
+                <Badge origin="traditional" />
+              </li>
+            ))}
+          </ul>
+          <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 900 }}>Sounds</h3>
+          <ul style={{ ...p, margin: 0, paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: 4 }}>
+            {VOYAGE_SOUNDS.map((s) => (
+              <li key={s.name}>
+                <b>{s.name}:</b> {s.credit}
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section style={card} aria-labelledby="originals">
           <h2 id="originals" style={h2}>
             ✏️ Made for Ritmo
@@ -206,7 +241,7 @@ export default function CreditsPage() {
               code in our own cartoon style.
             </li>
             <li>
-              <b>Pictures and scenes:</b> the pond, the village, the train, Sleepy Town, the bakery, the circus big top and all the answer pictures and icons.
+              <b>Pictures and scenes:</b> the pond, the village, the train, Sleepy Town, the bakery, the circus big top, the Rhythm Voyage balloon, world map and drums and all the answer pictures and icons.
             </li>
             <li>
               <b>Sound effects:</b> the little &ldquo;ding&rdquo; and &ldquo;bump&rdquo; sounds are made in the browser, not recorded.

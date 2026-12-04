@@ -336,6 +336,34 @@ export function ComingSoon() {
   );
 }
 
+// Rhythm Voyage: a striped hot-air balloon tied to a little drum on the
+// ground, ready to fly to the world's rhythms.
+function Balloon() {
+  const stripes = ["#E5484D", "#FFC93D", "#3FAE5A", "#1FA5A0", "#7B5CD6"];
+  return (
+    <g stroke={INK} strokeWidth={SW} strokeLinejoin="round" strokeLinecap="round">
+      <path d="M-8,-58 L-30,-24 M8,-58 L30,-24" strokeWidth={2.5} fill="none" />
+      <defs>
+        <clipPath id="lm-balloon-env">
+          <path d="M0,-176 C46,-176 66,-142 60,-114 C54,-90 24,-72 12,-60 L-12,-60 C-24,-72 -54,-90 -60,-114 C-66,-142 -46,-176 0,-176 Z" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#lm-balloon-env)" stroke="none">
+        {stripes.map((c, i) => (
+          <rect key={c} x={-66 + i * 26.4} y={-180} width={26.4} height={124} fill={c} />
+        ))}
+      </g>
+      <path d="M0,-176 C46,-176 66,-142 60,-114 C54,-90 24,-72 12,-60 L-12,-60 C-24,-72 -54,-90 -60,-114 C-66,-142 -46,-176 0,-176 Z" fill="none" />
+      <path d="M-13,-60 L13,-60 L10,-50 L-10,-50 Z" fill="#8A5A34" />
+      <path d="M-30,-26 L30,-26 L24,0 L-24,0 Z" fill="#C98A4B" />
+      <path d="M-30,-26 L30,-26" />
+      <path d="M-22,-16 L22,-16" strokeWidth={2.5} />
+      <ellipse cx={46} cy={-8} rx={14} ry={6} fill="#FFF1DC" />
+      <path d="M32,-8 L34,0 L58,0 L60,-8" fill="#E5484D" />
+    </g>
+  );
+}
+
 export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   lighthouse: Lighthouse,
   "finish-arch": FinishArch,
@@ -350,6 +378,7 @@ export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   bakery: Bakery,
   circus: Circus,
   stage: Stage,
+  balloon: Balloon,
   arena: Arena,
 };
 
