@@ -28,6 +28,7 @@
     "check:rainbow-stage": "tsx scripts/check-rainbow-stage.ts",
     "check:rhythm-voyage": "tsx scripts/check-rhythm-voyage.ts",
     "check:instrument-samples": "tsx scripts/check-instrument-samples.ts",
+    "check:audio-stops": "tsx scripts/check-audio-stops.ts",
     "check:level-chip": "tsx scripts/check-level-chip.ts",
     "check:count-in": "tsx scripts/check-count-in.ts",
     "check:server-fetch": "tsx --conditions=react-server scripts/check-server-fetch.ts"

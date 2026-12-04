@@ -1,4 +1,5 @@
 import { hitSample, playSample, tunedSample, type SampleSetId } from "@/lib/instrumentSamples";
+import { trackSource, untrackSource } from "@/lib/liveSounds";
 import { getAudioContext } from "@/lib/playNote";
 import type { BackingNote, BackingVoice } from "@/lib/rhythmVoyage/backing";
 import type { Lane, SoundId } from "@/lib/rhythmVoyage/rhythms";
@@ -45,9 +46,24 @@ export class VoyageBus {
     this.band.connect(this.out);
   }
 
+  private closed = false;
+
   private track(n: AudioScheduledSourceNode) {
+    if (this.closed) {
+      try {
+        n.stop();
+      } catch {
+        // not started
+      }
+      return;
+    }
     this.live.add(n);
-    n.onended = () => this.live.delete(n);
+    trackSource(n, () => this.live.delete(n));
+  }
+
+  // How many of this bus's sounds are still scheduled or playing.
+  get pending(): number {
+    return this.live.size;
   }
 
   // An oscillator with an envelope: freq (Hz, or [start, end] gliding over `glide` s).
@@ -238,22 +254,27 @@ export class VoyageBus {
     }
   }
 
-  // Silences everything still waiting to play.
-  cancel() {
+  // Silences everything still waiting to play, fading over `fade` seconds
+  // (a short fade for Stop; a longer one when a round ends, so the band's
+  // last notes don't click off). Nothing scheduled is left on the clock.
+  cancel(fade = 0.03) {
+    if (this.closed) return;
+    this.closed = true;
     const now = this.ctx.currentTime;
     this.out.gain.cancelScheduledValues(now);
     this.out.gain.setValueAtTime(this.out.gain.value, now);
-    this.out.gain.linearRampToValueAtTime(0, now + 0.03);
+    this.out.gain.linearRampToValueAtTime(0, now + fade);
     for (const n of this.live) {
+      untrackSource(n);
       try {
-        n.stop(now + 0.04);
+        n.stop(now + fade + 0.01);
       } catch {
         // already stopped
       }
     }
     this.live.clear();
     const out = this.out;
-    window.setTimeout(() => out.disconnect(), 300);
+    setTimeout(() => out.disconnect(), fade * 1000 + 270);
   }
 }
 

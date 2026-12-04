@@ -19,7 +19,6 @@ import {
   PART_KEYS,
   RHYTHM_INFO,
   RHYTHM_LANES,
-  chordStrums,
   TEMPO,
   TIME_INFO,
   FINGERINGS,
@@ -29,9 +28,7 @@ import {
   barLines,
   clampTempo,
   colorOf,
-  countInClicks,
   judgeTap,
-  metronomeClicks,
   missedBy,
   moveLabel,
   newScheduler,
@@ -41,20 +38,17 @@ import {
   playStart,
   posAt,
   quarterSeconds,
-  scheduleUntil,
   setSchedulerTempo,
   starsFor,
   targetKeyOf,
   targetsFor,
   windowsFor,
   type Arrangement,
-  type Click,
   type InstrumentId,
   type Level,
   type PartEvent,
   type PartId,
   type Phrase,
-  type Scheduler,
   type Song,
   type StageSettings,
   type Target,
@@ -62,6 +56,7 @@ import {
 } from "@/lib/rainbowStage/music";
 import { GOLD, INK, Mover, Pad, RainbowShell, Recorder, STAGE_BG, StaffNotes, StaffPaper, StageFloor, staffBottom, staffHeight, type LaneLook } from "./StageArt";
 import { StageBus, playTapSound as tapSound, stageSets } from "./sound";
+import { pump as pumpTransport, songItems, songOver, type Item, type Transport } from "./transport";
 import { preloadSampleSets } from "@/lib/instrumentSamples";
 
 // Rainbow Stage (Play-Along), stage 1: performing together. Coloured lanes
@@ -101,21 +96,6 @@ function useViewport() {
 
 type Phase = "ready" | "play" | "done";
 
-interface Item {
-  start: number;
-  dur: number;
-  ev?: PartEvent;
-  click?: Click;
-}
-
-interface Transport {
-  sch: Scheduler<Item>;
-  bus: StageBus | null;
-  aOff: number; // audio time − page time
-  items: Item[];
-  timer: number;
-  from: number;
-}
 
 // Where a lane / key / bar is, for drawing the notes on it.
 interface Geometry {
@@ -260,37 +240,35 @@ export default function RainbowStageGame({ settings, base, character, onSettings
   useEffect(() => preloadSampleSets(stageSets(inst.id)), [inst.id]);
   const melodyGain = klass ? 1 : 0.45; // practice: the tune is a quiet guide under the child's taps
 
-  const stop = useCallback(() => {
+  // Stops every sound at once (`fade`: a little longer at the song's end).
+  const stop = useCallback((fade?: number) => {
     const t = tp.current;
     if (!t) return;
     window.clearInterval(t.timer);
-    t.bus?.cancel();
+    t.bus?.cancel(fade);
     tp.current = null;
     setPlaying(false);
     setCount(null);
   }, []);
-  useEffect(() => stop, [stop]);
+  useEffect(() => () => stop(), [stop]);
+  // Another tab, the home screen, a locked tablet, leaving the page: silence.
+  useEffect(() => {
+    const onHide = () => stop();
+    const onVis = () => {
+      if (document.visibilityState === "hidden") onHide();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", onHide);
+    };
+  }, [stop]);
 
   const pump = useCallback(() => {
     const t = tp.current;
     if (!t) return;
-    const now = performance.now() / 1000;
-    for (const it of scheduleUntil(t.sch, t.items, now + 0.2)) {
-      const at = it.at + t.aOff;
-      if (!t.bus) continue;
-      const x = it.item;
-      if (x.click) {
-        if (x.click.count !== null || settingsRef.current.metronome) t.bus.click(at, x.click.accent);
-      } else if (x.ev) {
-        if (x.ev.part === "rhythm" && x.ev.lane) t.bus.hit(x.ev.lane, at);
-        else if (x.ev.part === "chords" && x.ev.midi !== null) {
-          // the chord as a strummed pattern; its notes go low to high
-          const qs = it.seconds / Math.max(1e-6, x.ev.dur);
-          const order = Math.max(0, Math.round((x.ev.midi - 60) / 4));
-          for (const p of chordStrums(songRef.current, x.ev.start, x.ev.dur)) t.bus.strum(x.ev.midi, at + p.at * qs, p.len * qs, p.accent, order);
-        } else if (x.ev.midi !== null) t.bus.note(x.ev.part, x.ev.midi, at, it.seconds);
-      }
-    }
+    pumpTransport(t, performance.now() / 1000 + 0.2, songRef.current, settingsRef.current.metronome);
   }, []);
 
   const startFrom = useCallback(
@@ -301,14 +279,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
       if (c && c.state !== "running") c.resume().catch(() => {});
       const s = settingsRef.current;
       const start = playStart(song, pos, withCount);
-      const line = pos <= 1e-6 ? song.pickup : pos;
-      const items: Item[] = [
-        ...arr.events.filter((e) => e.start >= pos - 1e-6).map((ev) => ({ start: ev.start, dur: ev.dur, ev })),
-        ...(withCount ? countInClicks(song, line).filter((k) => k.at >= start - 1e-6).map((click) => ({ start: click.at, dur: 0.1, click })) : []),
-        ...metronomeClicks(song)
-          .filter((k) => k.at >= pos - 1e-6)
-          .map((click) => ({ start: click.at, dur: 0.1, click })),
-      ].sort((a, b) => a.start - b.start);
+      const items: Item[] = songItems(arr, song, pos, withCount);
       const ph = phraseAt(s.phrases, pos);
       const now = performance.now() / 1000 + 0.12;
       const sch = newScheduler<Item>(start, now, s.qs, song.length, s.loop ? { start: ph.start, end: ph.end } : null);
@@ -361,8 +332,8 @@ export default function RainbowStageGame({ settings, base, character, onSettings
       if (t) {
         const pos = posAt(t.sch.segments, performance.now() / 1000);
         posRef.current = pos;
-        if (t.sch.done && pos >= song.length + 0.05) {
-          stop();
+        if (songOver(t, pos, song.length)) {
+          stop(0.3);
           onEnd.current();
           return;
         }
@@ -518,9 +489,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
     startFrom(ph.start, true);
   };
   const exit = useGameExit({
-    pause: () => {
-      if (playing) stop();
-    },
+    pause: () => stop(),
     resume: () => {
       if (!klass && phase === "play" && !paused) resume();
     },
@@ -620,9 +589,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
           value={level}
           onChange={onLevel}
           inRound={() => (klass ? playing : phase === "play")}
-          pause={() => {
-            if (playing) stop();
-          }}
+          pause={() => stop()}
           resume={() => {
             if (!klass && phase === "play" && !paused) resume();
           }}
@@ -645,7 +612,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
               </button>
             </div>
             <button type="button" onClick={() => setLoop((v) => !v)} style={chip(loop ? { background: GOLD } : { background: "rgba(255,255,255,0.25)", color: "#fff", boxShadow: "none" })} aria-pressed={loop}>
-              🔁 {loop ? "Looping" : "Loop off"}
+              🔁 Loop {loop ? "ON" : "OFF"}
             </button>
           </>
         ) : (

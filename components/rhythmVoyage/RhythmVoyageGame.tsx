@@ -44,13 +44,14 @@ import {
   type TapLane,
   type VoyageSettings,
 } from "@/lib/rhythmVoyage/rhythms";
-import { BACKING_VOICES, backingFor } from "@/lib/rhythmVoyage/backing";
+import { BACKING_VOICES } from "@/lib/rhythmVoyage/backing";
 import { SOUNDS } from "@/lib/rhythmVoyage/sounds";
 import { preloadSampleSets } from "@/lib/instrumentSamples";
 import { isStamped, loadPassport, recordStars, stampCount, type Passport } from "@/lib/rhythmVoyage/passport";
 import { Balloon, INK, InstrumentBadge, LAND, LEVEL_COLOUR, PassportIcon, StopStage } from "./art";
 import { DUM, Notation, ORANGE, RhythmCircle, TAK, TAK_RING, type Mark } from "./Circle";
 import { VoyageBus, playTap } from "./audio";
+import { END_FADE, SLOW_CYCLES, extendLoop, layOut, nextOpenRhythm, playAlongPlan, scheduleSeg, takeOver, type Kind, type Seg, type TakeClock } from "./take";
 
 // Rhythm Voyage, stage 1: a hot-air balloon visits the rhythms of the
 // world. The map (choose a stop), the stage (Learn, Echo, Play Along, Name
@@ -90,16 +91,8 @@ function useSize() {
 
 // ---- a take: what is scheduled on the audio clock ------------------------------------------
 
-type Seg = { kind: "count" | "listen" | "yours" | "play"; from: number; to: number; cycle: number };
-interface Take {
-  bus: VoyageBus;
-  r: Rhythm;
-  bpm: number;
-  segs: Seg[];
-  judged: boolean; // taps count
-  loop: boolean; // class: keeps going
-  scheduledTo: number; // audio time scheduled so far (loops)
-  kind: Kind;
+// (the clock itself: ./take.ts)
+interface Take extends TakeClock {
   // judging
   done: Map<number, boolean[]>; // cycle → hits judged
   ratings: Rating[];
@@ -110,7 +103,6 @@ interface Take {
   lastCycle: number;
   closed: Set<number>; // cycles whose misses are counted
 }
-type Kind = "demo" | "slow" | "echo" | "play" | "name" | "class";
 
 interface View {
   phase: "idle" | "count" | "listen" | "yours" | "play" | "done";
@@ -119,6 +111,10 @@ interface View {
   cycle: number;
 }
 const IDLE: View = { phase: "idle", pos: null, count: 0, cycle: 0 };
+
+// A finished round: Echo / Play Along / Name that Rhythm with stars, or a
+// class round (no scores: how many times round it went).
+type Result = { kind: "echo" | "play" | "name" | "class"; acc: number; stars: number; stamped: boolean; scored: boolean; cycles?: number };
 
 // ---- small UI bits -------------------------------------------------------------------------
 
@@ -301,7 +297,8 @@ export default function RhythmVoyageGame({
   const r = rhythmById(rhythmId) ?? firstRhythm;
   const [mode, setMode] = useState<Mode>(start?.mode && modeOpen(start.mode, level) ? start.mode : "learn");
   const [bpm, setBpm] = useState(() => (settings.scoring === "practice" && !klass ? Math.round((slowTempo(firstRhythm) + firstRhythm.bpm) / 2) : firstRhythm.bpm));
-  const [loop, setLoop] = useState(true);
+  // Loop is off unless the teacher turns it on (L, or the Loop button).
+  const [loop, setLoop] = useState(false);
   const [passport, setPassport] = useState<Passport>({});
   const [view, setView] = useState<View>(IDLE);
   const [marks, setMarks] = useState<Mark[]>([]);
@@ -310,7 +307,7 @@ export default function RhythmVoyageGame({
   const [learnStep, setLearnStep] = useState(0); // 0 listen, 1 watch, 2 try slowly
   const [round, setRound] = useState(0);
   const [roundScores, setRoundScores] = useState<number[]>([]);
-  const [result, setResult] = useState<null | { kind: "echo" | "play" | "name"; acc: number; stars: number; stamped: boolean; scored: boolean }>(null);
+  const [result, setResult] = useState<null | Result>(null);
   const [paused, setPaused] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   // Name that Rhythm
@@ -337,6 +334,35 @@ export default function RhythmVoyageGame({
     setLit(null);
   }, []);
   useEffect(() => stopTake, [stopTake]);
+  // Another tab, the home screen, a locked tablet, leaving the page: every
+  // sound stops at once (and an Echo run doesn't go on to its next round).
+  useEffect(() => {
+    const onHide = () => {
+      echoRunRef.current = null;
+      stopTake();
+    };
+    const onVis = () => {
+      if (document.visibilityState === "hidden") onHide();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", onHide);
+    };
+  }, [stopTake]);
+  // A new level: whatever was playing stops.
+  const firstLevel = useRef(true);
+  useEffect(() => {
+    if (firstLevel.current) {
+      firstLevel.current = false;
+      return;
+    }
+    echoRunRef.current = null;
+    stopTake();
+    setResult(null);
+    setQuestion(null);
+  }, [level, stopTake]);
 
   // A cycle is over: the hits never tapped are misses.
   const finishCycle = (t: Take, cycle: number) => {
@@ -361,26 +387,16 @@ export default function RhythmVoyageGame({
     const c = getAudioContext();
     if (!t || !c) return;
     const now = c.currentTime;
-    // loops (class, Learn's slow try): keep two cycles scheduled ahead
-    if (t.loop) {
-      const cyc = cycleSeconds(t.r, t.bpm);
-      while (t.scheduledTo < now + cyc * 1.5) {
-        const k = t.segs.length;
-        const from = t.scheduledTo;
-        const last = t.segs[t.segs.length - 1];
-        const seg: Seg = { kind: last.kind, from, to: from + cyc, cycle: last.cycle + 1 };
-        t.segs.push(seg);
-        scheduleRef.current(t, seg);
-        t.scheduledTo = seg.to;
-        if (k > 400) break;
-      }
-    }
+    // a loop (the teacher's Loop on): keep two cycles scheduled ahead
+    extendLoop(t, now, (seg) => scheduleRef.current(t, seg));
     const seg = t.segs.find((s) => now >= s.from && now < s.to);
     // judging: close cycles whose last window has passed
     if (t.judged) for (const s of t.segs) if ((s.kind === "yours" || s.kind === "play") && now > s.to + 0.2 && !t.closed.has(s.cycle)) finishCycle(t, s.cycle);
-    const end = t.segs[t.segs.length - 1].to;
-    if (!t.loop && now >= end + 0.25) {
+    if (takeOver(t, now)) {
+      // the round is over: the drums and the band stop (the last notes fade)
       cancelAnimationFrame(rafRef.current);
+      t.bus.cancel(END_FADE);
+      if (takeRef.current === t) takeRef.current = null;
       setView({ phase: "done", pos: null, count: 0, cycle: 0 });
       onTakeEndRef.current(t);
       return;
@@ -399,20 +415,8 @@ export default function RhythmVoyageGame({
   // Puts one segment's sounds on the clock: the count-in clicks; the
   // rhythm itself (listening, demos, class, and as a soft guide in Practice
   // Play Along); soft clicks on the counted beats while the child plays.
-  const schedule = (t: Take, s: Seg) => {
-    const sp = stepSeconds(t.r, t.bpm);
-    if (s.kind === "count") {
-      const beat = 60 / t.bpm;
-      for (let i = 0; i < countInBeats(t.r); i++) t.bus.click(s.from + i * beat, i === 0, 1.1);
-      return;
-    }
-    const guide = s.kind === "play" && t.kind === "play" && settings.scoring === "practice";
-    const strokes = s.kind === "listen" || (s.kind === "play" && t.kind !== "play") || guide;
-    if (strokes) for (const hh of hitsOf(t.r)) t.bus.stroke(t.r.sound, hh.lane, s.from + hh.step * sp, hh.stroke === "t" || guide);
-    // the optional backing band, cycle by cycle (Play Along and class only)
-    if (settings.backing && (t.kind === "play" || t.kind === "class")) t.bus.backing(backingFor(t.r, s.cycle), s.from, sp);
-    if (s.kind === "yours" || (s.kind === "play" && t.judged)) for (const b of beatStarts(t.r)) t.bus.click(s.from + b * sp, b === 0, s.kind === "yours" ? 0.7 : 0.45);
-  };
+  // (what each segment plays: scheduleSeg in ./take.ts)
+  const schedule = (t: Take, s: Seg) => scheduleSeg(t, s, { backing: settings.backing, practice: settings.scoring === "practice" });
   const scheduleRef = useRef(schedule);
   scheduleRef.current = schedule;
 
@@ -426,17 +430,10 @@ export default function RhythmVoyageGame({
     const tempo = opts.bpm ?? bpm;
     const bus = new VoyageBus(c);
     const t: Take = { bus, r: rr, bpm: tempo, segs: [], judged: !!opts.judged, loop: !!opts.loop, scheduledTo: 0, kind, done: new Map(), ratings: [], early: 0, late: 0, extras: 0, lastMarks: [], lastCycle: -1, closed: new Set() };
-    let at = c.currentTime + 0.15;
-    const cyc = cycleSeconds(rr, tempo);
-    let cycle = 0;
-    for (const k of plan) {
-      const len = k === "count" ? (countInBeats(rr) * 60) / tempo : cyc;
-      const seg: Seg = { kind: k, from: at, to: at + len, cycle: k === "count" ? -1 : cycle++ };
-      t.segs.push(seg);
-      schedule(t, seg);
-      at += len;
-    }
-    t.scheduledTo = at;
+    const laid = layOut(rr, tempo, plan, c.currentTime + 0.15);
+    t.segs = laid.segs;
+    for (const seg of t.segs) schedule(t, seg);
+    t.scheduledTo = laid.to;
     takeRef.current = t;
     setMarks([]);
     setSummary(null);
@@ -503,7 +500,7 @@ export default function RhythmVoyageGame({
       else mainAction();
     } else if (k === "+" || k === "=") changeTempo(+4);
     else if (k === "-" || k === "_") changeTempo(-4);
-    else if (k === "l" && klass) setLoop((x) => !x);
+    else if (k === "l" && klass) toggleLoop();
   };
   useEffect(() => {
     const f = (e: KeyboardEvent) => keyRef.current(e);
@@ -521,10 +518,19 @@ export default function RhythmVoyageGame({
     }
   };
 
+  // Loop on or off, also while playing: on, the round keeps going round;
+  // off, it ends after the cycles already on the clock.
+  const toggleLoop = () => {
+    const on = !loop;
+    setLoop(on);
+    const t = takeRef.current;
+    if (t && t.kind === "class") t.loop = on;
+  };
+
   // ---- when a take ends ----
   const onTakeEnd = (t: Take) => {
-    takeRef.current = null;
-    if (t.judged && (t.kind === "echo" || t.kind === "play")) setSummary(summarize(t.ratings, t.extras, t.early, t.late));
+    if (takeRef.current === t) takeRef.current = null;
+    if (t.judged && (t.kind === "echo" || t.kind === "play" || t.kind === "slow")) setSummary(summarize(t.ratings, t.extras, t.early, t.late));
     if (t.kind === "demo") {
       setLearnStep((s) => Math.max(s, 2));
       return;
@@ -548,7 +554,12 @@ export default function RhythmVoyageGame({
       return;
     }
     if (t.kind === "play") endRun("play", [accuracy(t.ratings, t.extras)], t.r);
-    if (t.kind === "class") setView(IDLE);
+    // class: no scores, but the round is over and says so
+    if (t.kind === "class") {
+      setView(IDLE);
+      setResult({ kind: "class", acc: 0, stars: 0, stamped: false, scored: false, cycles: t.segs.filter((x) => x.kind === "play").length });
+    }
+    if (t.kind === "slow") setView(IDLE);
   };
   const onTakeEndRef = useRef(onTakeEnd);
   onTakeEndRef.current = onTakeEnd;
@@ -576,7 +587,7 @@ export default function RhythmVoyageGame({
   };
   const startPlay = () => {
     setResult(null);
-    begin(klass ? "class" : "play", ["count", ...Array<Seg["kind"]>(PLAY_ALONG_CYCLES).fill("play")], { judged: !klass, loop: klass && loop });
+    begin(klass ? "class" : "play", playAlongPlan(PLAY_ALONG_CYCLES), { judged: !klass, loop: klass && loop });
   };
   const askName = (n: number) => {
     const pool = rhythmsUpTo(level);
@@ -608,18 +619,21 @@ export default function RhythmVoyageGame({
 
   const mainAction = () => {
     if (mode === "learn") {
-      if (klass) begin("class", ["count", ...Array<Seg["kind"]>(PLAY_ALONG_CYCLES).fill("play")], { loop });
+      if (klass) {
+        setResult(null);
+        begin("class", playAlongPlan(PLAY_ALONG_CYCLES), { loop });
+      }
       else if (learnStep < 2) {
         setLearnStep(1);
         begin("demo", ["count", "listen", "listen"], {});
-      } else begin("slow", ["count", "play"], { bpm: slowTempo(r), loop: true, judged: true });
+      } else begin("slow", playAlongPlan(SLOW_CYCLES), { bpm: slowTempo(r), judged: true });
     } else if (mode === "echo") startEcho();
     else if (mode === "play") startPlay();
     else startName();
   };
 
   const pause = () => {
-    if (takeRef.current) stopTake();
+    stopTake();
     echoRunRef.current = null;
     setPaused(true);
   };
@@ -701,7 +715,7 @@ export default function RhythmVoyageGame({
           echoRunRef.current = null;
         }}
         onTempo={(b) => setBpm(clampTempo(r, b))}
-        onLoop={() => setLoop((x) => !x)}
+        onLoop={toggleLoop}
         onPick={pickName}
         onPause={pause}
         onExit={exit.ask}
@@ -714,6 +728,7 @@ export default function RhythmVoyageGame({
           setResult(null);
           mainAction();
         }}
+        onNext={() => openRhythm(nextOpenRhythm(r, level).id)}
         onPassport={() => {
           stopTake();
           setScreen("passport");
@@ -956,7 +971,7 @@ function StageScreen(p: {
   learnStep: number;
   round: number;
   roundScores: number[];
-  result: null | { kind: "echo" | "play" | "name"; acc: number; stars: number; stamped: boolean; scored: boolean };
+  result: null | Result;
   feedback: string | null;
   question: null | { answer: Rhythm; choices: Rhythm[]; picked: string | null };
   kid: CharacterChoice;
@@ -972,6 +987,7 @@ function StageScreen(p: {
   onExit: () => void;
   onMap: () => void;
   onAgain: () => void;
+  onNext: () => void;
   onPassport: () => void;
   onLevel?: (l: Level) => void;
   inRound: () => boolean;
@@ -1046,16 +1062,32 @@ function StageScreen(p: {
     if (p.result) {
       const { kind, acc, stars, scored } = p.result;
       return (
-        <Card style={{ padding: fs * 0.9, display: "flex", flexDirection: "column", gap: fs * 0.5, alignItems: "center", textAlign: "center" }}>
-          <div style={{ fontWeight: 900, fontSize: fs * 1.1 }}>{kind === "name" ? `${Math.round(acc * settings.rounds)} of ${settings.rounds} right` : `${Math.round(acc * 100)}% on time`}</div>
-          <div style={{ fontSize: fs * 2, color: "#F2B705", letterSpacing: 2 }} aria-label={`${stars} stars`}>
-            {"★".repeat(stars)}
-            <span style={{ color: "#DDD8E8" }}>{"★".repeat(3 - stars)}</span>
+        <Card style={{ padding: fs * 0.9, display: "flex", flexDirection: "column", gap: fs * 0.5, alignItems: "center", textAlign: "center" }} data-testid="round-result">
+          {kind === "class" ? (
+            <>
+              <div style={{ fontWeight: 900, fontSize: fs * 1.1 }}>Well played! 🎉</div>
+              <div style={{ fontWeight: 800, fontSize: fs * 0.95, color: "#6E6890" }}>{p.result.cycles ?? PLAY_ALONG_CYCLES} times round with the band</div>
+            </>
+          ) : (
+            <>
+              <div style={{ fontWeight: 900, fontSize: fs * 1.1 }}>{kind === "name" ? `${Math.round(acc * settings.rounds)} of ${settings.rounds} right` : `${Math.round(acc * 100)}% on time`}</div>
+              <div style={{ fontSize: fs * 2, color: "#F2B705", letterSpacing: 2 }} aria-label={`${stars} stars`}>
+                {"★".repeat(stars)}
+                <span style={{ color: "#DDD8E8" }}>{"★".repeat(3 - stars)}</span>
+              </div>
+              {!phone && <div style={{ fontSize: fs * 0.85, fontWeight: 800, color: "#6E6890" }}>{scored ? (kind === "name" ? "Great listening!" : "3 stars in Echo and Play Along = a passport stamp") : "Practice: not saved"}</div>}
+            </>
+          )}
+          <div style={{ display: "flex", gap: fs * 0.5, flexWrap: "wrap", justifyContent: "center" }}>
+            <BigButton fs={fs * 0.9} onClick={p.onAgain}>
+              ↻ Play again
+            </BigButton>
+            {kind !== "name" && (
+              <BigButton fs={fs * 0.9} colour="#6B4FA8" shade="#4A3580" onClick={p.onNext}>
+                Next ▶
+              </BigButton>
+            )}
           </div>
-          {!phone && <div style={{ fontSize: fs * 0.85, fontWeight: 800, color: "#6E6890" }}>{scored ? (kind === "name" ? "Great listening!" : "3 stars in Echo and Play Along = a passport stamp") : "Practice: not saved"}</div>}
-          <BigButton fs={fs * 0.9} onClick={p.onAgain}>
-            Again
-          </BigButton>
         </Card>
       );
     }
@@ -1099,13 +1131,24 @@ function StageScreen(p: {
               </>,
               `tempo · ${p.bpm}`,
             ],
-            [kbd("L"), `loop · ${p.loop ? "on" : "off"}`],
           ].map(([k, t], i) => (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: fs * 0.6, fontSize: fs * 0.95, fontWeight: 800, padding: `${fs * 0.25}px 0` }}>
               <span style={{ minWidth: fs * 5.4 }}>{k}</span>
               {t}
             </div>
           ))}
+          <div style={{ display: "flex", alignItems: "center", gap: fs * 0.6, fontSize: fs * 0.95, fontWeight: 800, padding: `${fs * 0.25}px 0` }}>
+            <span style={{ minWidth: fs * 5.4 }}>{kbd("L")}</span>
+            <button
+              type="button"
+              onClick={p.onLoop}
+              aria-pressed={p.loop}
+              data-testid="loop-toggle"
+              style={{ whiteSpace: "nowrap", border: "none", borderRadius: 999, padding: `${fs * 0.3}px ${fs * 0.8}px`, fontFamily: FONT, fontWeight: 900, fontSize: fs * 0.95, cursor: "pointer", background: p.loop ? GREEN : "#ECE9F3", color: p.loop ? "#fff" : "#6E6890", boxShadow: p.loop ? "0 3px 0 #147A40" : "0 3px 0 #CFC9DE" }}
+            >
+              🔁 Loop {p.loop ? "ON" : "OFF"}
+            </button>
+          </div>
         </Card>
       );
     if (mode === "learn")
@@ -1176,7 +1219,7 @@ function StageScreen(p: {
           </Chip>
         )}
         <Segmented value={mode} fs={fs * 0.9} level={level} onPick={p.onMode} compact={phone || w < 1000} />
-        <LevelChip options={EASY_MEDIUM_HARD} value={level} onChange={onLevel} inRound={p.inRound} compact={phone} fontSize={big ? fs : undefined} />
+        <LevelChip options={EASY_MEDIUM_HARD} value={level} onChange={onLevel} inRound={p.inRound} pause={p.onStop} compact={phone} fontSize={big ? fs : undefined} />
       </div>
 
       {/* left column: the instrument and its fact, the low pad */}

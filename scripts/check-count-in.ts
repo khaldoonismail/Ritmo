@@ -74,7 +74,9 @@ async function main() {
   check("Rainbow Stage: the notes hold still at the start during the count-in", /const pos = tp\.current && rawPos < tp\.current\.from \? tp\.current\.from : rawPos;/.test(rs));
   check("Rainbow Stage: the count and the misses follow the real time", /rawPos >= x\.start - 1e-6 && rawPos < x\.start \+ TIME_BEAT\(song\)/.test(rs) && rs.includes("missedBy(rawPos * qs"));
   check("Rainbow Stage: nothing lights as \"play now\" during the count-in", /visible\.filter\(\(e\) => e\.start <= rawPos \+ 1e-6 && rawPos < e\.start \+ e\.dur - 0\.02\)/.test(rs));
-  check("Rainbow Stage: a click on every count", /x\.click\.count !== null \|\| settingsRef\.current\.metronome\) t\.bus\.click\(/.test(rs));
+  // (the scheduling is in components/rainbowStage/transport.ts)
+  const rst = read("components/rainbowStage/transport.ts");
+  check("Rainbow Stage: a click on every count", /x\.click\.count !== null \|\| metronome\) t\.bus\.click\(/.test(rst) && /pumpTransport\(t, [^\n]*settingsRef\.current\.metronome\)/.test(rs));
   // The lights (size × 1.14 when on, plus their padding) end above the lanes, at every size.
   const m = /size=\{G\.klass \? (\d+) : G\.compact \? (\d+) : G\.w < 800 \? (\d+) : (\d+)\}/.exec(rs);
   check("Rainbow Stage: light sizes for projector, phone, upright tablet, tablet", !!m);

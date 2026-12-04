@@ -158,7 +158,7 @@ const SAMPLE_LEVEL = 2.4;
 
 // Plays the recorded piano for `midi` from `start` for `seconds` (then a
 // short release), or returns false if its sample isn't loaded yet.
-function scheduleSample(c: BaseAudioContext, dest: AudioNode, midi: number, start: number, seconds: number, gain: number): boolean {
+function scheduleSample(c: BaseAudioContext, dest: AudioNode, midi: number, start: number, seconds: number, gain: number, track?: (n: AudioScheduledSourceNode) => void): boolean {
   const s = pianoSampleFor(midi);
   if (!s) return false;
   const src = c.createBufferSource();
@@ -182,6 +182,7 @@ function scheduleSample(c: BaseAudioContext, dest: AudioNode, midi: number, star
     src.disconnect();
     out.disconnect();
   };
+  track?.(src);
   return true;
 }
 
@@ -189,7 +190,8 @@ function scheduleSample(c: BaseAudioContext, dest: AudioNode, midi: number, star
 // node (Happy or Sad plays whole pieces through one gain it can stop).
 // `gain` scales the loudness (1 = Up or Down's level); `partials` 2 is a
 // lighter synth tone for accompaniment on slow devices (the sample costs
-// the same either way).
+// the same either way). `track` is told of every source it starts, so a
+// game's bus can stop them all at once.
 export function schedulePianoTone(
   c: AudioContext,
   dest: AudioNode,
@@ -197,9 +199,10 @@ export function schedulePianoTone(
   start: number,
   seconds: number,
   gain = 1,
-  partials = 4
+  partials = 4,
+  track?: (n: AudioScheduledSourceNode) => void
 ): void {
-  if (scheduleSample(c, dest, midi, start, seconds, gain)) return;
+  if (scheduleSample(c, dest, midi, start, seconds, gain, track)) return;
   const freq = 440 * Math.pow(2, (midi - 69) / 12);
   const end = start + Math.max(0.15, seconds);
   const peak = 0.42 * gain;
@@ -231,6 +234,7 @@ export function schedulePianoTone(
     osc.start(start);
     osc.stop(end + 0.02);
     osc.onended = () => g.disconnect();
+    track?.(osc);
   }
   window.setTimeout(() => out.disconnect(), (end - c.currentTime + 0.2) * 1000);
 }

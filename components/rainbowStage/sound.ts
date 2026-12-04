@@ -1,4 +1,5 @@
 import { hitSample, playSample, tunedSample, type SampleSetId } from "@/lib/instrumentSamples";
+import { trackSource, untrackSource } from "@/lib/liveSounds";
 import { schedulePianoTone } from "@/lib/playNote";
 import type { InstrumentId, PartId, RhythmLane } from "@/lib/rainbowStage/music";
 
@@ -84,9 +85,23 @@ export class StageBus {
     this.clicks.connect(this.out);
   }
 
-  private track(n: AudioScheduledSourceNode) {
+  // (a method bound once, so it can be passed to schedulePianoTone)
+  private track = (n: AudioScheduledSourceNode) => {
+    if (this.closed) {
+      try {
+        n.stop();
+      } catch {
+        // not started
+      }
+      return;
+    }
     this.live.add(n);
-    n.onended = () => this.live.delete(n);
+    trackSource(n, () => this.live.delete(n));
+  };
+
+  // How many of this bus's sounds are still scheduled or playing.
+  get pending(): number {
+    return this.live.size;
   }
 
   setMuted(part: PartId, muted: boolean, melodyGain = 1) {
@@ -113,7 +128,7 @@ export class StageBus {
       const n = playSample(this.ctx, this.parts.bass, s, at, { gain: BASS_LEVEL, rate: s?.rate, seconds: len, release: 0.12 });
       if (n) return this.track(n);
     }
-    schedulePianoTone(this.ctx, this.parts[part], midi, at, len, 1, part === "melody" ? 4 : 2);
+    schedulePianoTone(this.ctx, this.parts[part], midi, at, len, 1, part === "melody" ? 4 : 2, this.track);
   }
 
   // One chord tone, strummed: `order` is its place low to high (a strum
@@ -124,7 +139,7 @@ export class StageBus {
     const t = at + order * 0.012;
     const n = playSample(this.ctx, this.parts.chords, s, t, { gain: GUITAR_LEVEL * (accent ? 1 : 0.75), rate: s?.rate, seconds: Math.max(0.15, seconds), release: 0.1 });
     if (n) return this.track(n);
-    schedulePianoTone(this.ctx, this.parts.chords, midi, t, Math.max(0.15, seconds), accent ? 1 : 0.75, 2);
+    schedulePianoTone(this.ctx, this.parts.chords, midi, t, Math.max(0.15, seconds), accent ? 1 : 0.75, 2, this.track);
   }
 
   hit(lane: RhythmLane, at: number) {
@@ -152,22 +167,27 @@ export class StageBus {
     this.track(o);
   }
 
-  // Fade out and let go (pause, a jump, leaving).
-  cancel() {
+  // Fade out over `fade` seconds and let go (stop, pause, a jump, leaving,
+  // the end of the song): every sound still waiting is stopped, so nothing
+  // scheduled is left on the clock.
+  cancel(fade = 0.05) {
     if (this.closed) return;
     this.closed = true;
     const t = this.ctx.currentTime;
     this.out.gain.cancelScheduledValues(t);
     this.out.gain.setValueAtTime(this.out.gain.value, t);
-    this.out.gain.linearRampToValueAtTime(0, t + 0.05);
+    this.out.gain.linearRampToValueAtTime(0, t + fade);
     for (const n of this.live) {
+      untrackSource(n);
       try {
-        n.stop(t + 0.06);
+        n.stop(t + fade + 0.01);
       } catch {
         // already stopped
       }
     }
-    window.setTimeout(() => this.out.disconnect(), 400);
+    this.live.clear();
+    const out = this.out;
+    setTimeout(() => out.disconnect(), fade * 1000 + 350);
   }
 }
 
