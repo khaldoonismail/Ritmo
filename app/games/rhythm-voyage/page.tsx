@@ -63,7 +63,7 @@ export default function RhythmVoyagePage() {
     const rhythm = q.get("rhythm") ?? undefined;
     const mode = q.get("mode");
     setStart({
-      screen: screen === "stage" || screen === "passport" ? screen : rhythm ? "stage" : "map",
+      screen: screen === "stage" || screen === "passport" || screen === "map" ? screen : rhythm ? "stage" : "map",
       rhythm: RHYTHMS.some((r) => r.id === rhythm) ? rhythm : undefined,
       mode: MODES.includes(mode as Mode) ? (mode as Mode) : undefined,
     });

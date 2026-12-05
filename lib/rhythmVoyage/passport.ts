@@ -1,4 +1,4 @@
-import { RHYTHMS } from "./rhythms";
+import { RHYTHMS, STOPS, type StopId } from "./rhythms";
 
 // The child's Rhythm Passport, saved on this device (stage 1: no database).
 // A rhythm is stamped once it has 3 stars in Echo and 3 stars in Play Along
@@ -58,3 +58,21 @@ export function recordStars(p: Passport, id: string, kind: "echo" | "play", star
 }
 
 export const stampCount = (p: Passport) => RHYTHMS.filter((r) => isStamped(p, r.id)).length;
+
+// The last stop the child visited on the map (the balloon starts there).
+const LAST_STOP = "ritmo.rhythmVoyage.lastStop";
+export function loadLastStop(): StopId | null {
+  try {
+    const v = window.localStorage.getItem(LAST_STOP);
+    return STOPS.some((s) => s.id === v) ? (v as StopId) : null;
+  } catch {
+    return null;
+  }
+}
+export function saveLastStop(id: StopId): void {
+  try {
+    window.localStorage.setItem(LAST_STOP, id);
+  } catch {
+    // blocked storage
+  }
+}

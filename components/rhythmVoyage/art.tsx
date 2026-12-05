@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import SvgPuppet from "@/components/characters/SvgPuppet";
 import type { CharacterChoice } from "@/components/characters/choice";
 import type { SoundId } from "@/lib/rhythmVoyage/rhythms";
@@ -168,11 +168,50 @@ export const LAND: [number, number][][] = [
   [[-24, 65], [-14, 66], [-14, 64], [-22, 63]],
 ];
 // The hot-air balloon with the child's character in the basket.
-export function Balloon({ x, y, s, kid }: { x: number; y: number; s: number; kid: CharacterChoice }) {
+// The balloon, centred on (x, y). When it is sent to another stop (`at`)
+// it flies there: about a second, easing in and out, rising a little on
+// the way (at once with reduced motion). Any other move (the screen
+// turned or resized, the page laid out) puts it straight there.
+export function Balloon({ x, y, s, kid, at }: { x: number; y: number; s: number; kid: CharacterChoice; at?: string }) {
   const stripes = ["#E8383D", "#FFD21F", "#14B8B0", "#8E4CD6", "#FF8A1F"];
   const shape = "M50 4 C10 4 2 40 14 64 C22 80 38 88 40 98 L60 98 C62 88 78 80 86 64 C98 40 90 4 50 4 Z";
+  const [p, setP] = useState({ x, y });
+  const [flying, setFlying] = useState(false);
+  const cur = useRef({ x, y });
+  const was = useRef(at);
+  useEffect(() => {
+    const from = { ...cur.current };
+    const d = Math.hypot(x - from.x, y - from.y);
+    const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const newStop = at !== was.current;
+    was.current = at;
+    if (d < 1 || still || !newStop) {
+      cur.current = { x, y };
+      setP({ x, y });
+      setFlying(false);
+      return;
+    }
+    const dur = BALLOON_FLIGHT_MS;
+    const lift = Math.min(s * 0.6, d * 0.2);
+    const t0 = performance.now();
+    let raf = 0;
+    setFlying(true);
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / dur);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const nx = from.x + (x - from.x) * e;
+      const ny = from.y + (y - from.y) * e - Math.sin(Math.PI * e) * lift;
+      cur.current = { x: nx, y: ny };
+      setP({ x: nx, y: ny });
+      if (k < 1) raf = requestAnimationFrame(step);
+      else setFlying(false);
+    };
+    raf = requestAnimationFrame(step);
+    // a later stop while flying: the next flight starts from here
+    return () => cancelAnimationFrame(raf);
+  }, [x, y, s, at]);
   return (
-    <div style={{ position: "absolute", left: x - s / 2, top: y - s * 0.75, width: s, height: s * 1.5, pointerEvents: "none", transition: "left 1.2s ease-in-out, top 1.2s ease-in-out" }}>
+    <div data-balloon-at={at} data-flying={flying ? "1" : "0"} style={{ position: "absolute", left: p.x - s / 2, top: p.y - s * 0.75, width: s, height: s * 1.5, pointerEvents: "none" }}>
       <svg width={s} height={s * 1.5} viewBox="0 0 100 150" style={{ position: "absolute", inset: 0, overflow: "visible" }} aria-hidden>
         <ellipse cx={50} cy={146} rx={26} ry={4} fill={INK} opacity={0.12} />
         <defs>
@@ -203,11 +242,15 @@ export function Balloon({ x, y, s, kid }: { x: number; y: number; s: number; kid
   );
 }
 
+export const BALLOON_FLIGHT_MS = 1000;
+
 export const LEVEL_COLOUR = { easy: "#3DB54A", medium: "#F28C28", hard: "#8E4CD6" } as const;
 
 // A stop on the map: a little stage with its drum, the place's name, a
 // lock (a harder level) or the number of stamps earned there.
-export function StopStage({ s, sound, place, open, stamps, selected, colour }: { s: number; sound: SoundId; place: string; open: boolean; stamps: number; selected: boolean; colour: string }) {
+// `label`: the name's font size and half width / height (lib/rhythmVoyage/mapLayout.ts labelSize).
+export function StopStage({ s, sound, place, open, stamps, selected, colour, label }: { s: number; sound: SoundId; place: string; open: boolean; stamps: number; selected: boolean; colour: string; label?: { fs: number; halfW: number; halfH: number } }) {
+  const lb = label ?? { fs: s * 0.2, halfW: s * 0.95, halfH: s * 0.18 };
   return (
     <g opacity={open ? 1 : 0.78}>
       {selected && <circle r={s * 0.95} fill="#FFD21F" opacity={0.35} />}
@@ -233,8 +276,8 @@ export function StopStage({ s, sound, place, open, stamps, selected, colour }: {
         </g>
       )}
       <g transform={`translate(0 ${s * 0.68})`}>
-        <rect x={-s * 0.95} y={-s * 0.19} width={s * 1.9} height={s * 0.36} rx={s * 0.18} fill="#fff" stroke={open ? colour : "#DDD8E8"} strokeWidth={s * 0.035} />
-        <text y={s * 0.07} textAnchor="middle" fontSize={s * 0.2} fontWeight={900} fill={open ? INK : "#8A84A6"}>
+        <rect x={-lb.halfW} y={-lb.halfH} width={lb.halfW * 2} height={lb.halfH * 2} rx={lb.halfH} fill="#fff" stroke={open ? colour : "#DDD8E8"} strokeWidth={s * 0.035} />
+        <text y={lb.fs * 0.35} textAnchor="middle" fontSize={lb.fs} fontWeight={900} fill={open ? INK : "#8A84A6"} data-stop-label="">
           {place}
         </text>
       </g>

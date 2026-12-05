@@ -47,10 +47,11 @@ import {
 import { BACKING_VOICES } from "@/lib/rhythmVoyage/backing";
 import { SOUNDS } from "@/lib/rhythmVoyage/sounds";
 import { preloadSampleSets } from "@/lib/instrumentSamples";
-import { isStamped, loadPassport, recordStars, stampCount, type Passport } from "@/lib/rhythmVoyage/passport";
+import { isStamped, loadLastStop, loadPassport, saveLastStop, recordStars, stampCount, type Passport } from "@/lib/rhythmVoyage/passport";
 import { Balloon, INK, InstrumentBadge, LAND, LEVEL_COLOUR, PassportIcon, StopStage } from "./art";
 import { DUM, Notation, ORANGE, RhythmCircle, TAK, TAK_RING, type Mark } from "./Circle";
 import { VoyageBus, playTap } from "./audio";
+import { labelSize, mapLayout } from "@/lib/rhythmVoyage/mapLayout";
 import { END_FADE, SLOW_CYCLES, extendLoop, layOut, nextOpenRhythm, playAlongPlan, scheduleSeg, takeOver, type Kind, type Seg, type TakeClock } from "./take";
 
 // Rhythm Voyage, stage 1: a hot-air balloon visits the rhythms of the
@@ -292,7 +293,10 @@ export default function RhythmVoyageGame({
 
   const firstRhythm = rhythmById(start?.rhythm ?? "") ?? rhythmsUpTo(level)[0];
   const [screen, setScreen] = useState<"map" | "stage" | "passport">(start?.screen ?? "map");
-  const [stop, setStop] = useState<StopId>(firstRhythm.stop);
+  // The map opens on the rhythm's stop (a link), else the last stop
+  // visited, else Egypt.
+  const [stop, setStop] = useState<StopId>(() => (start?.rhythm && rhythmById(start.rhythm) ? firstRhythm.stop : (typeof window !== "undefined" && loadLastStop()) || "egypt"));
+  useEffect(() => saveLastStop(stop), [stop]);
   const [rhythmId, setRhythmId] = useState(firstRhythm.id);
   const r = rhythmById(rhythmId) ?? firstRhythm;
   const [mode, setMode] = useState<Mode>(start?.mode && modeOpen(start.mode, level) ? start.mode : "learn");
@@ -799,21 +803,14 @@ function MapScreen({
 }) {
   const phone = compact;
   const fs = phone ? 13 : proj ? 24 : 16;
-  const tb = phone ? 52 : proj ? 100 : 70;
-  const strip = phone ? 70 : proj ? 170 : 124;
+  // where every stop's stage, label and the balloon go at this size (no overlaps)
+  const L = mapLayout(w, h, phone, proj);
+  const { tb, strip, ms, lon0, lon1, lat0, lat1 } = L;
   const mapH = h - tb - strip;
-  const lon0 = -128;
-  const lon1 = 160;
-  const lat0 = phone ? 62 : 70;
-  const lat1 = phone ? -46 : -50;
   const X = (lon: number) => ((lon - lon0) / (lon1 - lon0)) * w;
   const Y = (lat: number) => tb + ((lat0 - lat) / (lat0 - lat1)) * mapH;
-  const ms = phone ? 46 : proj ? 96 : 66;
-  const pos = (id: StopId) => {
-    const s = stopById(id);
-    return [X(s.lon) + s.dx * ms, Y(s.lat) + s.dy * ms] as const;
-  };
-  const [bx, by] = pos(stop);
+  const pos = (id: StopId) => L.stops[id].at;
+  const [bx, by] = L.stops[stop].balloon;
   const sel = stopById(stop);
   const here = rhythmsAt(stop);
   const path = (poly: [number, number][]) => "M" + poly.map(([lo, la]) => `${X(lo).toFixed(1)} ${Y(la).toFixed(1)}`).join(" L") + " Z";
@@ -856,14 +853,15 @@ function MapScreen({
               onClick={() => onStop(s.id)}
               style={{ cursor: "pointer" }}
               role="button"
+              data-stop={s.id}
               aria-label={`${s.place}${open ? "" : " (locked)"}`}
             >
-              <rect x={-ms} y={-ms * 0.85} width={ms * 2} height={ms * 1.75} fill="transparent" />
-              <StopStage s={ms} sound={s.sound} place={s.place} open={open} stamps={stampsAt(s.id)} selected={s.id === stop} colour={LEVEL_COLOUR[levelOf(s.id)]} />
+              <rect x={-ms * 0.8} y={-ms * 0.75} width={ms * 1.6} height={ms * 1.6} fill="transparent" />
+              <StopStage s={ms} sound={s.sound} place={s.place} open={open} stamps={stampsAt(s.id)} selected={s.id === stop} colour={LEVEL_COLOUR[levelOf(s.id)]} label={labelSize(s.place, ms, phone, proj)} />
             </g>
           );
         })}
-        <g transform={`translate(${proj ? 80 : 54} ${tb + mapH - (proj ? 80 : 54)})`} opacity={phone ? 0 : 0.8}>
+        <g transform={`translate(${L.compassAt[0]} ${L.compassAt[1]})`} opacity={phone ? 0 : 0.8}>
           <circle r={proj ? 46 : 30} fill="#fff" opacity={0.7} />
           <path d={`M0 ${-(proj ? 40 : 26)} L${9} 0 L0 ${proj ? 40 : 26} L${-9} 0 Z`} fill="#E8383D" />
           <text y={-(proj ? 50 : 34)} textAnchor="middle" fontSize={proj ? 20 : 13} fontWeight={900} fill={INK}>
@@ -871,7 +869,7 @@ function MapScreen({
           </text>
         </g>
       </svg>
-      <Balloon x={bx - ms * 1.25} y={by - ms * 1.15} s={phone ? 60 : proj ? 130 : 90} kid={kid} />
+      <Balloon x={bx} y={by} s={L.bs} kid={kid} at={stop} />
 
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: tb, display: "flex", alignItems: "center", gap: fs * 0.6, padding: `0 ${fs}px`, boxSizing: "border-box" }}>
         <ExitButton onClick={onExit} compact={phone} style={proj ? { width: 70, height: 70, fontSize: 32 } : undefined} />
