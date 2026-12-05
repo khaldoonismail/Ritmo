@@ -325,7 +325,10 @@ for (const s of ALL_SONGS) {
   const line = s.pickup;
   const clicks = countInClicks(s, line);
   const { beatQ } = TIME_INFO[s.time];
-  check(`${s.id}: count-in ends a beat before the first bar line`, near(clicks[clicks.length - 1].at + beatQ, line) && clicks[0].accent && clicks.every((c, i) => c.count === i + 1));
+  // (a pick-up of a whole beat takes that click's place: the first note comes one beat after the last click)
+  const firstNote = Math.min(...s.notes.map((n) => n.start));
+  const comesIn = line - firstNote >= beatQ - 1e-6 ? firstNote : line;
+  check(`${s.id}: count-in ends a beat before the music comes in`, near(clicks[clicks.length - 1].at + beatQ, comesIn) && clicks[0].accent && clicks.every((c, i) => c.count === i + 1));
   check(`${s.id}: playing from the start counts in from the bar line`, near(playStart(s, 0, true), line - countInLength(s.time)) && near(playStart(s, 0, false), 0));
   // a tempo change mid-song: later notes follow the new tempo exactly
   {

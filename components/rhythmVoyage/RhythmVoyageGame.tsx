@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import SvgPuppet from "@/components/characters/SvgPuppet";
 import type { CharacterChoice } from "@/components/characters/choice";
 import { CountInLights } from "@/components/CountInLights";
+import { countNumberAt } from "@/lib/countIn";
 import { ExitButton, LeaveConfirm, PauseButton, useGameExit } from "@/components/GameExit";
 import { LevelChip, EASY_MEDIUM_HARD } from "@/components/LevelChip";
 import { RotateDeviceOverlay, usePhonePortrait, useShortLandscape } from "@/components/RotateDevice";
@@ -20,6 +21,7 @@ import {
   beatStarts,
   clampTempo,
   countInBeats,
+  countInFor,
   cycleSeconds,
   hitWindows,
   hitsOf,
@@ -109,6 +111,7 @@ interface View {
   phase: "idle" | "count" | "listen" | "yours" | "play" | "done";
   pos: number | null;
   count: number;
+  beats?: number; // how many the count-in counts (its beat lights)
   cycle: number;
 }
 const IDLE: View = { phase: "idle", pos: null, count: 0, cycle: 0 };
@@ -408,8 +411,9 @@ export default function RhythmVoyageGame({
     if (seg) {
       const sp = stepSeconds(t.r, t.bpm);
       if (seg.kind === "count") {
-        const beat = 60 / t.bpm;
-        setView({ phase: "count", pos: null, count: Math.min(countInBeats(t.r), Math.floor((now - seg.from) / beat) + 1), cycle: seg.cycle });
+        // the light on the click that has sounded last (the clicks: scheduleSeg in ./take.ts)
+        const clicks = countInFor(t.r, t.bpm);
+        setView({ phase: "count", pos: null, count: Math.max(1, countNumberAt(clicks, now - seg.to)), beats: clicks.length, cycle: seg.cycle });
       } else setView({ phase: seg.kind, pos: (now - seg.from) / sp, count: 0, cycle: seg.cycle });
     }
     rafRef.current = requestAnimationFrame(onFrame);
@@ -1209,7 +1213,7 @@ function StageScreen(p: {
         </div>
         {/* the count-in: beat lights in the top bar, in a zero-height slot (the bar never grows) */}
         <div style={{ flex: 1, height: 0, display: "flex", alignItems: "center", justifyContent: "center", overflow: "visible" }}>
-          {view.phase === "count" && <CountInLights beats={countInBeats(r)} current={view.count} size={big ? fs * 2.1 : phone ? 26 : 34} label={phone ? undefined : "Get ready"} />}
+          {view.phase === "count" && <CountInLights beats={view.beats ?? countInBeats(r)} current={view.count} size={big ? fs * 2.1 : phone ? 26 : 34} label={phone ? undefined : "Get ready"} />}
         </div>
         {!phone && klass && (
           <Chip fs={fs} style={{ background: INK, color: "#fff" }}>

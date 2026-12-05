@@ -87,7 +87,7 @@ for (const r of RHYTHMS) {
   if (!hits.length || hits[0].step !== 0) fail(`${r.id}: the cycle doesn't start on a hit`);
   for (const h of hits) if (!Number.isInteger(h.step) || h.step < 0 || h.step >= r.pattern.length) fail(`${r.id}: hit off the grid at ${h.step}`);
   if (beatStarts(r).length !== r.groups.length) fail(`${r.id}: beat starts`);
-  if (![3, 4].includes(countInBeats(r))) fail(`${r.id}: count-in of ${countInBeats(r)}`);
+  if (countInBeats(r) < 2 || countInBeats(r) > 6) fail(`${r.id}: count-in of ${countInBeats(r)}`);
   if (!(r.stepsPerBeat > 0)) fail(`${r.id}: stepsPerBeat`);
   if (r.bpm < 40 || r.bpm > 200) fail(`${r.id}: tempo ${r.bpm}`);
   for (const h of hits) if (!h.word) fail(`${r.id}: hit ${h.index} has no syllable`);

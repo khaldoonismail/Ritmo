@@ -54,6 +54,13 @@ export function pump(t: Transport, until: number, song: Pick<Song, "time" | "pic
   }
 }
 
+// Is it still counting in at `pos`? (The music starts at `from`.) A tempo
+// change then counts in again from the start at the new tempo, so the
+// clicks and the music that follows always share one tempo.
+export function countingIn(t: Pick<Transport, "items" | "from">, pos: number): boolean {
+  return t.items.some((x) => x.click?.count) && pos < t.from - 1e-6;
+}
+
 // Has the song played to its end? (Never while a phrase loops.)
 export function songOver(t: Transport, pos: number, songLength: number): boolean {
   return t.sch.done && pos >= songLength + 0.05;

@@ -49,7 +49,7 @@ async function main() {
   const html = (p: Record<string, unknown>) => renderToStaticMarkup(React.createElement(CountInLights as unknown as React.FC<Record<string, unknown>>, p));
 
   // --- the lights ----------------------------------------------------------------------------
-  for (const beats of [3, 4]) {
+  for (const beats of [2, 3, 4]) {
     for (let current = 0; current <= beats; current++) {
       const out = html({ beats, current, size: 40 });
       const lights = out.match(/data-beat="\d"/g) ?? [];
@@ -104,7 +104,7 @@ async function main() {
   check("Rhythm Jump: uses the beat lights", rj.includes('import { CountInLights } from "@/components/CountInLights"'));
   check("Rhythm Jump: the lights show during the count-in, in the notation card", /counted > 0 \? \(\s*<CountInLights beats=\{layout\.meter\} current=\{counted\}/.test(rj));
   check("Rhythm Jump: the lights are big enough to read (24 px on phones)", /size=\{compact \? (2[4-9]|[3-9]\d) : size\.w >= 1400 \? \d+ : (3\d|[4-9]\d)\}/.test(rj));
-  check("Rhythm Jump: a click on every count", /for \(let k = 0; k < beats; k\+\+\) bus\.click\(/.test(rj));
+  check("Rhythm Jump: a click on every count", /for \(const k of clicks\) bus\.click\(k\.at, k\.accent\);/.test(rj));
 
   // --- Beat Bakery ---------------------------------------------------------------------------
   const bb = read("components/beatBakery/BeatBakeryGame.tsx");

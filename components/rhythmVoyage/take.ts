@@ -1,5 +1,5 @@
 import { backingFor } from "@/lib/rhythmVoyage/backing";
-import { RHYTHMS, beatStarts, countInBeats, cycleSeconds, hitsOf, isOpen, stepSeconds, type Level, type Rhythm } from "@/lib/rhythmVoyage/rhythms";
+import { RHYTHMS, beatStarts, countInFor, countInSeconds, cycleSeconds, hitsOf, isOpen, stepSeconds, type Level, type Rhythm } from "@/lib/rhythmVoyage/rhythms";
 import type { VoyageBus } from "./audio";
 
 // A take: one go at a rhythm (Learn's demo, Echo's round, Play Along…),
@@ -42,7 +42,7 @@ export function layOut(r: Rhythm, bpm: number, plan: SegKind[], at: number): { s
   const cyc = cycleSeconds(r, bpm);
   let cycle = 0;
   for (const k of plan) {
-    const len = k === "count" ? (countInBeats(r) * 60) / bpm : cyc;
+    const len = k === "count" ? countInSeconds(r, bpm) : cyc;
     segs.push({ kind: k, from: at, to: at + len, cycle: k === "count" ? -1 : cycle++ });
     at += len;
   }
@@ -62,8 +62,8 @@ export interface SoundOpts {
 export function scheduleSeg(t: TakeClock, s: Seg, o: SoundOpts): void {
   const sp = stepSeconds(t.r, t.bpm);
   if (s.kind === "count") {
-    const beat = 60 / t.bpm;
-    for (let i = 0; i < countInBeats(t.r); i++) t.bus.click(s.from + i * beat, i === 0, 1.1);
+    // a click on each main beat of one bar, the rhythm one beat after the last (lib/countIn.ts)
+    for (const k of countInFor(t.r, t.bpm)) t.bus.click(s.to + k.at, k.accent, 1.1);
     return;
   }
   const guide = s.kind === "play" && t.kind === "play" && o.practice;

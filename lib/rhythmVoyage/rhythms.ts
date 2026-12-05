@@ -12,6 +12,8 @@
 // `groups` = the counted beats, in steps (2+2+2+3 for 9/8); the circle
 // numbers them and the metronome clicks on them.
 
+import { countInClicks, countInLength, type CountClick } from "@/lib/countIn";
+
 export type Level = "easy" | "medium" | "hard";
 export type Stroke = "D" | "T" | "t" | "X" | "-";
 export type Lane = "low" | "high" | "one";
@@ -496,12 +498,28 @@ export const clampTempo = (r: Rhythm, bpm: number) => {
 // Learn's "try it slowly" and Practice start here.
 export const slowTempo = (r: Rhythm) => tempoRange(r).min;
 
-// How many beats the count-in counts (the shared beat lights show 3 or 4).
-export function countInBeats(r: Rhythm): number {
-  return r.groups.length === 3 ? 3 : 4;
+// Steps in one bar of the time signature: an eighth is one step in x/8
+// (9/8, 10/8, 12/8); a quarter is `stepsPerBeat` steps in x/4.
+export const barSteps = (r: Rhythm) => (r.meter[1] === 8 ? r.meter[0] : r.meter[0] * r.stepsPerBeat);
+
+// The main beats of the first bar, in steps (9/8: 2 2 2 3; 2/4: 2 2).
+export function barBeats(r: Rhythm): number[] {
+  const out: number[] = [];
+  let s = 0;
+  for (const g of r.groups) {
+    if (s >= barSteps(r)) break;
+    out.push(g);
+    s += g;
+  }
+  return s === barSteps(r) ? out : r.groups;
 }
-// The count-in's clicks: `countInBeats` clicks, one beat (stepsPerBeat steps) apart.
-export const countInSeconds = (r: Rhythm, bpm: number) => countInBeats(r) * (60 / bpm);
+
+// The count-in (lib/countIn.ts): a click on each main beat of one bar, in
+// seconds, the rhythm starting at 0.
+export const countInFor = (r: Rhythm, bpm: number): CountClick[] => countInClicks(barBeats(r).map((g) => g * stepSeconds(r, bpm)));
+// How many clicks the count-in has (the beat lights show that many).
+export const countInBeats = (r: Rhythm) => countInFor(r, r.bpm).length;
+export const countInSeconds = (r: Rhythm, bpm: number) => countInLength(countInFor(r, bpm));
 
 // ---- judging (Rhythm Jump's windows and stars, lib/rhythmJump.ts) --------------------------
 

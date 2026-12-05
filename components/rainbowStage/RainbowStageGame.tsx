@@ -56,7 +56,7 @@ import {
 } from "@/lib/rainbowStage/music";
 import { GOLD, INK, Mover, Pad, RainbowShell, Recorder, STAGE_BG, StaffNotes, StaffPaper, StageFloor, staffBottom, staffHeight, type LaneLook } from "./StageArt";
 import { StageBus, playTapSound as tapSound, stageSets } from "./sound";
-import { pump as pumpTransport, songItems, songOver, type Item, type Transport } from "./transport";
+import { countingIn, pump as pumpTransport, songItems, songOver, type Item, type Transport } from "./transport";
 import { preloadSampleSets } from "@/lib/instrumentSamples";
 
 // Rainbow Stage (Play-Along), stage 1: performing together. Coloured lanes
@@ -294,8 +294,12 @@ export default function RainbowStageGame({ settings, base, character, onSettings
   // live changes while playing
   useEffect(() => {
     const t = tp.current;
-    if (t) setSchedulerTempo(t.sch, qs);
-  }, [qs]);
+    if (!t) return;
+    // during the count-in: count in again at the new tempo (clicks already
+    // scheduled would keep the old one); once the music plays: from here on
+    if (countingIn(t, posAt(t.sch.segments, performance.now() / 1000))) startFrom(t.from, true);
+    else setSchedulerTempo(t.sch, qs);
+  }, [qs]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const t = tp.current;
     if (!t) return;
@@ -625,7 +629,7 @@ export default function RainbowStageGame({ settings, base, character, onSettings
         )}
         {/* the count-in: beat lights in the top bar, never over the notes */}
         <div style={{ flex: 1, minWidth: 0, height: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          {count !== null && <CountInLights beats={Math.max(count, countBeats(song))} current={count} size={G.klass ? 58 : G.compact ? 32 : G.w < 800 ? 38 : 44} />}
+          {count !== null && <CountInLights beats={Math.max(count, tp.current?.items.filter((x) => x.click?.count).length ?? 0)} current={count} size={G.klass ? 58 : G.compact ? 32 : G.w < 800 ? 38 : 44} />}
         </div>
         {klass && (
           <>
@@ -821,7 +825,6 @@ export default function RainbowStageGame({ settings, base, character, onSettings
 
 const TIME_BEAT = (s: Song) => ({ "2/4": 1, "3/4": 1, "4/4": 1, "3/8": 1.5, "6/8": 1.5 })[s.time];
 const barQOf = (s: Song) => ({ "2/4": 2, "3/4": 3, "4/4": 4, "3/8": 1.5, "6/8": 3 })[s.time];
-const countBeats = (s: Song) => ({ "2/4": 4, "3/4": 3, "4/4": 4, "3/8": 4, "6/8": 4 })[s.time];
 
 // The key an event lights: a pitch lane / key, or a rhythm lane.
 function keyOfEvent(e: PartEvent): string {

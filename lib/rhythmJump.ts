@@ -5,6 +5,8 @@
 //
 // Durations are in quarter-note beats (every time signature here is x/4).
 
+import { countInLength, evenCountIn } from "@/lib/countIn";
+
 export type RhythmLevel = "easy" | "medium" | "hard";
 export type RhythmMode = "read" | "echo";
 export type Tempo = "slow" | "normal" | "fast";
@@ -202,6 +204,25 @@ export interface Pad {
   element: number; // the note it belongs to
   time: number; // seconds from the pattern's first beat
   beats: number; // the note's length (pad size)
+}
+
+// One pattern's clock (audio seconds): in Listen & Echo a bar of beats and
+// the rhythm to listen to first; then the count-in (lib/countIn.ts: one
+// bar, a click on each beat at the pattern's tempo, the first accented);
+// the taps start one beat after its last click. A soft click sounds on
+// every beat from `first` to the end, the first of each bar accented.
+export function patternClock(meter: number, totalBeats: number, bpm: number, first: number, echo: boolean) {
+  const spb = 60 / bpm;
+  const bar = meter * spb;
+  const listenT0 = echo ? first + bar : null;
+  const countStart = echo ? (listenT0 as number) + totalBeats * spb : first;
+  const lead = evenCountIn(meter, spb);
+  const t0 = countStart + countInLength(lead);
+  const count = lead.map((k) => ({ ...k, at: t0 + k.at }));
+  const end = t0 + totalBeats * spb;
+  const beats = Math.round((end - first) / spb);
+  const clicks = Array.from({ length: beats }, (_, k) => ({ at: first + k * spb, accent: k % meter === 0 }));
+  return { spb, bar, listenT0, countStart, t0, end, count, clicks };
 }
 
 // One pad per note (none for rests), at the note's exact start.

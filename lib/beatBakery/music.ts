@@ -9,6 +9,8 @@
 //
 // Safe for browser and server code (no imports with side effects).
 
+import { countInLength, evenCountIn } from "@/lib/countIn";
+
 export type Level = "easy" | "medium" | "hard";
 export type Meter = "4/4" | "3/4" | "2/4" | "6/8";
 export type Mode = "free" | "order" | "missing" | "listen";
@@ -540,16 +542,13 @@ export const TEMPO_LABEL: Record<Tempo, string> = {
 export const bpmFor = (tempo: Tempo, meter: Meter) => TEMPO_BPM[tempo][METERS[meter].compound ? "compound" : "simple"];
 export const secondsPerTick = (meter: Meter, bpm: number) => 60 / bpm / METERS[meter].beatTicks;
 
-// The count-in: one bar of clicks (two bars when the bar has only 2 beats),
-// the first of each bar accented.
+// The count-in (lib/countIn.ts): one bar of clicks, one on each beat at the
+// bake's tempo ("1 2 3 4", "1 2 3", "1 2", and in 6/8 two dotted-quarter
+// beats), the first accented; the rhythm starts one beat after the last.
 export function countIn(meter: Meter, bpm: number): { at: number; accent: boolean }[] {
-  const m = METERS[meter];
-  const beat = 60 / bpm;
-  const clicks = m.beats === 2 ? 4 : m.beats;
-  return Array.from({ length: clicks }, (_, k) => ({
-    at: k * beat,
-    accent: k % m.beats === 0,
-  }));
+  const clicks = evenCountIn(METERS[meter].beats, 60 / bpm);
+  const lead = countInLength(clicks);
+  return clicks.map((k) => ({ at: lead + k.at, accent: k.accent }));
 }
 export const countInSeconds = (meter: Meter, bpm: number) => countIn(meter, bpm).length * (60 / bpm);
 

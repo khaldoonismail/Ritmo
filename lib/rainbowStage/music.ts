@@ -15,6 +15,7 @@
 
 import { RhythmLevel, WINDOWS, accuracy as rjAccuracy, rate, starsFor as rjStars, type Rating } from "@/lib/rhythmJump";
 import { SONGS, type SongDef } from "./songs";
+import { evenCountIn } from "@/lib/countIn";
 
 export type Level = "easy" | "medium" | "hard";
 export type Mode = "class" | "practice";
@@ -738,11 +739,15 @@ export function startTempo(s: Song, level: Level): number {
 }
 export const clampTempo = (bpm: number) => Math.max(TEMPO.min, Math.min(TEMPO.max, Math.round(bpm)));
 
-// The count-in: "1 2 3 4" (or "1 2 3" in 3/4), one click a beat, ending on
-// the bar line where the music starts (a pick-up starts during it).
+// The count-in (lib/countIn.ts): one click on each beat of one bar, in the
+// song's tempo and metre: "1 2 3 4" in 4/4, "1 2 3" in 3/4, "1 2" in 2/4
+// and in 6/8 (two dotted-quarter beats); 3/8, one beat a bar, counts two
+// bars. It ends on the bar line where the music starts, one beat after the
+// last click. A pick-up of a whole beat or more takes the place of the
+// clicks it covers, so the first note comes one beat after the last click;
+// a shorter one comes in during that last beat.
 export function countInBeats(time: Time): number {
-  const b = TIME_INFO[time].beats;
-  return b >= 3 ? b : 4;
+  return Math.max(2, TIME_INFO[time].beats);
 }
 export function countInLength(time: Time): number {
   return countInBeats(time) * TIME_INFO[time].beatQ;
@@ -762,11 +767,13 @@ export interface Click {
   count: number | null; // the count-in number shown, or null (metronome)
 }
 
-// Count-in clicks before `line` (the bar line the music starts on).
+// Count-in clicks before `line` (the bar line the music starts on), none
+// where a pick-up already plays.
 export function countInClicks(s: Song, line: number): Click[] {
-  const n = countInBeats(s.time);
-  const { beatQ } = TIME_INFO[s.time];
-  return Array.from({ length: n }, (_, k) => ({ at: line - (n - k) * beatQ, accent: k === 0, count: k + 1 }));
+  const first = Math.min(line, ...s.notes.filter((n) => n.start < line - 1e-6 && n.start > line - countInLength(s.time) - 1e-6).map((n) => n.start));
+  return evenCountIn(countInBeats(s.time), TIME_INFO[s.time].beatQ)
+    .map((k) => ({ at: line + k.at, accent: k.accent, count: k.count }))
+    .filter((k) => k.at < first - 1e-6);
 }
 
 export function metronomeClicks(s: Song): Click[] {

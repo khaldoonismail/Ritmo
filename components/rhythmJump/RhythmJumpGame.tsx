@@ -25,6 +25,7 @@ import {
   padsAhead,
   padsFor,
   START_LEAD_SECONDS,
+  patternClock,
   starsFor,
   windowsFor,
   type Layout,
@@ -243,18 +244,13 @@ export default function RhythmJumpGame({
       const pattern = roundRef.current[i];
       const lay = layoutPattern(pattern);
       const pads = padsFor(lay, bpm);
-      const spb = 60 / bpm;
-      const bar = pattern.meter * spb;
-      const first = c.currentTime + START_LEAD_SECONDS;
-      const listenT0 = echo ? first + bar : null;
-      const countStart = echo ? (listenT0 as number) + lay.totalBeats * spb : first;
-      const t0 = countStart + bar;
-      const end = t0 + lay.totalBeats * spb;
+      // the count-in and the steady beat at the pattern's tempo (patternClock in lib/rhythmJump.ts)
+      const { spb, listenT0, countStart, t0, end, clicks } = patternClock(pattern.meter, lay.totalBeats, bpm, c.currentTime + START_LEAD_SECONDS, echo);
+      const first = clicks[0].at;
       const bus = new BeatBus(c);
       // The steady beat: every beat from the first count-in to the end,
       // the first beat of each bar a soft drum.
-      const beats = Math.round((end - first) / spb);
-      for (let k = 0; k < beats; k++) bus.click(first + k * spb, k % pattern.meter === 0);
+      for (const k of clicks) bus.click(k.at, k.accent);
       if (listenT0 !== null) for (const p of pads) bus.note(listenT0 + p.time, p.beats * spb);
       runRef.current?.bus.cancel();
       runRef.current = {

@@ -32,6 +32,7 @@
     "check:audio-stops": "tsx scripts/check-audio-stops.ts",
     "check:level-chip": "tsx scripts/check-level-chip.ts",
     "check:count-in": "tsx scripts/check-count-in.ts",
+    "check:count-in-tempo": "tsx scripts/check-count-in-tempo.ts",
     "check:server-fetch": "tsx --conditions=react-server scripts/check-server-fetch.ts"
   },
   "dependencies": {

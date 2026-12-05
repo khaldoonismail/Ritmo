@@ -343,10 +343,10 @@ for (const meter of ALL_METERS) {
     const beat = 60 / bpm; // a quarter, or in 6/8 a dotted quarter
     const tick = beat / METERS[meter].beatTicks;
     const clicks = countIn(meter, bpm);
-    if (clicks.length !== (METERS[meter].beats === 2 ? 4 : METERS[meter].beats)) fail(`${meter}: count-in has ${clicks.length} clicks`);
+    if (clicks.length !== METERS[meter].beats) fail(`${meter}: count-in has ${clicks.length} clicks`);
     clicks.forEach((c, i) => {
       if (!close(c.at, i * beat, 1e-9)) fail(`${meter} @${bpm}: click ${i} at ${c.at}`);
-      if (c.accent !== (i % METERS[meter].beats === 0)) fail(`${meter}: click ${i} accent`);
+      if (c.accent !== (i === 0)) fail(`${meter}: click ${i} accent`);
     });
     const lead = countInSeconds(meter, bpm);
     for (const level of LEVEL_KEYS) {

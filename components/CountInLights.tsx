@@ -8,7 +8,7 @@
 // count-in can be followed by ear and by eye.
 
 export interface CountInLightsProps {
-  beats: number; // how many counts (3 or 4)
+  beats: number; // how many counts (2 to 6: the main beats of one bar)
   current: number; // the count being played, 1-based; 0 = not started yet
   size: number; // each light's diameter in pixels
   tone?: "dark" | "light"; // on a dark stage, or on a light card
