@@ -106,13 +106,15 @@ const sunrise = (
   </>
 );
 
-// 🌙 A sleepy moon with a "z": falling asleep.
+// A sleepy full moon with a "z": falling asleep.
 const moon = (
   <>
-    <path d="M38,14 A18,18 0 1 0 50,42 A15,15 0 1 1 38,14 Z" fill="#FFF0A8" />
-    <path d="M26,34 q3,2.5 6,0" fill="none" strokeWidth={2.4} />
-    <ellipse cx={24} cy={39} rx={2.6} ry={1.6} fill={CHEEK} stroke="none" />
-    <path d="M42,22 h7 l-7,8 h7" fill="none" stroke="#FFFFFF" strokeWidth={2.6} />
+    <circle cx={30} cy={34} r={17} fill="#FFF0A8" />
+    <path d="M21,31 q3,2.5 6,0 M33,31 q3,2.5 6,0" fill="none" strokeWidth={2.4} />
+    <path d="M27,40 q3,2 6,0" fill="none" strokeWidth={2.2} />
+    <ellipse cx={20} cy={37} rx={2.6} ry={1.6} fill={CHEEK} stroke="none" />
+    <ellipse cx={40} cy={37} rx={2.6} ry={1.6} fill={CHEEK} stroke="none" />
+    <path d="M47,8 h7 l-7,8 h7" fill="none" stroke="#FFFFFF" strokeWidth={2.6} />
   </>
 );
 

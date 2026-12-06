@@ -62,7 +62,7 @@ const INTRO: Record<SharedGameSettings["game"], { icon: string; text: string; co
     controls: "Tablet or phone: tap · Sound on 🔊",
   },
   loud_or_soft: {
-    icon: "🌙🥁",
+    icon: "💤🥁",
     text: "First a normal tune plays, then the music: is it softer or louder? Tiptoe past the sleeping houses, or bang the drum and wake the town! 10 pieces a round. Play as often as you like — your best round counts.",
     controls: "Tablet or phone: tap · Sound on 🔊 · Headphones or a quiet room help",
   },

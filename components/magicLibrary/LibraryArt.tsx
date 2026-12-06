@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
+import { BRAVURA } from "@/lib/magicLibrary/bravura";
 
 // Magic Library's look: a cosy library at night. Plum walls, warm wooden
-// bookcases, candle glow, a moon in the round window, books floating by and
+// bookcases, candle glow, a full moon and stars in the round window, books floating by and
 // Professor Hoot, the friendly owl. Plain 2D SVG with a few CSS keyframes
 // (off with reduced motion), light enough for old tablets.
 
@@ -119,8 +120,11 @@ export function LibraryBackdrop({ dim = 0.35 }: { dim?: number }) {
         {/* round window with the moon */}
         <circle cx={800} cy={150} r={92} fill={LIB.woodDark} />
         <circle cx={800} cy={150} r={80} fill="url(#ml-moon)" />
-        <circle cx={828} cy={128} r={26} fill="#FFF3C4" />
-        <circle cx={840} cy={120} r={22} fill="#2A376C" opacity={0.9} />
+        {/* a full round moon (never a crescent) and twinkling stars */}
+        <circle cx={826} cy={126} r={34} fill="#FFF3C4" opacity={0.18} />
+        <circle cx={826} cy={126} r={24} fill="#FFF3C4" />
+        <circle cx={818} cy={120} r={4} fill="#EADFB0" />
+        <circle cx={832} cy={134} r={5} fill="#EADFB0" />
         {[[760, 110], [770, 190], [835, 185], [745, 160]].map(([sx, sy], i) => (
           <circle key={i} cx={sx} cy={sy} r={2.2} fill="#FFF3C4" />
         ))}
@@ -143,11 +147,13 @@ export function LibraryBackdrop({ dim = 0.35 }: { dim?: number }) {
         @keyframes ml-float { 0%,100% { transform: translateY(0) rotate(-6deg) } 50% { transform: translateY(-14px) rotate(4deg) } }
         @keyframes ml-flap { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(0.55) } }
         @keyframes ml-shake { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-7px) } 40% { transform: translateX(6px) } 60% { transform: translateX(-4px) } 80% { transform: translateX(3px) } }
+        @keyframes ml-pop { 0% { transform: scale(0.86) rotateY(70deg) } 100% { transform: scale(1) rotateY(0) } }
+        .ml-pop { animation: ml-pop .22s ease-out 1; }
         @keyframes ml-twinkle { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
         .ml-float { animation: ml-float 6s ease-in-out infinite; }
         .ml-flap { transform-origin: 50% 100%; animation: ml-flap 0.9s ease-in-out infinite; }
         .ml-shake { animation: ml-shake .5s ease-in-out 1; }
-        @media (prefers-reduced-motion: reduce) { .ml-float, .ml-flap, .ml-shake { animation: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .ml-float, .ml-flap, .ml-shake, .ml-pop { animation: none !important; } }
       `}</style>
     </div>
   );
@@ -235,6 +241,21 @@ export function CardBackArt() {
       <rect width="100" height="100" fill={LIB.leather} />
       <rect x="7" y="7" width="86" height="86" rx="4" fill="none" stroke={LIB.gold} strokeWidth="2" opacity="0.85" vectorEffect="non-scaling-stroke" />
       <rect x="0" y="0" width="7" height="100" fill={LIB.leatherDark} />
+    </svg>
+  );
+}
+
+// The emblem on a Memory card's back: a golden treble clef (Bravura) in a
+// circle, with small sparkles.
+export function CardEmblem({ size }: { size: number }) {
+  const k = 26 / 2529; // the clef's height (2529 font units) → 26 of 40
+  return (
+    <svg viewBox="0 0 40 40" width={size} height={size} style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-42%, -50%)" }} aria-hidden="true">
+      <circle cx={20} cy={20} r={17.5} fill="none" stroke={LIB.gold} strokeWidth={1.6} opacity={0.85} />
+      <path d={BRAVURA.gClef} transform={`translate(${20 - (966 * k) / 2} ${7 + 1581 * k}) scale(${k})`} fill={LIB.gold} />
+      {[[9.5, 11, 2.4], [31, 13, 1.8], [30, 29, 2.2]].map(([x, y, r], i) => (
+        <path key={i} d={`M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3}Z`} fill={LIB.gold} />
+      ))}
     </svg>
   );
 }

@@ -473,7 +473,7 @@ export default function SymbolArt({ id, style, title }: { id: string; style?: Re
   if (!make) return null;
   const { vb, body } = make();
   return (
-    <svg viewBox={vb.map((v) => r(v)).join(" ")} preserveAspectRatio="xMidYMid meet" role="img" aria-label={title} style={{ display: "block", width: "100%", height: "100%", overflow: "visible", ...style }}>
+    <svg viewBox={vb.map((v) => r(v)).join(" ")} preserveAspectRatio="xMidYMid meet" role="img" aria-label={title?.replace(/[{}]/g, "")} style={{ display: "block", width: "100%", height: "100%", overflow: "visible", ...style }}>
       {body}
     </svg>
   );

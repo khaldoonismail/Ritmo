@@ -33,7 +33,8 @@
     "check:level-chip": "tsx scripts/check-level-chip.ts",
     "check:count-in": "tsx scripts/check-count-in.ts",
     "check:count-in-tempo": "tsx scripts/check-count-in-tempo.ts",
-    "check:server-fetch": "tsx --conditions=react-server scripts/check-server-fetch.ts"
+    "check:server-fetch": "tsx --conditions=react-server scripts/check-server-fetch.ts",
+    "check:magic-library": "tsx scripts/check-magic-library.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.1",

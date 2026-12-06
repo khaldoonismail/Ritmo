@@ -51,6 +51,7 @@ const ART_TOP: Record<LandmarkArt, number> = {
   circus: -150,
   stage: -150,
   arena: -150,
+  library: -150,
 };
 
 const BOAT: [number, number] = [1530, 560];

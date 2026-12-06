@@ -843,7 +843,9 @@ function Drum() {
 function MoonIcon({ size }: { size: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d="M15,3 A9,9 0 1 0 21,15 A7.5,7.5 0 1 1 15,3 Z" fill="#FFD24A" stroke="#2B2745" strokeWidth={1.8} strokeLinejoin="round" />
+      <circle cx={12} cy={12} r={9} fill="#FFD24A" stroke="#2B2745" strokeWidth={1.8} />
+      <circle cx={9} cy={10} r={1.6} fill="#E8B82E" />
+      <circle cx={14.5} cy={14.5} r={2.2} fill="#E8B82E" />
     </svg>
   );
 }

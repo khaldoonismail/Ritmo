@@ -364,6 +364,33 @@ function Balloon() {
   );
 }
 
+// Magic Library: a little library with a round window, an open book over
+// the door and a book floating up from the roof.
+function Library() {
+  return (
+    <g stroke={INK} strokeWidth={SW} strokeLinejoin="round" strokeLinecap="round">
+      <ellipse cx={0} cy={0} rx={74} ry={13} fill="#E9C98A" />
+      <rect x={-58} y={-96} width={116} height={96} fill="#E9D8B4" />
+      <path d="M-70,-94 L0,-136 L70,-94 Z" fill="#7A2E3A" />
+      <circle cx={0} cy={-108} r={12} fill="#FFE27A" />
+      <path d="M-4,-114 v12 M-4,-102 a3,2.4 0 1 1 -0.1,0" strokeWidth={2.5} fill="none" />
+      {/* the door and the open book above it */}
+      <path d="M-16,0 V-40 A16,16 0 0 1 16,-40 V0 Z" fill="#5C3A21" />
+      <path d="M0,-58 C-10,-66 -22,-66 -30,-62 V-48 C-22,-52 -10,-52 0,-44 C10,-52 22,-52 30,-48 V-62 C22,-66 10,-66 0,-58 Z" fill="#FFF6E0" />
+      <path d="M0,-58 V-44" strokeWidth={2.5} />
+      {/* windows with books */}
+      <rect x={-50} y={-38} width={22} height={26} rx={3} fill="#FFE27A" />
+      <rect x={28} y={-38} width={22} height={26} rx={3} fill="#FFE27A" />
+      <path d="M-45,-14 V-30 M-39,-14 V-32 M-33,-14 V-28 M33,-14 V-32 M39,-14 V-29 M45,-14 V-31" stroke="#B8473E" strokeWidth={3} />
+      {/* a book flying up with page-wings */}
+      <g transform="translate(52,-142) rotate(-12)">
+        <path d="M0,0 C-8,-12 -18,-12 -24,-8 C-18,-2 -8,2 0,4 Z M0,0 C8,-12 18,-12 24,-8 C18,-2 8,2 0,4 Z" fill="#FFFFFF" strokeWidth={3} />
+        <path d="M-12,2 L0,7 L12,2 L12,9 L0,14 L-12,9 Z" fill="#4A6FA5" strokeWidth={3} />
+      </g>
+    </g>
+  );
+}
+
 export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   lighthouse: Lighthouse,
   "finish-arch": FinishArch,
@@ -380,6 +407,7 @@ export const LANDMARK: Record<LandmarkArt, () => JSX.Element> = {
   stage: Stage,
   balloon: Balloon,
   arena: Arena,
+  library: Library,
 };
 
 export function Landmark({ art }: { art: LandmarkArt }) {

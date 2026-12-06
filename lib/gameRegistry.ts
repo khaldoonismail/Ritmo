@@ -41,7 +41,8 @@ export type LandmarkArt =
   | "balloon"
   | "circus"
   | "stage"
-  | "arena";
+  | "arena"
+  | "library";
 
 export interface GameEntry {
   id: string;
@@ -60,7 +61,7 @@ export interface GameEntry {
   // The island's free-practice page, when it isn't `route` (Note Reading).
   practice?: string;
   // The shared library game it is assigned as (games.generator), or null
-  // when it can't be assigned yet (Bell Tree, Sound Garden, Beat Bakery, Rhythm Circus, Rhythm Voyage and Rainbow Stage: stage 1, "Assign soon"; Team
+  // when it can't be assigned yet (Bell Tree, Sound Garden, Beat Bakery, Rhythm Circus, Rhythm Voyage, Rainbow Stage and Magic Library: stage 1, "Assign soon"; Team
   // Battle: live, from the teacher's quizzes).
   generator: string | null;
   art: LandmarkArt; // the landmark on the island, and the library preview
@@ -101,6 +102,23 @@ export const GAMES: GameEntry[] = [
     generator: "note_runner",
     art: "finish-arch",
     spot: 1,
+  },
+  {
+    id: "magic-library",
+    title: "Magic Library",
+    description: "Match music symbols and words to their meanings with Professor Hoot the owl: memory cards, quick matches, listening and a speed round.",
+    skill: "reading",
+    ages: [7, 12],
+    teaches:
+      "Music symbols and terms (theory), aligned with common Grade 1–3 theory topics: clefs (treble, bass, alto), note and rest values with UK or US names, accidentals, bar lines and repeats, dynamics and hairpins, articulation, ties and slurs, D.C., D.S., Fine and coda, time signatures (simple and compound), tempo and expression words, ornaments, grace notes, 8va and Ped. By sight and by ear on real instruments.",
+    levels: ["Easy", "Medium", "Hard"],
+    roundLength: "12–20 cards, 10 questions, 8 listening or 60 seconds",
+    minutes: 5,
+    route: "/games/magic-library",
+    generator: null,
+    art: "library",
+    spot: 2,
+    isNew: true,
   },
   {
     id: "up-or-down",
