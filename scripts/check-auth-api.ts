@@ -98,6 +98,27 @@ async function main() {
   ok(plan.body.plan?.id === "full" && plan.body.source === "trial" && plan.body.viewer === "teacher", "the teacher's plan: Full trial");
   ok(new Set((await db.from("teacher_devices").select("id").eq("teacher_id", teacherA!.id)).data!.map((x) => x.id)).size === 1, "the sign-up device is the first trusted device");
 
+  console.log("--- private teacher columns (0036)");
+  const own = await asTeacher(tokenA1).rpc("my_teacher_contact");
+  ok(own.data?.email === a && own.data?.phone_e164 === "+971501234567" && own.data?.consent_contact === true, "the teacher reads their own email, phone and consents", own.error);
+  const ownTable = await asTeacher(tokenA1).from("teachers").select("id, name").eq("id", teacherA!.id);
+  ok(ownTable.data?.length === 1, "the teacher still reads their own id and name from the table", ownTable.error);
+  const ownEmail = await asTeacher(tokenA1).from("teachers").select("email").eq("id", teacherA!.id);
+  ok(!!ownEmail.error && !ownEmail.data, "email can't be read from the table, even one's own");
+  const visitor = createClient(URL_, ANON, { auth: { persistSession: false } });
+  const visitorRead = await visitor.from("teachers").select("email, phone_e164").limit(1);
+  ok(!!visitorRead.error, "a visitor can't read teachers' email or phone");
+  const visitorNames = await visitor.from("games").select("id, teachers(name)").eq("is_public", true).limit(3);
+  ok(!visitorNames.error, "the library's \"by <name>\" still loads for anyone", visitorNames.error);
+  const visitorRpc = await visitor.rpc("my_teacher_contact");
+  ok(!!visitorRpc.error || visitorRpc.data === null, "a visitor can't call my_teacher_contact()");
+  const setPhone = await asTeacher(tokenA1).from("teachers").update({ phone_e164: "+971509876543", consent_marketing: true }).eq("id", teacherA!.id);
+  const afterSet = await db.from("teachers").select("phone_e164, consent_marketing").eq("id", teacherA!.id).single();
+  ok(!setPhone.error && afterSet.data?.phone_e164 === "+971509876543" && afterSet.data.consent_marketing === true, "the teacher can still save their phone and consents (settings)", setPhone.error);
+  const setEmail = await asTeacher(tokenA1).from("teachers").update({ email: "someone-else@example.com" }).eq("id", teacherA!.id);
+  const emailAfter = await db.from("teachers").select("email").eq("id", teacherA!.id).single();
+  ok(!!setEmail.error && emailAfter.data?.email === a, "the teacher can't change their email in the table");
+
   console.log("--- codes: resend wait, attempts, expiry, rate limit");
   const again = await call("/api/auth/code/send", { body: { email: a, purpose: "sign_in" } });
   ok(again.status === 429 && again.body.error === "wait" && again.body.retryInSeconds > 0, "a new code only after 60 s");
@@ -235,6 +256,12 @@ async function cleanup() {
     await db.from("sign_in_events").delete().eq("email", email);
   }
   await db.from("auth_rate_events").delete().or("key.like.10.9.%,key.like.10.250.%");
+  // Pairing codes are keyed by teacher id: drop any whose teacher is now gone.
+  const { data: pairCodes } = await db.from("auth_codes").select("id, email").eq("purpose", "pair");
+  const { data: owners } = await db.from("teachers").select("id").in("id", (pairCodes ?? []).map((c) => c.email));
+  const alive = new Set((owners ?? []).map((t) => t.id));
+  const orphans = (pairCodes ?? []).filter((c) => !alive.has(c.email)).map((c) => c.id);
+  if (orphans.length) await db.from("auth_codes").delete().in("id", orphans);
 }
 
 main()
