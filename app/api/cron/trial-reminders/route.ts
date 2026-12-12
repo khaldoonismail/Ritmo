@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     .gt("ends_at", now.toISOString())
     .lte("ends_at", new Date(now.getTime() + 2 * 86_400_000).toISOString());
 
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://ritmo.academy";
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://ritmoacademy.net";
   let sent = 0;
   for (const g of trials ?? []) {
     const left = daysLeft(g.ends_at, now);

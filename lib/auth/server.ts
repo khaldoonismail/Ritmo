@@ -113,7 +113,7 @@ export async function logEvent(
 
 export async function sendEmail(to: string, msg: { subject: string; text: string; html: string }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM || "Ritmo Academy <no-reply@ritmo.academy>";
+  const from = process.env.AUTH_EMAIL_FROM || "Ritmo Academy <noreply@ritmoacademy.net>";
   if (!key) {
     if (process.env.NODE_ENV !== "production") {
       // Development without a Resend key: the code shows in the server log.
