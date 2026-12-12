@@ -13,10 +13,13 @@ import {
   HelpCircle,
   ChevronLeft,
   ChevronRight,
+  MonitorSmartphone,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { colors, solidShadow } from "@/lib/theme";
 import LogoutButton from "@/app/academy/teacher/LogoutButton";
+import { useSessionStatus } from "@/components/auth/SessionGuard";
 
 interface NavItem {
   label: string;
@@ -62,6 +65,7 @@ const navGroups: NavGroup[] = [
     label: "Account",
     items: [
       { label: "Settings", href: "/academy/teacher/settings", icon: Settings },
+      { label: "My devices", href: "/academy/teacher/devices", icon: MonitorSmartphone },
       { label: "Help/Support", href: "/academy/teacher/help", icon: HelpCircle },
     ],
   },
@@ -81,6 +85,11 @@ const COLLAPSE_STORAGE_KEY = "ritmo_teacher_sidebar_collapsed";
 
 export default function TeacherSidebar() {
   const pathname = usePathname();
+  // The admin page is only for the emails in ADMIN_EMAILS (the server checks).
+  const session = useSessionStatus();
+  const groups: NavGroup[] = session?.admin
+    ? [...navGroups, { label: "Ritmo", items: [{ label: "Admin", href: "/admin", icon: ShieldCheck }] }]
+    : navGroups;
   // Starts collapsed (icon-only by default) so the server-rendered markup
   // and the client's first render match; any saved "expanded" preference
   // is applied a moment later via the effect below, once localStorage is
@@ -154,7 +163,7 @@ export default function TeacherSidebar() {
         </button>
       </div>
 
-      {navGroups.map((group) => (
+      {groups.map((group) => (
         <div className="teacher-sidebar-group" key={group.label}>
           <span className="teacher-sidebar-label">{group.label}</span>
           {group.items.map((item) => {

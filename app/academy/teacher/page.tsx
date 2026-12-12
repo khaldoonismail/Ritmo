@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { colors } from "@/lib/theme";
 import TeacherDashboard from "./TeacherDashboard";
+import PlanBanner from "@/components/plans/PlanBanner";
 
 export default function TeacherHomePage() {
   return (
@@ -21,6 +22,8 @@ export default function TeacherHomePage() {
       <p style={{ fontSize: "1.05rem", fontWeight: 600, opacity: 0.7, margin: 0 }}>
         Manage your lessons, assessments, and activities
       </p>
+
+      <PlanBanner />
 
       <TeacherDashboard />
 

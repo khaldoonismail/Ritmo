@@ -2,6 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { isLevelLocked } from "@/lib/plans";
+import { usePlan } from "@/lib/usePlan";
+import { FullBadge, UnlockCard } from "@/components/plans/UnlockCard";
 
 // The level chip every game shows in its top bar while playing ("Hard ▾"),
 // so a child can change the level right on the game screen and not only in
@@ -24,6 +27,11 @@ import { colors, radius, solidShadow } from "@/lib/theme";
 // Homework: the teacher chose the level. With no `onChange` (or `locked`)
 // the chip shows a 🔒 and a tap only says "Your teacher chose this level".
 // Not used in Team Battle (the teacher controls it).
+//
+// Plans (lib/plans.ts): on Free, every level after the first (Medium, Hard)
+// shows a 🔒 "Full version" badge in the picker, and picking one opens the
+// kind "Unlock with Ritmo Full" card instead of changing level. A student
+// gets their teacher's plan. Homework keeps the teacher's level as before.
 
 export interface LevelOption<L extends string = string> {
   key: L;
@@ -67,7 +75,7 @@ type Props<L extends string> = {
   style?: CSSProperties;
 };
 
-type Open = null | { kind: "pick" } | { kind: "confirm"; level: string } | { kind: "locked" };
+type Open = null | { kind: "pick" } | { kind: "confirm"; level: string } | { kind: "locked" } | { kind: "unlock" };
 
 export function LevelChip<L extends string>({
   options,
@@ -85,6 +93,10 @@ export function LevelChip<L extends string>({
   style,
 }: Props<L>) {
   const locked = lockedProp || !onChange;
+  const planInfo = usePlan();
+  const firstLevel = options[0]?.key;
+  // Free plan: Medium/Hard need Ritmo Full (not on homework: the teacher chose).
+  const planLocked = (key: string) => !locked && isLevelLocked(planInfo?.plan, key, firstLevel);
   const [open, setOpen] = useState<Open>(null);
   const [anchor, setAnchor] = useState<{ top: number; left: number; right: number } | null>(null);
   const chipRef = useRef<HTMLButtonElement>(null);
@@ -128,6 +140,10 @@ export function LevelChip<L extends string>({
   const pick = (level: L) => {
     if (level === value) {
       close();
+      return;
+    }
+    if (planLocked(level)) {
+      setOpen({ kind: "unlock" });
       return;
     }
     if (inRound?.()) {
@@ -259,6 +275,7 @@ export function LevelChip<L extends string>({
                   autoFocus={on}
                   onClick={() => pick(o.key)}
                   data-level-option={o.key}
+                  data-level-plan-locked={planLocked(o.key) ? "" : undefined}
                   aria-pressed={on}
                   style={{
                     minHeight: compact ? 46 : 54,
@@ -279,11 +296,16 @@ export function LevelChip<L extends string>({
                 >
                   <span>{o.label}</span>
                   {on && <span aria-hidden="true">✓</span>}
+                  {!on && planLocked(o.key) && <FullBadge compact={compact} />}
                 </button>
               );
             })}
           </div>
         </div>
+      )}
+
+      {open?.kind === "unlock" && (
+        <UnlockCard feature="level" student={planInfo?.viewer === "student"} onClose={close} />
       )}
 
       {open?.kind === "confirm" && (

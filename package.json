@@ -34,7 +34,10 @@
     "check:count-in": "tsx scripts/check-count-in.ts",
     "check:count-in-tempo": "tsx scripts/check-count-in-tempo.ts",
     "check:server-fetch": "tsx --conditions=react-server scripts/check-server-fetch.ts",
-    "check:magic-library": "tsx scripts/check-magic-library.ts"
+    "check:magic-library": "tsx scripts/check-magic-library.ts",
+    "check:plans": "tsx scripts/check-plans.ts",
+    "check:plans-db": "bash scripts/check-plans-db.sh",
+    "check:auth-api": "node --env-file=.env.local --import tsx scripts/check-auth-api.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.1",

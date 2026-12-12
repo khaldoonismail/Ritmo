@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import { NAMING_LABELS, type NamingSystem } from "@/lib/noteReading";
@@ -31,6 +32,7 @@ export default function PianoHopPage() {
   // Start loading the piano samples while the child picks a level.
   usePianoSamples();
   const [level, setLevel] = useState<PianoLevel>("easy");
+  const gate = useLevelGate(level, setLevel);
   const [naming, setNaming] = useState<NamingSystem>("solfege");
   const [runKey, setRunKey] = useState<number | null>(null);
   const { runner, chosen, picking, setPicking, save } = useRunnerChoice();
@@ -96,13 +98,14 @@ export default function PianoHopPage() {
             for the groups of 2 and 3 black keys to find your way! 3 hearts.
           </p>
         </div>
+        {gate.card}
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVEL_KEYS.map((key) => {
             const on = key === level;
             return (
-              <button key={key} type="button" role="radio" aria-checked={on} onClick={() => setLevel(key)} style={choice(on)}>
-                <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{PIANO_LEVELS[key].label}</div>
+              <button key={key} type="button" role="radio" aria-checked={on} onClick={() => gate.choose(key, () => setLevel(key))} style={choice(on)}>
+                <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{PIANO_LEVELS[key].label}{gate.badge(key, true)}</div>
                 <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{PIANO_LEVELS[key].detail}</div>
               </button>
             );

@@ -6,6 +6,8 @@ import { colors, radius, solidShadow } from "@/lib/theme";
 import { defaultTeamColor, shadowForColor, teamColorPalette } from "@/lib/teamColors";
 import { clampTimeLimit, DEFAULT_REVEAL_SECONDS, REVEAL_SECONDS_CHOICES } from "@/lib/teamBattleTiming";
 import NoteReadingSettings from "@/components/NoteReadingSettings";
+import { usePlan } from "@/lib/usePlan";
+import { UnlockCard } from "@/components/plans/UnlockCard";
 import { DEFAULT_NOTE_READING_CONFIG, configLabel, type NoteReadingConfig } from "@/lib/noteReading";
 
 interface ClassRow {
@@ -179,14 +181,19 @@ export default function TeamSetup({
     });
   }
 
+  // Free plan: up to 10 players (the database refuses more).
+  const planInfo = usePlan();
+  const maxPlayers = planInfo?.plan.max_team_players ?? null;
+  const tooMany = maxPlayers !== null && roster.length > maxPlayers;
+
   const readyToStart = useMemo(() => {
-    if (!classId || roster.length === 0) return false;
+    if (!classId || roster.length === 0 || tooMany) return false;
     if (teams.some((t) => !t.name.trim())) return false;
     if (assignMode === "manual") {
       return roster.every((s) => manualAssignments[s.id] !== undefined);
     }
     return true;
-  }, [classId, roster, teams, assignMode, manualAssignments]);
+  }, [classId, roster, teams, assignMode, manualAssignments, tooMany]);
 
   function handleStart() {
     let assignments: { studentId: string; teamIndex: number }[];
@@ -516,6 +523,15 @@ export default function TeamSetup({
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {tooMany && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          <p style={{ margin: 0, fontWeight: 700, fontSize: "0.9rem" }}>
+            This class has {roster.length} students. The free plan has up to {maxPlayers} players in a Team Battle.
+          </p>
+          <UnlockCard inline feature="team_players" />
         </div>
       )}
 

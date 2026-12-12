@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import { usePianoSamples } from "@/lib/usePianoSamples";
@@ -28,6 +29,7 @@ const LEVEL_KEYS: TrainLevel[] = ["easy", "medium", "hard"];
 export default function FastOrSlowPage() {
   usePianoSamples();
   const [level, setLevel] = useState<TrainLevel>("easy");
+  const gate = useLevelGate(level, setLevel);
   const [italian, setItalian] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [runKey, setRunKey] = useState(0);
@@ -93,11 +95,12 @@ export default function FastOrSlowPage() {
           </p>
         </div>
 
+        {gate.card}
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVEL_KEYS.map((key) => (
-            <button key={key} type="button" role="radio" aria-checked={key === level} onClick={() => setLevel(key)} style={option(key === level)}>
-              <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{LEVELS[key].label}</div>
+            <button key={key} type="button" role="radio" aria-checked={key === level} onClick={() => gate.choose(key, () => setLevel(key))} style={option(key === level)}>
+              <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{LEVELS[key].label}{gate.badge(key, true)}</div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{LEVELS[key].detail}</div>
             </button>
           ))}

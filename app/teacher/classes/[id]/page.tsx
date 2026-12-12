@@ -35,6 +35,9 @@ import {
   settingsLabel,
   type NoteReadingConfig,
 } from "@/lib/noteReading";
+import { limitFromError } from "@/lib/plans";
+import { UnlockCard } from "@/components/plans/UnlockCard";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 
 const UP_OR_DOWN_LEVEL_KEYS: UpOrDownLevel[] = ["easy", "medium", "hard"];
 
@@ -156,6 +159,7 @@ export default function ManageClassPage() {
   const [noteAssignConfig, setNoteAssignConfig] = useState<NoteReadingConfig>(DEFAULT_NOTE_READING_CONFIG);
   const [runnerAssignConfig, setRunnerAssignConfig] = useState<NoteReadingConfig>(DEFAULT_NOTE_READING_CONFIG);
   const [upOrDownLevel, setUpOrDownLevel] = useState<UpOrDownLevel>("easy");
+  const levelGate = useLevelGate(upOrDownLevel, setUpOrDownLevel);
   const [assignTarget, setAssignTarget] = useState<"class" | "students">("class");
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
 
@@ -925,11 +929,11 @@ export default function ManageClassPage() {
                 Regenerate
               </button>
             </div>
-            {addStudentError && (
-              <p style={{ color: colors.coralText, fontSize: "0.85rem", margin: 0 }}>
-                {addStudentError}
-              </p>
-            )}
+            {addStudentError && (limitFromError(addStudentError) ? (
+              <UnlockCard inline feature={limitFromError(addStudentError)!} onClose={() => setAddStudentError("")} />
+            ) : (
+              <p style={{ color: colors.coralText, fontSize: "0.85rem", margin: 0 }}>{addStudentError}</p>
+            ))}
             <button
               type="submit"
               disabled={addStudentBusy}
@@ -1364,11 +1368,12 @@ export default function ManageClassPage() {
               )}
             </div>
 
-            {assignError && (
-              <p style={{ color: colors.coralText, fontSize: "0.85rem", margin: 0 }}>
-                {assignError}
-              </p>
-            )}
+            {levelGate.card}
+            {assignError && (limitFromError(assignError) ? (
+              <UnlockCard inline feature={limitFromError(assignError)!} onClose={() => setAssignError("")} />
+            ) : (
+              <p style={{ color: colors.coralText, fontSize: "0.85rem", margin: 0 }}>{assignError}</p>
+            ))}
 
             {((assignKind === "lesson" && lessons !== null && lessons.length > 0) ||
               (assignKind === "game" && games !== null && games.length > 0)) && (
@@ -1597,7 +1602,7 @@ export default function ManageClassPage() {
                                 key={key}
                                 type="button"
                                 aria-pressed={on}
-                                onClick={() => setUpOrDownLevel(key)}
+                                onClick={() => levelGate.choose(key, () => setUpOrDownLevel(key))}
                                 style={{
                                   textAlign: "left",
                                   padding: "0.5rem 0.75rem",
@@ -1608,7 +1613,10 @@ export default function ManageClassPage() {
                                   cursor: "pointer",
                                 }}
                               >
-                                <div style={{ fontWeight: 800, fontSize: "0.88rem" }}>{UP_OR_DOWN_LEVELS[key].label}</div>
+                                <div style={{ fontWeight: 800, fontSize: "0.88rem", display: "flex", gap: 8, alignItems: "center" }}>
+                                  {UP_OR_DOWN_LEVELS[key].label}
+                                  {levelGate.badge(key, true)}
+                                </div>
                                 <div style={{ fontWeight: 600, fontSize: "0.75rem", opacity: 0.7 }}>
                                   {UP_OR_DOWN_LEVELS[key].detail}
                                 </div>

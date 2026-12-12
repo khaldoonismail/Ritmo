@@ -9,6 +9,8 @@ import { RUNNER_PAGE, isRunnerGenerator, runnerSizeLabel } from "@/lib/runnerGam
 import { resolveCoverDisplay } from "@/lib/gameCover";
 import { gameTagGallery, tagLabel } from "@/lib/gameTags";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { limitFromError } from "@/lib/plans";
+import { UnlockCard } from "@/components/plans/UnlockCard";
 
 interface MyGame {
   id: string;
@@ -601,9 +603,11 @@ export default function MyGamesPage() {
           Ready-made games shared by other teachers — copy one into My Games to keep and host your own.
         </p>
 
-        {copyError && (
+        {copyError && (limitFromError(copyError) ? (
+          <UnlockCard inline feature={limitFromError(copyError)!} onClose={() => setCopyError("")} />
+        ) : (
           <p style={{ color: colors.coralText, fontSize: "0.85rem", marginBottom: "0.5rem" }}>{copyError}</p>
-        )}
+        ))}
         {rateError && (
           <p style={{ color: colors.coralText, fontSize: "0.85rem", marginBottom: "0.5rem" }}>{rateError}</p>
         )}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import Calibration from "@/components/rhythmJump/Calibration";
@@ -42,6 +43,13 @@ export default function RhythmVoyagePage() {
   const [start, setStart] = useState<{ screen?: "map" | "stage" | "passport"; rhythm?: string; mode?: Mode } | undefined>(undefined);
   const { runner, chosen, picking, setPicking, save } = useRunnerChoice();
   const set = (patch: Partial<VoyageSettings>) => setSettings((s) => normalizeSettings({ ...s, ...patch }));
+  const gate = useLevelGate(settings.level, (l) => set({ level: l }));
+  // Class mode (the projector view) is in Ritmo Full.
+  const classLocked = gate.ready && !gate.info?.plan.class_mode;
+  useEffect(() => {
+    if (classLocked && settings.where === "class") set({ where: "practice" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classLocked, settings.where]);
 
   useEffect(() => {
     loadGame().catch(() => {});
@@ -155,9 +163,9 @@ export default function RhythmVoyagePage() {
             value={settings.where}
             options={[
               { key: "practice", label: "📱 Practice (tap and score)" },
-              { key: "class", label: "📽️ Class (big screen)" },
+              { key: "class", label: classLocked ? "📽️ Class (big screen) · 🔒 Full version" : "📽️ Class (big screen)" },
             ]}
-            onChange={(v) => set({ where: v as VoyageSettings["where"] })}
+            onChange={(v) => (v === "class" && classLocked ? gate.unlock("class_mode") : set({ where: v as VoyageSettings["where"] }))}
           />
           <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.7 }}>
             {settings.where === "class"
@@ -165,11 +173,12 @@ export default function RhythmVoyagePage() {
               : "On a tablet: tap the big Dum and Tak pads in time (or F and J on a keyboard). Timing is scored like Rhythm Jump."}
           </div>
         </section>
+        {gate.card}
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVEL_ORDER.map((key) => (
-            <button key={key} type="button" role="radio" aria-checked={key === settings.level} onClick={() => set({ level: key })} style={option(key === settings.level)}>
-              <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{LEVEL_LABEL[key]}</div>
+            <button key={key} type="button" role="radio" aria-checked={key === settings.level} onClick={() => gate.choose(key, () => set({ level: key }))} style={option(key === settings.level)}>
+              <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{LEVEL_LABEL[key]}{gate.badge(key, true)}</div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{LEVEL_DETAIL[key]}</div>
             </button>
           ))}

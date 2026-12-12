@@ -1,6 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { colors, radius } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import {
   CLEF_LABELS,
   MAX_QUESTIONS,
@@ -22,11 +24,13 @@ function ChoiceRow<T extends string>({
   value,
   options,
   onChange,
+  badge,
 }: {
   label: string;
   value: T;
   options: Record<T, string>;
   onChange: (v: T) => void;
+  badge?: (key: T) => ReactNode;
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
@@ -52,6 +56,7 @@ function ChoiceRow<T extends string>({
               }}
             >
               {options[key]}
+              {!active && badge?.(key) && <span style={{ marginLeft: 6 }}>{badge(key)}</span>}
             </button>
           );
         })}
@@ -70,6 +75,8 @@ export default function NoteReadingSettings({
   showCount?: boolean;
 }) {
   const set = (patch: Partial<NoteReadingConfig>) => onChange({ ...value, ...patch });
+  // Free plan: Easy only (lib/plans.ts).
+  const gate = useLevelGate(value.level, (level) => set({ level }));
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem", textAlign: "left" }}>
@@ -78,8 +85,10 @@ export default function NoteReadingSettings({
         label="Level"
         value={value.level}
         options={NOTE_LEVEL_LABELS}
-        onChange={(level) => set({ level })}
+        onChange={(level) => gate.choose(level, () => set({ level }))}
+        badge={(key) => gate.badge(key, true)}
       />
+      {gate.card}
       {value.level === "hard" && (
         <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.88rem", fontWeight: 700 }}>
           <input

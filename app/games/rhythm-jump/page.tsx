@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import { usePianoSamples } from "@/lib/usePianoSamples";
@@ -99,9 +100,14 @@ export default function RhythmJumpPage() {
     setSelected(l);
     setChoice(PRESET_CHOICES[l]);
   };
+  // Free plan: Easy only; Medium, Hard and Custom need Ritmo Full.
+  const gate = useLevelGate<RhythmLevel | "custom">(selected, () => pickPreset("easy"));
   const toggle = (next: RhythmChoice) => {
-    setChoice(next);
-    setSelected(presetOf(next) ?? "custom");
+    const to = presetOf(next) ?? "custom";
+    gate.choose(to, () => {
+      setChoice(next);
+      setSelected(to);
+    });
   };
   const toggleValue = (v: RhythmValue) =>
     toggle({ ...choice, values: choice.values.includes(v.key) ? choice.values.filter((k) => k !== v.key) : [...choice.values, v.key] });
@@ -214,11 +220,12 @@ export default function RhythmJumpPage() {
           </p>
         </div>
 
+        {gate.card}
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVEL_KEYS.map((key) => (
-            <button key={key} type="button" role="radio" aria-checked={key === selected} onClick={() => pickPreset(key)} style={option(key === selected)}>
-              <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{LEVELS[key].label}</div>
+            <button key={key} type="button" role="radio" aria-checked={key === selected} onClick={() => gate.choose(key, () => pickPreset(key))} style={option(key === selected)}>
+              <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{LEVELS[key].label}{gate.badge(key, true)}</div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{LEVELS[key].detail}</div>
             </button>
           ))}
@@ -226,13 +233,15 @@ export default function RhythmJumpPage() {
             type="button"
             role="radio"
             aria-checked={selected === "custom"}
-            onClick={() => {
-              setSelected("custom");
-              setShowRhythms(true);
-            }}
+            onClick={() =>
+              gate.choose("custom", () => {
+                setSelected("custom");
+                setShowRhythms(true);
+              })
+            }
             style={option(selected === "custom")}
           >
-            <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>Custom</div>
+            <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>Custom{gate.badge("custom", true)}</div>
             <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>Choose exactly which notes, rests and time signatures appear</div>
           </button>
           <button

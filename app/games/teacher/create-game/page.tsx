@@ -7,6 +7,9 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { colors, radius, solidShadow } from "@/lib/theme";
 import { gameTagGallery } from "@/lib/gameTags";
 import GameCoverPicker from "./GameCoverPicker";
+import { limitFromError } from "@/lib/plans";
+import { UnlockCard } from "@/components/plans/UnlockCard";
+import { usePlan } from "@/lib/usePlan";
 
 type MediaType = "text" | "image" | "video" | "audio";
 
@@ -59,6 +62,9 @@ export default function CreateGamePage() {
   const [myTeacherId, setMyTeacherId] = useState<string | null>(null);
   const [saveBusy, setSaveBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
+  // Free plan: 2 of your own games (the database refuses a third).
+  const planInfo = usePlan();
+  const atGameLimit = !!planInfo?.usage && planInfo.plan.max_my_games !== null && planInfo.usage.myGames >= planInfo.plan.max_my_games;
 
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
@@ -171,6 +177,11 @@ export default function CreateGamePage() {
         color: colors.textPrimary,
       }}
     >
+      {atGameLimit && (
+        <div style={{ width: "100%", maxWidth: 420 }}>
+          <UnlockCard inline feature="my_games" />
+        </div>
+      )}
       <div
         style={{
           width: "56px",
@@ -241,11 +252,11 @@ export default function CreateGamePage() {
         </div>
       </div>
 
-      {saveError && (
-        <p style={{ color: colors.coralText, fontSize: "0.85rem", width: "100%", maxWidth: "700px" }}>
-          {saveError}
-        </p>
-      )}
+      {saveError && (limitFromError(saveError) ? (
+        <UnlockCard inline feature={limitFromError(saveError)!} onClose={() => setSaveError("")} />
+      ) : (
+        <p style={{ color: colors.coralText, fontSize: "0.85rem", width: "100%", maxWidth: "700px" }}>{saveError}</p>
+      ))}
 
       <div
         style={{

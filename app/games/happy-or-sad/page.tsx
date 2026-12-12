@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import type { HappyOrSadLevel } from "@/lib/happyOrSad/pieces";
@@ -31,6 +32,7 @@ export default function HappyOrSadPage() {
   // Start loading the piano samples while the child picks a level.
   usePianoSamples();
   const [level, setLevel] = useState<HappyOrSadLevel>("easy");
+  const gate = useLevelGate(level, setLevel);
   const [labels, setLabels] = useState<Labels>("mood");
   const [runKey, setRunKey] = useState<number | null>(null);
   const { runner, chosen, picking, setPicking, save } = useRunnerChoice();
@@ -95,11 +97,12 @@ export default function HappyOrSadPage() {
             changes its weather. 10 pieces a round.
           </p>
         </div>
+        {gate.card}
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVELS.map((l) => (
-            <button key={l.key} type="button" role="radio" aria-checked={l.key === level} onClick={() => setLevel(l.key)} style={choice(l.key === level)}>
-              <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{l.label}</div>
+            <button key={l.key} type="button" role="radio" aria-checked={l.key === level} onClick={() => gate.choose(l.key, () => setLevel(l.key))} style={choice(l.key === level)}>
+              <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{l.label}{gate.badge(l.key, true)}</div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{l.detail}</div>
             </button>
           ))}

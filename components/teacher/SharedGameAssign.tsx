@@ -36,6 +36,7 @@ import {
   rhythmPlayLevel,
   type SharedGameSettings,
 } from "@/lib/sharedGames";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 
 // The Assign panel for Piano Hop, Happy or Sad, Rhythm Jump, Music Train
 // and Sleepy Town (the class page's "Choose settings…"). Hands back normalized
@@ -67,6 +68,9 @@ function OptionList<T extends string>({
   options: { key: T; label: string; detail?: string }[];
   onChange: (v: T) => void;
 }) {
+  // Level lists: Easy only on the free plan (the database refuses the rest).
+  const isLevels = label === "Level" || label === "Rhythms";
+  const gate = useLevelGate(isLevels ? value : undefined, isLevels ? (l) => onChange(l as T) : undefined);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }} role="radiogroup" aria-label={label}>
       <span style={heading}>{label}</span>
@@ -78,7 +82,7 @@ function OptionList<T extends string>({
             type="button"
             role="radio"
             aria-checked={on}
-            onClick={() => onChange(o.key)}
+            onClick={() => (isLevels ? gate.choose(o.key, () => onChange(o.key)) : onChange(o.key))}
             style={{
               textAlign: "left",
               padding: "0.5rem 0.75rem",
@@ -89,11 +93,15 @@ function OptionList<T extends string>({
               cursor: "pointer",
             }}
           >
-            <div style={{ fontWeight: 800, fontSize: "0.88rem" }}>{o.label}</div>
+            <div style={{ fontWeight: 800, fontSize: "0.88rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              {o.label}
+              {isLevels && gate.badge(o.key, true)}
+            </div>
             {o.detail && <div style={{ fontWeight: 600, fontSize: "0.75rem", opacity: 0.7 }}>{o.detail}</div>}
           </button>
         );
       })}
+      {isLevels && gate.card}
     </div>
   );
 }

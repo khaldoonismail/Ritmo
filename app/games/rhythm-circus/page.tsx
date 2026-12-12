@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import { usePianoSamples } from "@/lib/usePianoSamples";
@@ -33,6 +34,7 @@ export default function RhythmCircusPage() {
   const [playing, setPlaying] = useState<number | null>(null);
   const { runner, chosen, picking, setPicking, save } = useRunnerChoice();
   const set = (patch: Partial<CircusSettings>) => setSettings((s) => normalizeSettings({ ...s, ...patch }));
+  const gate = useLevelGate(settings.level, (l) => set({ level: l }));
 
   useEffect(() => {
     loadGame().catch(() => {});
@@ -122,11 +124,12 @@ export default function RhythmCircusPage() {
           </p>
         </div>
 
+        {gate.card}
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVEL_KEYS.map((key: Level) => (
-            <button key={key} type="button" role="radio" aria-checked={key === settings.level} onClick={() => set({ level: key })} style={option(key === settings.level)}>
-              <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{LEVELS[key].label}</div>
+            <button key={key} type="button" role="radio" aria-checked={key === settings.level} onClick={() => gate.choose(key, () => set({ level: key }))} style={option(key === settings.level)}>
+              <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{LEVELS[key].label}{gate.badge(key, true)}</div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{LEVELS[key].detail}</div>
             </button>
           ))}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { colors } from "@/lib/theme";
 import AnalyticsReport from "./AnalyticsReport";
+import { FullOnly } from "@/components/plans/FullOnly";
 
 export default function AnalyticsPage() {
   return (
@@ -23,7 +24,9 @@ export default function AnalyticsPage() {
         Which lessons and games your students find hardest
       </p>
 
-      <AnalyticsReport />
+      <FullOnly feature="detailed_results">
+        <AnalyticsReport />
+      </FullOnly>
 
       <Link
         href="/academy/teacher/assessment"

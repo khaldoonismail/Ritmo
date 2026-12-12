@@ -24,6 +24,7 @@ import {
   type QuestionTiming,
   type RevealTiming,
 } from "@/lib/teamBattleTiming";
+import { UNLOCK_TEXT, limitFromError } from "@/lib/plans";
 
 interface Question {
   id: string;
@@ -581,7 +582,8 @@ export default function TeamBattleHost({ game, gameUrl }: { game: Game; gameUrl:
       await loadRoster(sessionRow.id);
       setStage("waiting");
     } catch (e: any) {
-      setError(e.message || "Something went wrong");
+      const limit = limitFromError(e);
+      setError(limit ? `${UNLOCK_TEXT[limit].title}. ${UNLOCK_TEXT[limit].body}` : e.message || "Something went wrong");
     } finally {
       setStarting(false);
     }

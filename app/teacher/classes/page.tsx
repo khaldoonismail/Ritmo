@@ -6,6 +6,8 @@ import Link from "next/link";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { randomJoinCode } from "@/lib/joinCode";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { limitFromError } from "@/lib/plans";
+import { UnlockCard } from "@/components/plans/UnlockCard";
 
 interface ClassRow {
   id: string;
@@ -262,11 +264,11 @@ export default function TeacherClassesPage() {
               required
               autoFocus
             />
-            {createError && (
-              <p style={{ color: colors.coralText, fontSize: "0.85rem", margin: 0 }}>
-                {createError}
-              </p>
-            )}
+            {createError && (limitFromError(createError) ? (
+              <UnlockCard inline feature={limitFromError(createError)!} onClose={() => setCreateError("")} />
+            ) : (
+              <p style={{ color: colors.coralText, fontSize: "0.85rem", margin: 0 }}>{createError}</p>
+            ))}
             <button
               type="submit"
               disabled={createBusy}

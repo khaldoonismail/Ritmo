@@ -71,12 +71,19 @@ export async function POST(request: NextRequest) {
       if ((counts.get(t.id) || 0) < (counts.get(smallest) || 0)) smallest = t.id;
     }
     teamId = smallest;
-    await supabase.from("game_participants").insert({
+    const { error: joinError } = await supabase.from("game_participants").insert({
       session_id: gameSession.id,
       student_id: session.studentId,
       team_id: teamId,
       join_status: "joined",
     });
+    // The teacher's plan caps the players (Free: 10, the database checks).
+    if (joinError?.message?.includes("RITMO_LIMIT:team_players")) {
+      return NextResponse.json({ error: "This game is full. Ask your teacher." , full: true }, { status: 403 });
+    }
+    if (joinError) {
+      return NextResponse.json({ error: "Could not join the game" }, { status: 500 });
+    }
   }
 
   const { data: team } = await supabase.from("teams").select("name, color").eq("id", teamId).maybeSingle();

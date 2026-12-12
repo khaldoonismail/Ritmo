@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { colors } from "@/lib/theme";
 import WeeklyReport from "./WeeklyReport";
+import { FullOnly } from "@/components/plans/FullOnly";
 
 export default function WeeklyReportPage() {
   return (
@@ -25,7 +26,9 @@ export default function WeeklyReportPage() {
         A quick summary of each class's activity over the last 7 days.
       </p>
 
-      <WeeklyReport />
+      <FullOnly feature="detailed_results">
+        <WeeklyReport />
+      </FullOnly>
 
       <Link
         href="/academy/teacher/assessment"

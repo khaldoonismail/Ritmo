@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { verifyStudentSessionToken, STUDENT_SESSION_COOKIE } from "@/lib/studentSession";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { loadRunnerAssignment } from "@/lib/runnerAssignment";
+import { assignmentPlayable } from "@/lib/plans.server";
 
 // Starts one run of an assigned runner game (lib/runnerGames.ts): the server
 // stamps the start time (game_runs.started_at, 0029_runner_games.sql) so
@@ -22,6 +23,9 @@ export async function POST(request: NextRequest) {
   const supabase = createAdminSupabaseClient();
   const assignment = await loadRunnerAssignment(supabase, session, assignmentId);
   if (!assignment) return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
+  if (!(await assignmentPlayable(supabase, assignment.assignmentId))) {
+    return NextResponse.json({ error: "This level is part of Ritmo Full. Ask your teacher.", locked: true }, { status: 403 });
+  }
 
   const since = new Date(Date.now() - 60_000).toISOString();
   const { count } = await supabase

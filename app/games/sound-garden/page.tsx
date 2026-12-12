@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import { usePianoSamples } from "@/lib/usePianoSamples";
@@ -47,6 +48,7 @@ export default function SoundGardenPage() {
   const [draftName, setDraftName] = useState<string | null>(null);
   const { runner, chosen, picking, setPicking, save } = useRunnerChoice();
   const setSong = (patch: Partial<SongSettings>) => setSettings((s) => ({ ...s, song: normalizeSettings({ ...s.song, ...patch }) }));
+  const gate = useLevelGate(settings.song.level, (l) => setSong({ level: l }));
 
   useEffect(() => {
     loadGame().catch(() => {});
@@ -165,11 +167,12 @@ export default function SoundGardenPage() {
           </button>
         )}
 
+        {gate.card}
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVEL_KEYS.map((key) => (
-            <button key={key} type="button" role="radio" aria-checked={key === s.level} onClick={() => setSong({ level: key })} style={option(key === s.level)}>
-              <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{LEVELS[key].label}</div>
+            <button key={key} type="button" role="radio" aria-checked={key === s.level} onClick={() => gate.choose(key, () => setSong({ level: key }))} style={option(key === s.level)}>
+              <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{LEVELS[key].label}{gate.badge(key, true)}</div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{LEVELS[key].detail}</div>
             </button>
           ))}

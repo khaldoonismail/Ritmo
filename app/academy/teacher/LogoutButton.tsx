@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { signOutEverywhereHere } from "@/lib/auth/client";
 import { colors, radius, solidShadow } from "@/lib/theme";
 
 // `compact` renders a round icon-only button with a hover tooltip, for the
@@ -11,8 +11,8 @@ export default function LogoutButton({ compact = false }: { compact?: boolean })
   const router = useRouter();
 
   async function handleLogout() {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.auth.signOut();
+    // Ends this session on the server too (and a paired class screen).
+    await signOutEverywhereHere();
     router.push("/accounts/login");
   }
 

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import { usePianoSamples } from "@/lib/usePianoSamples";
@@ -84,6 +85,13 @@ export default function RainbowStagePage() {
   const { runner, chosen, picking, setPicking, save } = useRunnerChoice();
   const gardenIds = useMemo(() => garden.map((g) => g.id), [garden]);
   const set = (patch: Partial<StageSettings>) => setSettings((s) => normalizeSettings({ ...s, ...patch }, gardenIds));
+  const gate = useLevelGate(settings.level, (l) => set({ level: l, bpm: null }));
+  // Class mode (the projector view) is in Ritmo Full.
+  const classLocked = gate.ready && !gate.info?.plan.class_mode;
+  useEffect(() => {
+    if (classLocked && settings.mode === "class") set({ mode: "practice" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classLocked, settings.mode]);
 
   useEffect(() => {
     loadGame().catch(() => {});
@@ -189,9 +197,9 @@ export default function RainbowStagePage() {
             value={settings.mode}
             options={[
               { key: "practice", label: "📱 Practice (tap and score)" },
-              { key: "class", label: "📽️ Class (big screen)" },
+              { key: "class", label: classLocked ? "📽️ Class (big screen) · 🔒 Full version" : "📽️ Class (big screen)" },
             ]}
-            onChange={(v) => set({ mode: v as StageSettings["mode"] })}
+            onChange={(v) => (v === "class" && classLocked ? gate.unlock("class_mode") : set({ mode: v as StageSettings["mode"] }))}
           />
           <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.7 }}>
             {settings.mode === "class"
@@ -200,11 +208,12 @@ export default function RainbowStagePage() {
           </div>
         </section>
 
+        {gate.card}
         <section style={card} role="radiogroup" aria-label="Level">
           <div style={{ fontWeight: 900 }}>Level</div>
           {LEVEL_KEYS.map((key: Level) => (
-            <button key={key} type="button" role="radio" aria-checked={key === settings.level} onClick={() => set({ level: key, bpm: null })} style={option(key === settings.level)}>
-              <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{LEVELS[key].label}</div>
+            <button key={key} type="button" role="radio" aria-checked={key === settings.level} onClick={() => gate.choose(key, () => set({ level: key, bpm: null }))} style={option(key === settings.level)}>
+              <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{LEVELS[key].label}{gate.badge(key, true)}</div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{LEVELS[key].detail}</div>
             </button>
           ))}

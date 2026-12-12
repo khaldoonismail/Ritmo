@@ -5,6 +5,8 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { parseRosterFile } from "@/lib/parseStudentRoster";
 import { generateUniquePins } from "@/lib/studentPin";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { limitFromError } from "@/lib/plans";
+import { UnlockCard } from "@/components/plans/UnlockCard";
 
 type Stage = "idle" | "preview" | "success";
 
@@ -172,9 +174,11 @@ export default function UploadStudentsExcel({
         </>
       )}
 
-      {error && (
+      {error && (limitFromError(error) ? (
+        <UnlockCard inline feature={limitFromError(error)!} onClose={() => setError("")} />
+      ) : (
         <p style={{ color: colors.coralText, fontSize: "0.85rem", fontWeight: 600, margin: 0 }}>{error}</p>
-      )}
+      ))}
 
       {stage === "preview" && (
         <>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { useLevelGate } from "@/components/plans/useLevelGate";
 import { unlockNoteAudio } from "@/lib/playNote";
 import { RunnerCard, RunnerPickerScreen, useRunnerChoice } from "@/components/characters/RunnerChoice";
 import { LEVELS, type UpOrDownLevel } from "@/lib/upOrDown";
@@ -29,6 +30,7 @@ export default function UpOrDownPage() {
   // Start loading the piano samples while the child picks a level.
   usePianoSamples();
   const [level, setLevel] = useState<UpOrDownLevel>("easy");
+  const gate = useLevelGate(level, setLevel);
   const [runKey, setRunKey] = useState<number | null>(null);
   const { runner, chosen, picking, setPicking, save } = useRunnerChoice();
 
@@ -92,6 +94,7 @@ export default function UpOrDownPage() {
             the tunnel ⬇️. 3 hearts — the more you get right, the faster you run.
           </p>
         </div>
+        {gate.card}
         <section
           style={{
             background: colors.white,
@@ -114,7 +117,7 @@ export default function UpOrDownPage() {
                 type="button"
                 role="radio"
                 aria-checked={on}
-                onClick={() => setLevel(key)}
+                onClick={() => gate.choose(key, () => setLevel(key))}
                 style={{
                   textAlign: "left",
                   padding: "0.75rem 0.9rem",
@@ -125,7 +128,7 @@ export default function UpOrDownPage() {
                   cursor: "pointer",
                 }}
               >
-                <div style={{ fontWeight: 900, fontSize: "1.05rem" }}>{LEVELS[key].label}</div>
+                <div style={{ fontWeight: 900, fontSize: "1.05rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>{LEVELS[key].label}{gate.badge(key, true)}</div>
                 <div style={{ fontWeight: 600, fontSize: "0.9rem", opacity: 0.75 }}>{LEVELS[key].detail}</div>
               </button>
             );

@@ -12,6 +12,8 @@ import { NOTE_READING_GENERATOR, assignmentTitle, normalizeNoteReadingConfig } f
 import { isRunnerGenerator, normalizeRunnerSettings } from "@/lib/runnerGames";
 import RunnerPlayer from "./RunnerPlayer";
 import SharedGamePlayer from "./SharedGamePlayer";
+import { assignmentPlayable } from "@/lib/plans.server";
+import { UnlockCard } from "@/components/plans/UnlockCard";
 
 function NotFound({ message }: { message: string }) {
   return (
@@ -64,6 +66,21 @@ export default async function StudentGamePage({
 
   if (assignment.student_id && assignment.student_id !== session.studentId) {
     return <NotFound message="Assignment not found" />;
+  }
+
+  // The teacher's plan: a Medium/Hard assignment made on Ritmo Full plays
+  // until its due date after the teacher moves to the free plan.
+  if (!(await assignmentPlayable(supabase, assignment.id))) {
+    return (
+      <main style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1rem", padding: "2rem", background: colors.background, color: colors.textPrimary }}>
+        <div style={{ width: "min(400px, 100%)" }}>
+          <UnlockCard inline student feature="level" />
+        </div>
+        <a href="/student/dashboard" style={{ color: "inherit", textDecoration: "underline", fontWeight: 700 }}>
+          ← Back to Dashboard
+        </a>
+      </main>
+    );
   }
 
   const { data: game } = await supabase

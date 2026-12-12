@@ -1,5 +1,6 @@
 import TeacherSidebar from "./TeacherSidebar";
 import BackButton from "./BackButton";
+import SessionGuard from "@/components/auth/SessionGuard";
 
 // Shared shell used by every teacher-facing area (app/academy/teacher,
 // app/teacher, app/games/teacher each mount this via their own layout.tsx,
@@ -13,6 +14,7 @@ import BackButton from "./BackButton";
 export default function TeacherShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="teacher-shell">
+      <SessionGuard />
       <TeacherSidebar />
       <div className="teacher-sidebar-content">
         <div className="teacher-back-bar">

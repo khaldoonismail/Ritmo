@@ -4,6 +4,7 @@ import { verifyStudentSessionToken, STUDENT_SESSION_COOKIE } from "@/lib/student
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { assignmentQuestions } from "@/lib/gameQuestions";
 import { NOTE_READING_GENERATOR, normalizeNoteReadingConfig, noteReadingVariant } from "@/lib/noteReading";
+import { assignmentPlayable } from "@/lib/plans.server";
 
 interface QuestionShape {
   id: string;
@@ -53,6 +54,10 @@ export async function POST(request: NextRequest) {
 
   if (assignment.student_id && assignment.student_id !== session.studentId) {
     return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
+  }
+
+  if (!(await assignmentPlayable(supabase, assignment.id))) {
+    return NextResponse.json({ error: "This level is part of Ritmo Full. Ask your teacher.", locked: true }, { status: 403 });
   }
 
   const { data: game } = await supabase
