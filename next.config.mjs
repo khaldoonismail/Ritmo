@@ -1,6 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async rewrites() {
+    return [
+      // Class Mode prototype: a standalone page in public/, served at a clean
+      // URL. Temporary until it moves into the teacher dashboard.
+      { source: "/class-mode", destination: "/class-mode.html" },
+    ];
+  },
   async headers() {
     return [
       {

@@ -14,10 +14,16 @@ const BYPASS_COOKIE = "ritmo_preview";
 const BYPASS_PARAM = "preview";
 const MAINTENANCE_PATH = "/maintenance";
 
+// Pages that stay open while maintenance mode is on. Class Mode is a
+// standalone prototype (public/class-mode.html) teachers test before launch.
+const ALWAYS_OPEN = new Set(["/class-mode", "/class-mode.html"]);
+
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
   const enabled = process.env.MAINTENANCE_MODE === "true";
   const secret = process.env.MAINTENANCE_BYPASS_SECRET;
+
+  if (ALWAYS_OPEN.has(pathname)) return NextResponse.next();
 
   if (!enabled) {
     // Nothing to hide; don't leave the placeholder page reachable.
