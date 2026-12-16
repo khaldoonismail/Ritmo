@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ritmo Class Mode</title>
-<meta name="claude:search" content="A classroom projector game prototype for music lessons with thirteen games covering pitch, mood, rhythm, tempo, dynamics, note reading, melody, timbre, structure, duration, texture and composing, such as Up or Down, Rhythm Jump, Instrument Detective and Sound Garden. The whole class answers with body movements or by showing fingers, while the teacher runs rounds from the keyboard, a clicker or by tapping, awards points on a team scoreboard and picks random students. Bright cobalt game screens with a hopping music-note character, like a Kahoot-style whole-class music game.">
+<meta name="claude:search" content="A classroom projector game prototype for music lessons with eighteen games covering pitch, mood, rhythm, tempo, dynamics, note reading, melody, timbre, structure, duration, texture, metre, articulation, pulse, singing with solfège hand signs and composing, such as Up or Down, Rhythm Jump, Freeze Dance and Sound Garden. The whole class answers with body movements or by showing fingers, while the teacher runs rounds from the keyboard, a clicker or by tapping, awards points on a team scoreboard and picks random students. Bright cobalt game screens with a hopping music-note character, like a Kahoot-style whole-class music game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -55,7 +55,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
 <section id="setup">
   <div class="hero">
     <div class="brand"><b>Ritmo</b> Class Mode</div>
-    <h1>13 music games</h1>
+    <h1 id="gCount">18 music games</h1>
     <p class="lead">For the whole class on one screen. <span class="wide-only">Choose a game on the right.</span><span class="narrow-only">Choose a game below.</span></p>
     <div class="pickd"><span>Selected</span><h2 id="gTitle">Up or Down</h2><p id="gDesc"></p></div>
     <div id="heroStairs"></div>
@@ -197,6 +197,20 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
 .mini .bt svg,.mini .bt .sh{height:clamp(36px,5.5vh,64px);font-size:clamp(24px,3vw,40px)}
 .mini .bt b{font-size:16px}
 .rev .rj.tray{width:100%}
+.rj.beats{grid-template-columns:repeat(var(--n),minmax(0,1fr));padding-top:0;width:100%}
+.bt.strong{background:#ffd23f}
+.ladder{background:#fff;color:var(--ink);border-radius:24px;padding:12px 18px;display:grid;gap:4px;width:100%}
+.rung{display:grid;grid-template-columns:4.5em minmax(0,1fr) 52px;align-items:center;gap:10px;font-family:Fredoka;font-size:20px;min-height:32px;text-align:start}
+.rung i{height:12px;border-radius:6px;opacity:.45}
+.rung.on{font-size:30px;color:#1f4fd8}.rung.on i{opacity:1;height:22px}
+.rung svg{width:52px;height:auto}
+.echo{display:flex;gap:clamp(8px,2vw,22px);align-items:flex-end;justify-content:center;width:min(1000px,100%);margin:6px auto 14px}
+.bt.sg{height:auto;width:clamp(86px,13vw,150px);padding:8px 6px}
+.bt.sg svg{height:clamp(60px,10vh,104px)}
+.dz .hero{animation:none!important}
+.dz.go .hero{animation:bnc .28s ease-in-out infinite alternate!important}
+.dz.go.slow .hero{animation-duration:.6s!important}
+#stage .frz{color:var(--acc);font-size:clamp(64px,12vw,150px);animation:pop .35s ease-out}
 .rj.two{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:0;width:min(640px,100%)}
 .scene.ins{background:#ffe9c7}
 .scene .bigi{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:clamp(110px,16vw,200px)}
@@ -309,6 +323,16 @@ const inner=s=>s.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
 const CREW=['#ffd23f','#ff9ee0','#3ddc97','#ff9a2e'];
 const soloI=()=>face('happy');
 const groupI=()=>`<svg class="wide" viewBox="0 0 300 120" aria-hidden="true">${[0,100,200].map((x,i)=>`<g transform="translate(${x} 0)">${inner(face('happy',CREW[i+1]))}</g>`).join('')}</svg>`;
+const beatsI=n=>`<svg viewBox="0 0 120 100" aria-hidden="true">${Array.from({length:n},(_,i)=>`<circle cx="${n===2?35+i*50:22+i*38}" cy="50" r="${i?12:21}" fill="${i?'#cfe0ff':'#ffd23f'}" stroke="${INK}" stroke-width="5"/>`).join('')}</svg>`;
+const smoothI=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 50 C20 18 34 18 50 50 S80 82 94 50" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M6 50 C20 18 34 18 50 50 S80 82 94 50" fill="none" stroke="#2ec4c4" stroke-width="8" stroke-linecap="round"/></svg>`;
+const jumpyI=`<svg viewBox="0 0 100 100" aria-hidden="true">${[[16,72],[38,30],[60,72],[82,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#ff9a2e" stroke="${INK}" stroke-width="4"/>`).join('')}</svg>`;
+const SKN='#ffc9a0',HS=`fill="${SKN}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"`,HL=`stroke="${INK}" stroke-width="2.5" stroke-linecap="round"`;
+const fist=(y=36)=>`<rect x="30" y="${y}" width="40" height="34" rx="12" ${HS}/><path d="M40 ${y} v10 M50 ${y} v10 M60 ${y} v10" ${HL}/>`;
+const flat=`<rect x="14" y="40" width="72" height="22" rx="11" ${HS}/><path d="M32 46 h42 M32 54 h42" ${HL}/>`;
+const HANDS={fist:fist(),slant:`<g transform="rotate(-30 50 50)">${flat}</g>`,flat,thumb:fist(30)+`<rect x="44" y="60" width="12" height="28" rx="6" ${HS}/>`,palm:`<rect x="34" y="10" width="32" height="80" rx="14" ${HS}/><path d="M42 16 v28 M50 14 v30 M58 16 v28" ${HL}/>`,droop:`<g transform="rotate(40 50 50)">${flat}</g>`,point:`<rect x="44" y="8" width="12" height="44" rx="6" ${HS}/>`+fist(44)};
+const SOL={do:{n:'do',semi:0,hand:'fist',rule:'Fist at your waist'},re:{n:'re',semi:2,hand:'slant',rule:'Hand slanting up, at your tummy'},mi:{n:'mi',semi:4,hand:'flat',rule:'Flat hand at your chest'},fa:{n:'fa',semi:5,hand:'thumb',rule:'Thumb down at your shoulder'},so:{n:'so',semi:7,hand:'palm',rule:'Palm facing you, at your chin'},la:{n:'la',semi:9,hand:'droop',rule:'Hand drooping, at your eyes'},ti:{n:'ti',semi:11,hand:'point',rule:'Point up, at your forehead'},do2:{n:'high do',semi:12,hand:'fist',rule:'Fist above your head'}};
+const SI=k=>['do','re','mi','fa','so','la','ti','do2'].indexOf(k);
+const handI=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${HANDS[SOL[k].hand]}</svg>`;
 const NF=`fill="${INK}"`;
 const SYM={
   ta:`<svg viewBox="0 0 60 100" aria-hidden="true"><ellipse cx="24" cy="80" rx="15" ry="11" transform="rotate(-20 24 80)" ${NF}/><rect x="35" y="10" width="6" height="70" ${NF}/></svg>`,
@@ -476,6 +500,45 @@ const GAMES={
       return len},
     opts:()=>[{name:'Solo',icon:soloI(),rule:'Hold up one finger'},{name:'Together',icon:groupI(),rule:'Open both hands wide'}],
     reveal:t=>`<div class="scene band" style="background:${t.together?'#ffd9a8':'#d6e4ff'}"><div class="crew">${(t.together?CREW:CREW.slice(0,1)).map((c,i)=>`<div class="hero" style="animation-delay:${(i*.12).toFixed(2)}s">${face('happy',c)}</div>`).join('')}</div></div>`},
+  march:{title:'March or Waltz',concept:'metre',kind:'guess',desc:'The class hears music in 2 or in 3 and moves to it: march for 2 beats, sway for 3.',q:'Is it a march or a waltz?',levels:['1 · with drum','2 · no drum','3 · tune only'],
+    make(L){const w=Math.random()<.5;return{L,n:w?3:2,ans:w?1:0,bpm:w?132:112}},
+    play(t,mode){const a=audio(),b=60/t.bpm,n=t.n,bars=4,len=bars*n*b,I=[0,4,7],V=[-5,-1,2];
+      if(a){const now=a.currentTime+.06;for(let bar=0;bar<bars;bar++){const ch=bar%2?V:I;for(let k=0;k<n;k++){const tt=now+(bar*n+k)*b,st=k===0;
+        if(t.L<3){if(st)voice(hz(ch[0]-24),tt,b*.9,.42);else ch.forEach(s=>voice(hz(s-12),tt,b*.5,.1));if(t.L===1&&st)inst('drum',0,tt,.3)}
+        if(!(t.L===3&&n===3&&k===1))voice(hz(ch[(bar+k)%3]+12),tt,(t.L===3&&st&&n===3)?b*1.9:b*.8,st?(t.L===3?.36:.42):(t.L===3?.3:.22))}}}
+      if(mode==='reveal'){for(let i=0;i<bars*n;i++)later(()=>lit(i%n),i*b*1000+70);later(()=>lit(-1),len*1000+70)}
+      return len},
+    opts:(t,s)=>[{name:'March',icon:beatsI(2),rule:s==='stand'?'March on the spot':'Tap your knees: left, right'},{name:'Waltz',icon:beatsI(3),rule:s==='stand'?'Sway side to side':'Sway your arms: 1, 2, 3'}],
+    reveal:t=>`<div class="rj beats" style="--n:${t.n}">${Array.from({length:t.n},(_,i)=>`<div class="bt${i?'':' strong'}"><div class="sh">${i+1}</div><b>${i?'weak':'strong'}</b></div>`).join('')}</div><p class="legend">${t.n===2?'2 beats in a bar: ONE two':'3 beats in a bar: ONE two three'}</p>`},
+  smooth:{title:'Smooth or Jumpy',concept:'articulation',kind:'guess',desc:'The class hears a tune played smoothly or in short, bouncy notes and moves to match.',q:'Is the music smooth or jumpy?',levels:['1 · very clear','2 · medium','3 · tricky'],
+    make(L){const sm=Math.random()<.5,m=pick(PHR),g=.36,d=sm?.37:[.07,.11,.17][L-1];return{long:sm,ans:sm?0:1,len:m.length*g,seq:m.map((x,i)=>({s:MAJ8[x],at:i*g,d}))}},
+    play(t){const a=audio();if(a){const now=a.currentTime+.06;t.seq.forEach(x=>inst('violin',hz(x.s+7),now+x.at,x.d))}return t.len},
+    opts:(t,s)=>[{name:'Smooth',icon:smoothI,rule:'Move your arms like waves'},{name:'Jumpy',icon:jumpyI,rule:s==='stand'?'Bounce like a ball':'Bounce your hands on your knees'}],
+    reveal:t=>roll(t)},
+  hands:{title:'Hand Signs',concept:'singing',kind:'guess',noStyle:true,desc:'The class hears do, then a mystery note, and shows its solfège hand sign.',q:'Which note is it? Show the hand sign!',readyChip:'First you hear <b>do</b>, then the mystery note',levels:['1 · do mi so','2 · do re mi so la','3 · do to high do'],
+    make(L){const set=[['do','mi','so'],['do','re','mi','so','la'],['do','re','mi','fa','so','la','ti','do2']][L-1],k=pick(set.filter(x=>x!=='do'));
+      const op=(set.length<=4?set.slice():[k,...shuffle(set.filter(x=>x!==k)).slice(0,3)]).sort((x,y)=>SI(x)-SI(y));return{set,k,op,ans:op.indexOf(k)}},
+    play(t){const a=audio();if(a){const n=a.currentTime+.06;voice(hz(0),n,.7,.42);voice(hz(SOL[t.k].semi),n+1.2,1,.45)}return 2.3},
+    opts:t=>t.op.map(k=>({name:SOL[k].n,icon:handI(k),rule:SOL[k].rule})),
+    reveal:t=>`<div class="ladder">${[...t.set].reverse().map(k=>`<div class="rung${k===t.k?' on':''}"><span>${SOL[k].n}</span><i style="background:${BARC[SI(k)]}"></i>${k===t.k?handI(k):'<em></em>'}</div>`).join('')}</div>`},
+  echo:{title:'Echo Me',concept:'singing',kind:'perform',turns:true,noStyle:true,desc:'The class hears a short so-mi tune, then a team sings it back with the names and hand signs.',levels:['1 · so mi','2 · so mi la','3 · do re mi so la'],
+    make(L){const P=[[['so','mi'],['so','so','mi'],['so','mi','so'],['so','so','mi','mi'],['mi','so','mi']],[['so','la','so','mi'],['so','mi','la','so'],['mi','so','la','so'],['so','la','so','mi','mi']],[['do','re','mi'],['mi','re','do'],['so','mi','re','do'],['do','mi','so','la','so'],['la','so','mi','re','do']]][L-1];return{pat:pick(P),bpm:[72,80,88][L-1]}},
+    play(t,mode){const a=audio();clearT();const b=60/t.bpm,snd=mode!=='perform',n=t.pat.length;
+      if(a){const now=a.currentTime+.08;t.pat.forEach((k,i)=>{voice(i?1175:1568,now+i*b,.05,snd?.05:.14);if(snd)voice(hz(SOL[k].semi),now+i*b,b*.85,.45)})}
+      t.pat.forEach((k,i)=>later(()=>lit(i),i*b*1000+80));later(()=>lit(-1),n*b*1000+80);return n*b},
+    render(t,ph){const team=esc(S.names[(G.round-1)%S.teams]);
+      const row=`<div class="echo">${t.pat.map(k=>`<div class="bt sg" style="margin-bottom:${SOL[k].semi*7}px;border-bottom:10px solid ${BARC[SI(k)]}">${handI(k)}<b>${SOL[k].n}</b></div>`).join('')}</div>`;
+      if(ph==='ready')return`<p class="kick">Round ${G.round} · ${team}’s turn</p><h2 class="q rq">Listen, then sing it back!</h2>${row}<p class="legend">Sing the names and show the hand signs.</p><button class="go" id="act">Play the tune</button>`;
+      if(ph==='listen')return`<p class="kick">Everyone listen and watch</p><h2 class="q rq">Listen…</h2>${row}`;
+      if(ph==='show')return`<p class="kick">Follow the lights</p><h2 class="q rq">${team}, sing it back!</h2>${row}`;
+      return`<p class="kick">Teacher decides</p><h2 class="q rq">Did ${team} sing it right?</h2>${row}<p class="hint">Tap the team for a point · <b>←</b> hear it again · <b>Space</b> ${G.round>=S.rounds?'for the results':'next round'}</p>`}},
+  freeze:{title:'Freeze Dance',concept:'pulse',kind:'dance',desc:'The class dances to the beat. When the music stops, everyone freezes. The teacher gives points to the best statues.',levels:['1 · long dances','2 · shorter dances','3 · + slow and fast'],
+    make(L){return{L,stop:[[6,10],[4,8],[5,9]][L-1],bpm:[112,120,126][L-1]}},
+    render(t,ph){const v=S.style==='stand'?'Dance to the beat':'Wiggle and clap in your seat';
+      const crew=`<div class="scene band dz${ph==='dance'?' go':''}" style="background:${ph==='freeze'?'#cfe0ff':'#ffd9a8'}"><div class="crew">${CREW.map((c,i)=>`<div class="hero" style="animation-delay:${(i*.1).toFixed(2)}s">${face('happy',c)}</div>`).join('')}</div></div>`;
+      if(ph==='ready')return`<p class="kick">Round ${G.round} · get ready</p><h2 class="q rq">Freeze Dance</h2>${crew}<p class="legend">${v} while the music plays. When it stops, FREEZE!${t.L===3?' Dance slow when the music is slow.':''}</p><button class="go" id="act">Start the music</button>`;
+      if(ph==='dance')return`<p class="kick">${t.L===3?'Listen to the speed!':'Keep listening…'}</p><h2 class="q rq">Dance!</h2>${crew}`;
+      return`<h2 class="q rq frz">FREEZE!</h2>${crew}<p class="hint">Give a point to the teams that froze best · <b>Space</b> ${G.round>=S.rounds?'for the results':'next round'}</p>`}},
   garden:{title:'Sound Garden',concept:'composing',kind:'create',desc:'The class composes a song together. A student picks a flower for each spot, then everyone hears the song.',levels:['1 · 3 flowers','2 · 5 flowers','3 · 8 flowers']}
 };
 const GL=()=>[[0,2,4],[0,1,2,4,5],[0,1,2,3,4,5,6,7]][S.level-1];
@@ -487,7 +550,7 @@ function paintSetup(){
   $('#gameSel').innerHTML=Object.entries(GAMES).map(([k,x])=>`<button data-v="${k}">${x.title}<small>${x.concept}</small></button>`).join('');
   $('#gTitle').textContent=g.title;$('#gDesc').textContent=g.desc;
   $('#lvl').innerHTML=g.levels.map((l,i)=>`<button data-v="${i+1}">${l}</button>`).join('');
-  $('#rowStyle').hidden=!!(g.fingers||g.kind==='create');
+  $('#rowStyle').hidden=!!(g.fingers||g.noStyle||g.kind==='create');$('#gCount').textContent=Object.keys(GAMES).length+' music games';
   $('#rowRounds').hidden=g.kind==='create';
   $('#rowTeams').hidden=!!(g.coop||g.kind==='create');
   $('#roundsLab').textContent=g.coop?'Rounds (a little faster each time)':'Rounds';
@@ -518,6 +581,12 @@ function next(){
   if(!G||!$('#pause').hidden||!$('#picker').hidden)return;
   const g=gm(),p=G.phase,t=G.tune;
   if(g.kind==='create'){playSong();return}
+  if(g.kind==='dance'){
+    if(p==='ready'){G.phase='dance';render();startDance(t)}
+    else if(p==='dance')doFreeze();
+    else if(p==='freeze'){if(G.round>=S.rounds){G.phase='final';render();confetti();cheer()}else{G.round++;G.tune=g.make(S.level,G.round);G.phase='ready';render()}}
+    else if(p==='final')toSetup();
+    return}
   if(p==='ready'){
     if(g.noListen){G.phase='think';render();later(()=>{if(G.phase==='think'){G.phase='show';render();tick(true)}},g.think[S.level-1]*1000);return}
     G.phase='listen';render();const len=g.play(t,'listen');later(()=>g.kind==='perform'?countIn():countdown(),len*1000+500);
@@ -531,6 +600,13 @@ function next(){
     else{G.round++;G.tune=g.make(S.level,G.round);G.phase='ready';render()}}
   else if(p==='final')toSetup();
 }
+function startDance(t){const a=audio(),D=t.stop[0]+Math.random()*(t.stop[1]-t.stop[0]),t0=performance.now();let i=0;
+  const step=()=>{if(!G||G.phase!=='dance')return;const el=(performance.now()-t0)/1000;if(el>=D){doFreeze();return}
+    const slow=t.L===3&&el>D*.3&&el<D*.65,b=60/(slow?t.bpm*.55:t.bpm);
+    if(a){const tt=a.currentTime+.02,ch=[[0,4,7],[5,9,12],[7,11,14],[0,4,7]][Math.floor(i/4)%4];voice(hz(ch[0]-24),tt,b*.8,i%2?.22:.38);if(i%2)ch.forEach(s=>voice(hz(s-12),tt,b*.4,.09));voice(hz(pick(ch)+12),tt,b*.7,.26);inst('drum',0,tt,.3)}
+    const sc=$('.dz');if(sc)sc.classList.toggle('slow',slow);i++;later(step,b*1000)};
+  step()}
+function doFreeze(){clearT();G.phase='freeze';render()}
 function countdown(){G.phase='count';let n=3;const step=()=>{if(G.phase!=='count')return;if(n===0){G.phase='show';render();tick(true);return}$('#stage').innerHTML=`<div class="cnt" aria-live="polite">${n}</div>`;tick(false);n--;later(step,800)};step()}
 function countIn(){
   G.phase='count';const b=60/G.tune.bpm;let n=1;
@@ -542,6 +618,7 @@ function countIn(){
 function replay(){
   if(!G)return;const g=gm(),t=G.tune;
   if(g.kind==='create'){playSong();return}
+  if(g.kind==='dance')return;
   if(G.phase==='reveal')g.play(t,'reveal');
   else if(G.phase==='listen'){clearT();const len=g.play(t,'listen');later(()=>g.kind==='perform'?countIn():countdown(),len*1000+500)}
   else if(G.phase==='show'&&g.kind==='guess'&&!g.noListen)g.play(t,'listen');
@@ -556,7 +633,7 @@ function cards(o,win){return`<div class="duo${o.length>2?' many':''}" style="--n
 function guessHTML(g,t){
   const o=g.opts(t,S.style),n=o.length,ph=G.phase;
   const fingerChip=`<span class="chip">${finger('?')} Show ${n===4?'1, 2, 3 or 4':'1, 2 or 3'} fingers</span>`;
-  if(ph==='ready')return`<p class="kick">Round ${G.round} · get ready</p><h2 class="q${g.showVisual?' rq':''}">${g.q}</h2>${g.showVisual?`<div class="mini">${g.visual(t)}</div>`:''}<div class="rules">${g.fingers?fingerChip:o.map(x=>`<span class="chip">${x.icon} ${x.name} = ${x.rule}</span>`).join('')}</div><button class="go" id="act">${g.btn||'Play the music'}</button>`;
+  if(ph==='ready')return`<p class="kick">Round ${G.round} · get ready</p><h2 class="q${g.showVisual?' rq':''}">${g.q}</h2>${g.showVisual?`<div class="mini">${g.visual(t)}</div>`:''}<div class="rules">${g.readyChip?`<span class="chip">${g.readyChip}</span>`:g.fingers?fingerChip:o.map(x=>`<span class="chip">${x.icon} ${x.name} = ${x.rule}</span>`).join('')}</div><button class="go" id="act">${g.btn||'Play the music'}</button>`;
   if(ph==='listen')return g.showVisual?`<h2 class="q rq">Listen…</h2>${g.visual(t)}<p class="kick">${g.listenHint||''}</p>`:`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><h2 class="q">Listen…</h2><p class="kick">Stay still until “Show me!”</p>`;
   if(ph==='think')return`<p class="kick">Think quietly…</p><div class="mini" style="margin-bottom:12px">${g.visual(t)}</div>${cards(o)}<div class="tbar"><i style="animation-duration:${g.think[S.level-1]}s"></i></div>`;
   if(ph==='show')return`<h2 class="q rq">Show me!</h2>${g.visual?`<div class="mini" style="width:100%;display:grid;justify-items:center;margin-bottom:10px">${g.visual(t)}</div>`:''}${cards(o)}<p class="hint">Press <b>Space</b> to reveal${g.noListen?'':' · <b>←</b> to hear it again'}</p>`;
@@ -579,7 +656,7 @@ function finalHTML(g){
 function render(){
   const g=gm(),t=G.tune;
   $('#rd').textContent=g.title+(g.kind==='create'?'':' · '+(G.phase==='final'?(g.coop?'Well done!':'Final scores'):`Round ${G.round} of ${S.rounds}`));
-  const h=G.phase==='final'?finalHTML(g):g.kind==='create'?gardenHTML():g.kind==='perform'?g.render(t,G.phase):guessHTML(g,t);
+  const h=G.phase==='final'?finalHTML(g):g.kind==='create'?gardenHTML():(g.kind==='perform'||g.kind==='dance')?g.render(t,G.phase):guessHTML(g,t);
   $('#stage').innerHTML=`<div class="wrap">${h}</div>`;
   const a=$('#act');if(a)a.onclick=()=>G.phase==='final'?restart():next();
   if(g.kind==='create'){$$('.fl').forEach(b=>b.onclick=()=>plant(+b.dataset.p));$('#gPlay').onclick=playSong;$('#gPick').onclick=pickStudent;$('#gUndo').onclick=unplant;$('#gNew').onclick=()=>{G.garden=[];clearT();render()}}
@@ -610,10 +687,10 @@ $('#pickBtn').onclick=pickStudent;$('#pkAgain').onclick=pickStudent;$('#pkClose'
 
 /* ---------- controls ---------- */
 $('#board').addEventListener('click',e=>{const b=e.target.closest('.team');if(b)point(+b.dataset.i)});
-$('#stage').addEventListener('click',e=>{if(e.target.closest('button'))return;if(G&&['show','reveal','think'].includes(G.phase))next()});
+$('#stage').addEventListener('click',e=>{if(e.target.closest('button'))return;if(G&&['show','reveal','think','freeze'].includes(G.phase))next()});
 document.addEventListener('click',e=>{const b=e.target.closest('#game button');if(b)setTimeout(()=>b.blur(),0)});
 function fs(){const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
-function pause(){if(!G)return;clearT();if(['listen','count','think'].includes(G.phase)){G.phase='show';render()}$('#pause').hidden=false;$('#resume').focus()}
+function pause(){if(!G)return;clearT();if(['listen','count','think'].includes(G.phase)){G.phase='show';render()}if(G.phase==='dance'){G.phase='ready';render()}$('#pause').hidden=false;$('#resume').focus()}
 $('#fs').onclick=fs;$('#menu').onclick=pause;
 $('#resume').onclick=()=>$('#pause').hidden=true;$('#restart').onclick=restart;$('#quit').onclick=toSetup;
 function confetti(){$('#conf').innerHTML=Array.from({length:70},()=>`<i style="left:${Math.random()*100}%;background:${pick(BARC)};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s"></i>`).join('')}
