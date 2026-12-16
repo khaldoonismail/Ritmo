@@ -28,6 +28,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .proto{font-size:13px;opacity:.75;margin-top:14px}
 .hero h1{font-size:clamp(44px,7vw,84px);margin:18px 0 10px}
 .hero p{font-size:19px;max-width:30em;margin:0 0 22px}
+.pickd{background:rgba(255,255,255,.14);border-radius:22px;padding:16px 20px;margin-bottom:22px}
+.pickd span{font-size:13px;opacity:.8}
+.pickd h2{font-size:clamp(30px,4vw,44px);margin:4px 0 6px}
+.pickd p{margin:0;font-size:17px}
+.narrow-only{display:none}
 .panel{background:#fff;color:var(--ink);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 18px 0 var(--deep)}
 .panel h3{font-size:22px;margin:0 0 6px}
 .row{margin:16px 0}
@@ -44,14 +49,15 @@ details.row summary{cursor:pointer;color:#1f4fd8;font-weight:800;min-height:44px
 textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-radius:12px;padding:10px;margin-top:6px}
 #start{width:100%;background:var(--acc);color:var(--ink);font-family:Fredoka;font-size:26px;min-height:68px;margin-top:8px;box-shadow:0 6px 0 #c99a00}
 #start:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a00}
-@media(max-width:900px){#setup{grid-template-columns:1fr}}
+@media(max-width:900px){#setup{grid-template-columns:1fr}#heroStairs,.pickd,.proto{display:none}.hero h1{font-size:44px;margin:12px 0 6px}.hero p{margin-bottom:0}.wide-only{display:none}.narrow-only{display:inline}}
 @media(max-width:520px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section id="setup">
   <div class="hero">
     <div class="brand"><b>Ritmo</b> Class Mode</div>
-    <h1 id="gTitle">Up or Down</h1>
-    <p id="gDesc"></p>
+    <h1>13 music games</h1>
+    <p class="lead">For the whole class on one screen. <span class="wide-only">Choose a game on the right.</span><span class="narrow-only">Choose a game below.</span></p>
+    <div class="pickd"><span>Selected</span><h2 id="gTitle">Up or Down</h2><p id="gDesc"></p></div>
     <div id="heroStairs"></div>
     <p class="proto">Prototype · Class Mode stages 1 and 2.</p>
   </div>
