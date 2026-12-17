@@ -5,14 +5,14 @@ violin|Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A4_f.wav|69|11.4|sus|3
 violin|Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C5_f.wav|72|-0.1|sus|3
 violin|Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E5_f.wav|76|12.5|sus|3
 violin|Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A5_f.wav|81|2.0|sus|3
-cello|Strings/Cello Section/susvib/susvib_C1_v3_1.wav|36|0.0|sus|3
-cello|Strings/Cello Section/susvib/susvib_E1_v3_1.wav|40|-3.4|sus|3
-cello|Strings/Cello Section/susvib/susvib_G1_v3_1.wav|43|-1.6|sus|3
-cello|Strings/Cello Section/susvib/susvib_B1_v3_1.wav|47|-0.7|sus|3
-cello|Strings/Cello Section/susvib/susvib_D2_v3_1.wav|50|0.3|sus|3
-cello|Strings/Cello Section/susvib/susvib_F2_v3_1.wav|53|0.0|sus|3
-cello|Strings/Cello Section/susvib/susvib_A2_v3_1.wav|57|-1.2|sus|3
-cello|Strings/Cello Section/susvib/susvib_C3_v3_1.wav|60|-2.4|sus|3
+cello|Strings/Cello Section/susvib/susvib_C1_v3_1.wav|36|0.0|sus|8
+cello|Strings/Cello Section/susvib/susvib_E1_v3_1.wav|40|-3.4|sus|8
+cello|Strings/Cello Section/susvib/susvib_G1_v3_1.wav|43|-1.6|sus|8
+cello|Strings/Cello Section/susvib/susvib_B1_v3_1.wav|47|-0.7|sus|8
+cello|Strings/Cello Section/susvib/susvib_D2_v3_1.wav|50|0.3|sus|8
+cello|Strings/Cello Section/susvib/susvib_F2_v3_1.wav|53|0.0|sus|8
+cello|Strings/Cello Section/susvib/susvib_A2_v3_1.wav|57|-1.2|sus|8
+cello|Strings/Cello Section/susvib/susvib_C3_v3_1.wav|60|-2.4|sus|8
 pizz|Strings/Cello Section/pizzT/pizzT_C1_v2_RR1.wav|36|1.3|perc|1.5
 pizz|Strings/Cello Section/pizzT/pizzT_E1_v2_RR1.wav|40|6.1|perc|1.5
 pizz|Strings/Cello Section/pizzT/pizzT_G1_v2_RR1.wav|43|-0.8|perc|1.5

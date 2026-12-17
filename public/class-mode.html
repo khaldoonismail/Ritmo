@@ -492,14 +492,26 @@ function playSmp(f,t,rate,peak,d,rel=.1){const e=SMP[f];if(!e||!e.buf||!ac)retur
   g.gain.setValueAtTime(peak,t);g.gain.setValueAtTime(peak,t+len-r);g.gain.linearRampToValueAtTime(0,t+len);
   s.connect(g);g.connect(a.destination);s.start(t,e.off);s.stop(t+len+.03);return true}
 // One orchestra note (semitones from middle C); false if it isn't loaded.
-function orchNote(k,semi,t,d,vol){const p=orchAt(k,60+Math.round(semi)),r=RING[k];
-  return playSmp(p.f,t,p.rate,vol*LVL[k],r?Math.max(d,r):d,r?.3:.08)}
+// rel: how long the note fades out at its end (default: a short release).
+function orchNote(k,semi,t,d,vol,rel){const p=orchAt(k,60+Math.round(semi)),r=RING[k];
+  return playSmp(p.f,t,p.rate,vol*LVL[k],r?Math.max(d,r):d,rel!=null?rel:r?.3:.08)}
 // A note of the game's music: semitones from middle C, like hz(); same
-// arguments as voice(), plus the part it belongs to. Piano, or with Sound
-// "Orchestra" that part's instrument; the generated note if neither is loaded.
-function pn(semi,t,d,vol=.45,part='mel'){const o=orch();
-  if(o){const[k,up]=partOf(o,part);if(!orchNote(k,semi+up,t,d,vol))voice(hz(semi+up),t,d,vol);return}
-  const p=pianoAt(60+Math.round(semi));if(!playSmp(p.f,t,p.rate,vol*LVL.piano,d))voice(hz(semi),t,d,vol)}
+// arguments as voice(), plus the part it belongs to and, optionally, the
+// fade at its end (rel, seconds). Piano, or with Sound "Orchestra" that
+// part's instrument; the generated note if neither is loaded.
+function pn(semi,t,d,vol=.45,part='mel',rel){const o=orch();
+  if(o){const[k,up]=partOf(o,part);if(!orchNote(k,semi+up,t,d,vol,rel))voice(hz(semi+up),t,d,vol);return}
+  const p=pianoAt(60+Math.round(semi));if(!playSmp(p.f,t,p.rate,vol*LVL.piano,d,rel!=null?rel:.1))voice(hz(semi),t,d,vol)}
+// Happy or Sad: a phrase, not a list of notes. Each note is held into the
+// next one and fades over 0.4 s (bowed legato on strings, ringing piano);
+// the last note is held for 1.5 s and fades out like the end of a phrase;
+// one chord (major or minor) sounds under the whole tune and fades with it.
+const PHRASE_END=1.5,LEGATO=.4;
+function playPhrase(mel,gap,chord,vol=.4,cv=.11){const a=audio(),n=mel.length,len=(n-1)*gap+PHRASE_END;
+  if(a){const now=a.currentTime+.06;
+    mel.forEach((s,i)=>{const last=i===n-1;pn(s,now+i*gap,last?PHRASE_END:gap+LEGATO+.05,vol,'mel',last?1:LEGATO)});
+    chord.forEach(s=>pn(s,now,len,cv,'chord',1))}
+  return len}
 // The beat: a kick drum, or with "Orchestra" the low timpani.
 function kick(t){if(orch()){if(!playSmp(TIMP.low,t,1,LVL.timpani,.7,.25))inst('drum',0,t,.3);return}
   if(!playSmp(KICK,t,1,LVL.kick,null))inst('drum',0,t,.3)}
@@ -558,8 +570,8 @@ const GAMES={
     opts:(t,s)=>[{name:'Up',icon:arrow(1,'#ffd23f'),rule:s==='stand'?'Stand up':'Hands up'},{name:'Down',icon:arrow(0,'#ff9ee0'),rule:s==='stand'?'Sit down':'Hands on knees'}],
     reveal:t=>stairs(t.up?0:7)},
   happy:{title:'Happy or Sad',concept:'mood',kind:'guess',desc:'The class hears a short tune and shows if it sounds happy or sad.',q:'Does the music sound happy or sad?',levels:['1 · very clear','2 · medium','3 · tricky'],
-    make(L){const h=Math.random()<.5,P=pick(PHR),sc=h?MAJ8:MIN8,root=L===1?(h?5:-5):0;return{ans:h?0:1,mel:P.map(d=>sc[d]+root),chord:(h?[0,4,7]:[0,3,7]).map(x=>x+root-12),gap:L===1?(h?.2:.55):L===2?(h?.28:.42):.34}},
-    play:t=>playMel(t.mel,t.gap,.4,t.chord),
+    make(L){const h=Math.random()<.5,P=pick(PHR),sc=h?MAJ8:MIN8,root=L===1?(h?5:-5):0;return{ans:h?0:1,mel:P.map(d=>sc[d]+root),chord:(h?[0,4,7]:[0,3,7]).map(x=>x+root-12),gap:L===1?(h?.35:.65):L===2?(h?.4:.55):.45}},
+    play:t=>playPhrase(t.mel,t.gap,t.chord),
     opts:(t,s)=>[{name:'Happy',icon:sun(),rule:s==='stand'?'Jump with arms wide':'Arms up, big smile'},{name:'Sad',icon:cloud(),rule:'Hug yourself, head down'}],
     reveal:t=>scene(t.ans===0)},
   rhythm:{title:'Rhythm Jump',concept:'rhythm',kind:'perform',turns:true,desc:'The class hears a rhythm, then a team claps it back with the beat.',levels:['1 · ta and shh','2 · + ti-ti','3 · + ti-ka-ti-ka'],

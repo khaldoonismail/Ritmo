@@ -30,5 +30,5 @@ scripts/orchestra-samples/ makes every file (build.sh, samples.txt):
 - files are named by the note they really sound (several VSCO folders name notes an octave lower);
 - each cut from just before its attack, shortened with a fade-out, mixed down to mono;
 - loudness evened out within each instrument, peaks at or below -1 dBFS;
-- 64 kbps mono MP3, 72 files, 1.6 MB;
+- 64 kbps mono MP3, 72 files, 1.9 MB (the cello notes are 8 s long, for chords held under a whole tune);
 - each note's pitch measured; Class Mode corrects it at playback, so every note is in tune.
