@@ -88,6 +88,10 @@ export default function GameLibraryPage() {
             <p style={{ margin: "0.2rem 0 0", fontWeight: 600, opacity: 0.7 }}>Every Ritmo game, ready to demo in class or assign as homework.</p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {/* Class Mode: whole-class games on one screen (public/class-mode.html). */}
+            <a href="/class-mode" style={classMode}>
+              🏫 Class Mode
+            </a>
             <Link href="/games/teacher/my-games" style={secondary}>
               My games &amp; quizzes
             </Link>
@@ -254,6 +258,18 @@ function AssignDialog({ game, classes, onClose }: { game: GameEntry; classes: Cl
     </div>
   );
 }
+
+const classMode: React.CSSProperties = {
+  fontWeight: 900,
+  fontSize: 15,
+  padding: "0.65rem 1rem",
+  borderRadius: 14,
+  background: "#3D63E0",
+  boxShadow: "0 4px 0 #2A44A8",
+  color: colors.white,
+  textDecoration: "none",
+  whiteSpace: "nowrap",
+};
 
 const primary: React.CSSProperties = {
   fontWeight: 900,

@@ -415,6 +415,23 @@ export default function TeacherDashboard() {
         >
           🎮 Host a Game
         </Link>
+        {/* Class Mode is a standalone page (public/class-mode.html), so a
+            plain link rather than client-side navigation. */}
+        <a
+          href="/class-mode"
+          style={{
+            fontSize: "0.9rem",
+            fontWeight: 800,
+            padding: "0.7rem 1.3rem",
+            borderRadius: radius.button,
+            background: "#3D63E0",
+            boxShadow: solidShadow(4, "#2A44A8"),
+            color: colors.white,
+            textDecoration: "none",
+          }}
+        >
+          🏫 Class Mode
+        </a>
         <Link
           href="/teacher/classes"
           style={{
