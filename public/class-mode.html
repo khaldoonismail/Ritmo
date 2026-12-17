@@ -87,6 +87,8 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
 .top{display:flex;align-items:center;gap:12px;padding:10px clamp(12px,2vw,28px);flex-wrap:wrap}
 .top .rd{font-family:Fredoka;font-size:20px}
 #keys{margin-inline-start:auto;font-size:13px;opacity:.8}
+#sndStat{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.2)}
+#sndStat.warn{background:#ffd23f;color:#1b1b3a;font-weight:700}
 .ib{background:rgba(255,255,255,.16);color:#fff;min-height:44px;padding:6px 14px;font-size:15px}
 #stage{display:grid;place-items:center;padding:6px clamp(12px,3vw,40px);text-align:center;overflow:hidden}
 .wrap{width:100%;display:grid;justify-items:center}
@@ -129,6 +131,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
   <div class="top">
     <span class="brand"><b>Ritmo</b></span>
     <span class="rd" id="rd"></span>
+    <span id="sndStat" role="status" aria-live="polite"></span>
     <span id="keys"></span>
     <button class="ib" id="pickBtn">Pick a student</button>
     <button class="ib" id="fs">Full screen</button>
@@ -421,16 +424,18 @@ const PIANO_ALL=Array.from({length:22},(_,i)=>PIANO_DIR+pName(33+i*3)+'.mp3');
 function pianoAt(midi){const c=Math.min(96,Math.max(33,midi)),sm=33+Math.round((c-33)/3)*3,n=pName(sm);
   return{f:PIANO_DIR+n+'.mp3',rate:2**((100*(midi-sm)-(PCENTS[n]||0))/1200)}}
 const KICK=INST_DIR+'kit/kick.mp3',ORCH_DIR='/sounds/orchestra/v1/';
-// The orchestra: a few notes per instrument, 3 to 5 semitones apart; any other
-// note plays the nearest one, re-pitched. [sounding MIDI note, measured cents],
+// The orchestra: a few notes per instrument, 3 to 5 semitones apart, so any
+// other note plays the nearest one re-pitched by at most 2 semitones (the
+// xylophone and glockenspiel are recorded on C and G only: up to 3). The
+// plucked bass's lowest note (G1) is a double bass, the rest cellos. [sounding MIDI note, measured cents],
 // from scripts/orchestra-samples/samples.txt; the cents are corrected.
 const ORCH={
-  violin:[[55,-.4],[60,2],[64,3.5],[69,11.4],[72,-.1],[76,12.5],[81,2]],
+  violin:[[55,-.4],[60,2],[64,3.5],[69,11.4],[72,-.1],[76,12.5],[81,2],[84,-7]],
   cello:[[36,0],[40,-3.4],[43,-1.6],[47,-.7],[50,.3],[53,0],[57,-1.2],[60,-2.4]],
-  pizz:[[36,1.3],[40,6.1],[43,-.8],[47,-6.3],[50,-4.9],[53,-2],[57,-.7],[60,4.2]],
-  flute:[[64,0],[69,.1],[72,.1],[76,.1],[81,0],[84,0],[88,.1]],
+  pizz:[[31,-.1],[36,1.3],[40,6.1],[43,-.8],[47,-6.3],[50,-4.9],[53,-2],[57,-.7],[60,4.2]],
+  flute:[[60,-1.5],[64,0],[69,.1],[72,.1],[76,.1],[81,0],[84,0],[88,.1]],
   clarinet:[[53,.7],[58,.7],[62,0],[65,4.1],[70,1.4],[74,2],[77,2.9]],
-  trumpet:[[60,-1.7],[63,-.4],[67,4.5],[70,1.4],[74,2.8],[77,-1.8],[81,3.1]],
+  trumpet:[[60,-1.7],[63,-.4],[67,4.5],[70,1.4],[74,2.8],[77,-1.8],[81,3.1],[84,-2.2]],
   horn:[[43,2],[46,-1.6],[50,-2.9],[53,-3.1],[57,0],[60,-1.6]],
   harp:[[55,-6.4],[59,-10.7],[62,-11.7],[65,-.6],[69,-10],[72,-11.2],[76,-11.4],[79,-6.5]],
   xylophone:[[67,10.4],[72,11.6],[79,13.3],[84,15],[91,15.7],[96,16.4]],
@@ -482,12 +487,37 @@ function decodeBuf(bytes){return new Promise((ok,no)=>{const c=audio();if(!c)ret
 // silence at the front, so skip to 2 ms before the first sample above -40 dB.
 function soundStart(buf){const d=buf.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]));if(!pk)return 0;
   const th=pk*.01;for(let i=0;i<d.length;i++)if(Math.abs(d[i])>th)return Math.max(0,i/buf.sampleRate-.002);return 0}
-function loadSmp(f){if(SMP[f])return SMP[f];const e=SMP[f]={buf:null,off:0,busy:true};
-  e.p=fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(decodeBuf).then(b=>{e.off=soundStart(b);e.buf=b}).catch(()=>{e.failed=true}).then(()=>{e.busy=false});
+// e.why says what went wrong, for the sound status line. A redirect is not
+// followed: these files never redirect unless a login page is in the way.
+function loadSmp(f){if(SMP[f])return SMP[f];const e=SMP[f]={buf:null,off:0,busy:true,why:null};
+  const no=w=>{if(!e.why)e.why=w;throw e.why};
+  e.p=fetch(f,{credentials:'same-origin',redirect:'manual'}).catch(()=>no('fetch failed (network)')).then(r=>{
+      if(r.type==='opaqueredirect')no('fetch failed (redirected, login page?)');if(!r.ok)no('fetch failed ('+r.status+')');
+      const ty=(r.headers.get('content-type')||'').split(';')[0];if(ty&&!/^audio\/|octet-stream/.test(ty))no('fetch failed (got '+ty+')');
+      return r.arrayBuffer().catch(()=>no('fetch failed (body)'))})
+    .then(b=>decodeBuf(b).catch(()=>no('decode failed'))).then(b=>{e.off=soundStart(b);e.buf=b})
+    .catch(()=>{e.failed=true;if(!e.why)e.why='load failed'}).then(()=>{e.busy=false;sndShow()});
   return e}
+// Sound status (top bar of the game screen): counts every recorded-sound
+// note of the game's music (not the ticks, count-ins, claps, cheer or glide,
+// which are generated on purpose). "recorded" when every note so far was a
+// recording; "generated" with the reasons and counts when any note fell
+// back to the generated sound (that note alone: never both for one note).
+const SND={rec:0,gen:0,why:{}};
+function sndReset(){SND.rec=0;SND.gen=0;SND.why={};sndShow()}
+function sndWhy(f){const e=SMP[f];return!e?'not requested':e.why||(e.busy?(e.slow?'timeout':'still loading'):!ac?'audio off':'not loaded')}
+function sndNote(f,ok){if(ok)SND.rec++;else{SND.gen++;const w=sndWhy(f);(SND.why[w]=SND.why[w]||new Set()).add(f)}sndShow()}
+function sndShow(){const el=$('#sndStat');if(!el||!G)return;
+  const why=SND.why,need=needs(S.game,S.level),bad={};let txt;
+  if(SND.gen){txt='Sound: generated ⚠ ('+Object.entries(why).map(([w,fs])=>w+' ×'+fs.size+' file'+(fs.size>1?'s':'')).join(', ')+') · '+SND.gen+' of '+(SND.rec+SND.gen)+' notes'}
+  else if(SND.rec)txt='Sound: recorded ✓ · '+SND.rec+' notes';
+  else if(!need.length)txt='Sound: generated (this game has no recorded notes)';
+  else{need.forEach(f=>{const e=SMP[f];if(!e||!e.buf){const w=sndWhy(f);bad[w]=(bad[w]||0)+1}});const b=Object.entries(bad);
+    txt=b.length?'Sound: generated ⚠ ('+b.map(([w,n])=>w+' ×'+n+' file'+(n>1?'s':'')).join(', ')+')':'Sound: recorded ✓ · '+need.length+' files ready'}
+  if(el.textContent!==txt){el.textContent=txt;el.classList.toggle('warn',txt.includes('⚠'))}}
 // Plays a loaded recording at context time t; false if it isn't loaded.
 // d: cut after d seconds with a short release (null: its natural length).
-function playSmp(f,t,rate,peak,d,rel=.1){const e=SMP[f];if(!e||!e.buf||!ac)return false;const a=ac,s=a.createBufferSource(),g=a.createGain();
+function playSmp(f,t,rate,peak,d,rel=.1){const e=SMP[f];if(!e||!e.buf||!ac){sndNote(f,false);return false}sndNote(f,true);const a=ac,s=a.createBufferSource(),g=a.createGain();
   s.buffer=e.buf;s.playbackRate.value=rate;const nat=(e.buf.duration-e.off)/rate,len=d==null?nat:Math.min(Math.max(.05,d),nat),r=Math.min(rel,len/2);
   g.gain.setValueAtTime(peak,t);g.gain.setValueAtTime(peak,t+len-r);g.gain.linearRampToValueAtTime(0,t+len);
   s.connect(g);g.connect(a.destination);s.start(t,e.off);s.stop(t+len+.03);return true}
@@ -731,7 +761,7 @@ const gm=()=>GAMES[S.game];
 function start(){
   const g=gm();S.names=S.names.map((n,i)=>n.trim()||`Team ${'ABCD'[i]}`);
   G={round:1,scores:Array(S.teams).fill(0),hist:[],phase:g.kind==='create'?'create':'ready',tune:g.kind==='create'?null:g.make(S.level,1),garden:[]};
-  $('#setup').hidden=true;$('#game').hidden=false;$('#conf').innerHTML='';
+  $('#setup').hidden=true;$('#game').hidden=false;$('#conf').innerHTML='';sndReset();
   $('#board').hidden=!!(g.coop||g.kind==='create');
   $('#keys').textContent=g.kind==='create'?'1–8 plant · Space play our song · Z undo · P pick a student':'Space next · ← replay · 1–4 point · Z undo · P pick a student · F full screen';
   audio();render();board();
@@ -796,7 +826,7 @@ function begin(){
   unlockAudio();if(loadingSounds)return;
   const need=needs(S.game,S.level);if(need.every(f=>SMP[f]&&!SMP[f].busy))return start();
   const b=$('#start');loadingSounds=true;b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='Loading sounds…';
-  Promise.race([Promise.all(need.map(f=>loadSmp(f).p)),new Promise(r=>setTimeout(r,8000))]).then(()=>{
+  Promise.race([Promise.all(need.map(f=>loadSmp(f).p)),new Promise(r=>setTimeout(r,8000))]).then(()=>{need.forEach(f=>{if(SMP[f].busy)SMP[f].slow=true});
     loadingSounds=false;b.disabled=false;b.removeAttribute('aria-busy');b.textContent='Start game';if(!$('#setup').hidden)start()})}
 
 /* ---------- screens ---------- */
