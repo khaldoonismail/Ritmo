@@ -26,7 +26,7 @@ export const SAMPLE_SOURCES: SampleSource[] = [
     licence: "CC0 1.0",
     licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     url: "https://github.com/sgossner/VSCO-2-CE",
-    used: "the plucked double bass",
+    used: "the plucked double bass; Class Mode's orchestra: violin, cello (bowed and plucked), flute, clarinet, trumpet, French horn, harp, timpani, xylophone, glockenspiel",
   },
   {
     name: "Freesound",
