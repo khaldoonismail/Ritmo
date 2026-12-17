@@ -68,6 +68,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
       <button data-v="stand">Standing</button><button data-v="seat">Seated</button>
     </div></div>
     <div class="row" id="rowOpt" hidden><div class="lab" id="optLab"></div><div class="seg" data-k="split" id="optSel"></div></div>
+    <div class="row" id="rowRel"><div class="lab">Include religious and holiday songs</div><div class="seg" data-k="rel" id="relSel"><button data-v="0">Off<small>skip them</small></button><button data-v="1">On<small>hymns, Christmas, New Year</small></button></div></div>
     <div class="row" id="rowSound"><div class="lab">Sound</div><div class="seg" data-k="sound" id="sndSel"></div></div>
     <div class="row"><div class="lab">Level <span id="lvlN" class="lvlN"></span></div><div class="seg" data-k="level" id="lvl"></div></div>
     <div class="row" id="rowRounds"><div class="lab" id="roundsLab">Rounds</div><div class="seg" data-k="rounds">
@@ -880,29 +881,31 @@ function ansNext(key,n,c=2){const H=HIST[key]||(HIST[key]=[]),bad=H.length>1&&H[
 // Put the right answer at a balanced position among the others.
 const place=(key,right,others,n)=>{const p=ansNext(key,n),o=others.slice(0,n-1);o.splice(p,0,right);return{op:o,ans:p}};
 
-/* Tunes: scale degrees (0 = do, 7 = high do, -3 = low so) and beats.
+/* rel: a religious or holiday song (hymn, spiritual, Christmas or New
+   Year). Off by default: then the games use only the other tunes.
+   Tunes: scale degrees (0 = do, 7 = high do, -3 = low so) and beats.
    Traditional children's and folk tunes (public domain), their opening
    phrase, then newly composed tunes. Each gets a key (k, semitones). */
 const SCALE={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10]};
 const dg=(d,sc='maj')=>SCALE[sc][((d%7)+7)%7]+12*Math.floor(d/7);
-const T=(n,s)=>({n,m:s.trim().split(/\s+/).map(x=>{const[d,b]=x.split(':');return[+d,b?+b:1]})});
+const T=(n,s,rel)=>({n,rel:!!rel,m:s.trim().split(/\s+/).map(x=>{const[d,b]=x.split(':');return[+d,b?+b:1]})});
 const TRAD=[[
   T('Hot Cross Buns','2 1 0:2 2 1 0:2'),T('Mary Had a Little Lamb','2 1 0 1 2 2 2:2'),T('Twinkle, Twinkle, Little Star','0 0 4 4 5 5 4:2'),
   T('Au Clair de la Lune','0 0 0 1 2:2 1:2'),T('Lightly Row','4 2 2:2 3 1 1:2'),T('Go Tell Aunt Rhody','2 2 1 0 0:2 1 1 3 2 1:2'),
-  T('When the Saints Go Marching In','0 2 3 4:4'),T('This Old Man','4 2 4:2 4 2 4:2'),T('Frère Jacques','0 1 2 0 0 1 2 0'),
-  T('Ode to Joy','2 2 3 4 4 3 2 1'),T('London Bridge','4:1.5 5:.5 4 3 2 3 4:2'),T('Jingle Bells','2 2 2:2 2 2 2:2')],[
+  T('When the Saints Go Marching In','0 2 3 4:4',1),T('This Old Man','4 2 4:2 4 2 4:2'),T('Frère Jacques','0 1 2 0 0 1 2 0'),
+  T('Ode to Joy','2 2 3 4 4 3 2 1'),T('London Bridge','4:1.5 5:.5 4 3 2 3 4:2'),T('Jingle Bells','2 2 2:2 2 2 2:2',1)],[
   T('Row, Row, Row Your Boat','0:1.5 0:1.5 0 1:.5 2:1.5 2 1:.5 2 3:.5 4:3'),T('Old MacDonald','0 0 0 -3 -2 -2 -3:2 2 2 1 1 0:2'),
   T('Yankee Doodle','0 0 1 2 0 2 1 -3'),T('Camptown Races','4 4 2 4 5 4 2:2 2 1:2 2 1:2'),
   T('Oh! Susanna','0:.5 1:.5 2 4 4 5:.5 4:.5 2 0:1.5 1:.5 2 2 1 0 1:2'),T('Pop Goes the Weasel','0 0:.5 1 1:.5 2:.5 4:.5 2:.5 0:1.5'),
-  T('Michael, Row the Boat Ashore','0 2 4:2 2 4 5 4:2'),T('Alouette','0 1:.5 2:.5 2 2 1:.5 0:.5 1:.5 2:.5 0 -3'),
+  T('Michael, Row the Boat Ashore','0 2 4:2 2 4 5 4:2',1),T('Alouette','0 1:.5 2:.5 2 2 1:.5 0:.5 1:.5 2:.5 0 -3'),
   T('Itsy Bitsy Spider','-3:.5 0 0:.5 0 1:.5 2:1.5 2 2:.5 1 0:.5 1 2:.5 0:1.5'),T('The Wheels on the Bus','0 3 3:.5 3:.5 3 5 7 5 3:2'),
   T('If You’re Happy and You Know It','-3:.5 -3:.5 0 0 0 0 0:.5 0:.5 -1 0 1:2'),T('La Cucaracha','-3:.5 -3:.5 -3:.5 0:1.5 2 -3:.5 -3:.5 -3:.5 0:1.5 2:2')],[
-  T('Brahms’ Lullaby','2:.5 2:.5 4:2 2:.5 2:.5 4:2 2:.5 4:.5 7 6:1.5 5:.5 5 4:2'),T('Amazing Grace','-3 0:2 2:.5 0:.5 2:2 1 0:2 -2 -3:2'),
-  T('Auld Lang Syne','-3 0:1.5 0:.5 0 2 1:1.5 0:.5 1 2:.5 1:.5 0:1.5 0:.5 2 4 5:3'),T('Sakura Sakura','5 5 6:2 5 5 6:2 5 6 7 6 5 6:.5 5:.5 3:2'),
+  T('Brahms’ Lullaby','2:.5 2:.5 4:2 2:.5 2:.5 4:2 2:.5 4:.5 7 6:1.5 5:.5 5 4:2'),T('Amazing Grace','-3 0:2 2:.5 0:.5 2:2 1 0:2 -2 -3:2',1),
+  T('Auld Lang Syne','-3 0:1.5 0:.5 0 2 1:1.5 0:.5 1 2:.5 1:.5 0:1.5 0:.5 2 4 5:3',1),T('Sakura Sakura','5 5 6:2 5 5 6:2 5 6 7 6 5 6:.5 5:.5 3:2'),
   T('Greensleeves','5 7:2 8 9:1.5 10:.5 9 8:2 6 4:1.5 5:.5 6 7:2 5 5:1.5'),T('Minuet in G (Petzold)','4 0:.5 1:.5 2:.5 3:.5 4 0 0 5 3:.5 4:.5 5:.5 6:.5 7 0 0'),
-  T('Clementine','0:.75 0:.25 0 -3 2:.75 2:.25 2 0 0:.75 2:.25 4:1.5 4:.5 3:.5 2:.5 1:2'),T('Deck the Halls','4:1.5 3:.5 2 1 0 1 2 0 1:.5 2:.5 3:.5 1:.5 2:1.5 1:.5 0 -1 0:2'),
-  T('Joy to the World','7 6:.75 5:.25 4:1.5 3:.5 2 1 0:2'),T('Good King Wenceslas','0 0 0 1 0 0 -3:2 -2 -3 -2 -1 0:2 0:2'),
-  T('Silent Night','4:1.5 5:.5 4 2:3 4:1.5 5:.5 4 2:3')]];
+  T('Clementine','0:.75 0:.25 0 -3 2:.75 2:.25 2 0 0:.75 2:.25 4:1.5 4:.5 3:.5 2:.5 1:2'),T('Deck the Halls','4:1.5 3:.5 2 1 0 1 2 0 1:.5 2:.5 3:.5 1:.5 2:1.5 1:.5 0 -1 0:2',1),
+  T('Joy to the World','7 6:.75 5:.25 4:1.5 3:.5 2 1 0:2',1),T('Good King Wenceslas','0 0 0 1 0 0 -3:2 -2 -3 -2 -1 0:2 0:2',1),
+  T('Silent Night','4:1.5 5:.5 4 2:3 4:1.5 5:.5 4 2:3',1)]];
 // Newly composed: mostly steps, some leaps to the chord notes, ending on do.
 const RHY=[[[1,1,1,1,1,1,2],[1,1,2,1,1,2],[1,1,1,1,2,2],[2,1,1,1,1,2],[1,1,1,1,1,1,1,1]],
   [[1,.5,.5,1,1,1,.5,.5,2],[.5,.5,1,.5,.5,1,1,1,2],[1,1,.5,.5,1,1,1,2],[1.5,.5,1,1,1.5,.5,2],[1,1,1,.5,.5,1,1,2]],
@@ -915,7 +918,8 @@ function compose(L,n,seed,avoid){const r=rng(seed),out=[],seen=new Set(avoid);
     const key=m.map(x=>x.join(':')).join(' ');if(seen.has(key))continue;seen.add(key);out.push({n:'Ritmo tune '+(L*100+out.length+1),m})}
   return out}
 const KEYS=[0,2,-1,4,1,3,-2,5,-3,2];
-const LIB=TRAD.map((tr,i)=>[...tr,...compose(i+1,30-tr.length,101+i,tr.map(t=>t.m.map(x=>x.join(':')).join(' ')))].map((t,j)=>({...t,k:KEYS[j%10]})));
+const LIB=TRAD.map((tr,i)=>[...tr,...compose(i+1,30-tr.filter(t=>!t.rel).length,101+i,tr.map(t=>t.m.map(x=>x.join(':')).join(' ')))].map((t,j)=>({...t,k:KEYS[j%10]})));
+const relOn=()=>S.rel===1,RK=()=>relOn()?'+r':'',tunes=L=>relOn()?LIB[L-1]:LIB[L-1].filter(t=>!t.rel);
 const tsemi=(t,sc='maj',k=t.k)=>t.m.map(([d,b])=>[k+dg(d,sc),b]);
 const beatsOf=m=>m.reduce((x,y)=>x+y[1],0);
 // Each recorded instrument's notes, in semitones from middle C (its samples
@@ -934,6 +938,9 @@ function playMelR(mel,beat,vol=.4,chord,cv=.11,art=.95){const a=audio(),len=beat
 /* Up or Down: 15 up and 15 down per level. Level 1 slides, level 2 five
    notes up or down the scale, level 3 three small steps; different keys
    and starting notes. */
+/* Long or Short level 1, long notes: two notes, each pair its own start
+   and its own leap, so no two sound alike. One per library tune. */
+const LONG1=Array.from({length:40},(_,j)=>{const a=[-5,4,-1,9,2,12,-3,7,0,14,5][j%11];return[a,a+[3,-4,7,-2,5,-7,4][j%7]]});
 const UPDN=[[],[],[]];
 for(let i=0;i<15;i++){const lo=-10+(i*3)%11,sp=12+(i*5)%13,du=1.5+(i%4)*.25,lo2=-9+(i*4)%11,sp2=12+(i*7)%13,du2=1.5+((i+2)%4)*.25;
   UPDN[0].push({up:true,glide:true,from:lo,to:lo+sp,dur:du},{up:false,glide:true,from:lo2+sp2,to:lo2,dur:du2});
@@ -1010,7 +1017,8 @@ const BBX=[1,2,3].map(L=>bandSets(L,50+L));
    (8 even notes, ending on do); B and C from their own lists. */
 const FB2=[...FB,...FB.map(m=>m.map(s=>s+2))],FC2=[...FC,...FC.slice(0,2).map(m=>m.map(s=>s-2))];
 const PIECES=LIB.map(lib=>{const seen=new Set();return lib.map((t,i)=>{const ds=t.m.map(x=>x[0]);let A=ds.slice(0,7);while(A.length<7)A.push(ds[A.length%ds.length]);
-  A=[...A,0].map(d=>dg(d));let k=A.join();if(seen.has(k)){A[6]=A[6]===2?4:2;k=A.join()}seen.add(k);return{A,B:FB2[i%8],C:FC2[i%6],tune:t.n}})});
+  A=[...A,0].map(d=>dg(d));let k=A.join();if(seen.has(k)){A[6]=A[6]===2?4:2;k=A.join()}seen.add(k);return{A,B:FB2[i%8],C:FC2[i%6],tune:t.n,rel:t.rel}})});
+const piecesOf=L=>PIECES[L-1].filter(p=>relOn()||!p.rel);
 
 const MAJ=[0,2,4,5,7,9,11,12,14,16,17,19],MAJ8=[0,2,4,5,7,9,11,12],MIN8=[0,2,3,5,7,8,10,12];
 const SONGS={
@@ -1019,15 +1027,17 @@ const SONGS={
   ode:{name:'Ode to Joy',seq:'E1 E1 F1 G1 G1 F1 E1 D1 C1 C1 D1 E1 E1.5 D.5 D2'},
   twinkle:{name:'Twinkle, Twinkle, Little Star',seq:'C1 C1 G1 G1 A1 A1 G2 F1 F1 E1 E1 D1 D1 C2'},
   lightly:{name:'Lightly Row',seq:'G1 E1 E2 F1 D1 D2 C1 D1 E1 F1 G1 G1 G2 G1 E1 E1 E1 F1 D1 D1 D1 C1 E1 G1 G1 C4'},
-  jingle:{name:'Jingle Bells',seq:'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'},
+  jingle:{rel:1,name:'Jingle Bells',seq:'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'},
   london:{name:'London Bridge',seq:'G1.5 A.5 G1 F1 E1 F1 G2 D1 E1 F2 E1 F1 G2 G1.5 A.5 G1 F1 E1 F1 G2 D2 G2 E1 C3'},
   oldman:{name:'This Old Man',seq:'G1 E1 G2 G1 E1 G2 A1 G1 F1 E1 D1 E1 F2 E1 F1 G1 C1 C.5 C.5 C1 C.5 D.5 E.5 F.5 G2 G1 D1 D1 F1 E1 D1 C4'},
   steps:{name:'Bell Steps (new tune)',seq:'C1 D1 E2 E1 D1 C2 D1 E1 D1 E1 C4'},
   sunny:{name:'Sunny Bells (new tune)',seq:'C1 E1 G2 G1 E1 C2 E1 E1 G1 G1 C4'},
   frog:{name:'Hopping Frog (new tune)',seq:'G1 E1 G1 E1 G1 G1 E2 A1 A1 G1 E1 G2 E2'},
+  seesaw:{name:'Seesaw Bells (new tune)',seq:'E1 G1 E1 G1 D1 E1 C2 E1 G1 F1 E1 D1 D1 C2'},
   rainbow:{name:'Rainbow Bells (new tune)',seq:'C1 D1 E1 F1 G2 A2 G1 F1 E1 D1 C2 E1 G1 A1 G1 F1 D1 C4'}
 };
-const BELLS=[['hcb','steps','sunny','frog'],['mary','ode','lightly','jingle'],['twinkle','london','oldman','rainbow']];
+const bellsOf=L=>BELLS[L-1].filter(k=>relOn()||!SONGS[k].rel);
+const BELLS=[['hcb','steps','sunny','frog'],['mary','ode','lightly','jingle','seesaw'],['twinkle','london','oldman','rainbow']];
 const GAMES={
   updown:{title:'Up or Down',concept:'pitch',kind:'guess',desc:'The class hears a melody and shows whether it goes up or down.',q:'Does the music go up or down?',levels:['1 · big slide','2 · 5 notes','3 · 3 small steps'],
     count:L=>UPDN[L-1].length,
@@ -1040,8 +1050,8 @@ const GAMES={
     opts:(t,s)=>[{name:'Up',icon:arrow(1,'#ffd23f'),rule:s==='stand'?'Stand up':'Hands up'},{name:'Down',icon:arrow(0,'#ff9ee0'),rule:s==='stand'?'Sit down':'Hands on knees'}],
     reveal:t=>stairs(t.up?0:7)},
   happy:{title:'Happy or Sad',concept:'mood',kind:'guess',desc:'The class hears a short tune and shows if it sounds happy or sad.',q:'Does the music sound happy or sad?',levels:['1 · very clear','2 · medium','3 · tricky'],
-    count:L=>LIB[L-1].length,
-    make(L){const x=take('happy'+L,LIB[L-1]),h=ansNext('happy'+L,2)===0,k=x.k+(L===1?(h?4:-4):0);return{ans:h?0:1,name:x.n,mel:tsemi(x,h?'maj':'min',k),chord:(h?[0,4,7]:[0,3,7]).map(s=>s+k-12),gap:L===1?(h?.35:.65):L===2?(h?.4:.55):.45}},
+    lib:true,count:L=>tunes(L).length,
+    make(L){const x=take('happy'+L+RK(),tunes(L)),h=ansNext('happy'+L,2)===0,k=x.k+(L===1?(h?4:-4):0);return{ans:h?0:1,name:x.n,mel:tsemi(x,h?'maj':'min',k),chord:(h?[0,4,7]:[0,3,7]).map(s=>s+k-12),gap:L===1?(h?.35:.65):L===2?(h?.4:.55):.45}},
     play:t=>playPhrase(t.mel,t.gap,t.chord),
     opts:(t,s)=>[{name:'Happy',icon:sun(),rule:s==='stand'?'Jump with arms wide':'Arms up, big smile'},{name:'Sad',icon:cloud(),rule:'Hug yourself, head down'}],
     reveal:t=>scene(t.ans===0)},
@@ -1057,14 +1067,14 @@ const GAMES={
       if(ph==='show')return`<p class="kick">Follow the beat</p><h2 class="q rq">${team}, your turn!</h2>${box}`;
       return`<p class="kick">Teacher decides</p><h2 class="q rq">Did ${team} get it?</h2>${box}<p class="hint">Tap the team for a point · <b>←</b> hear it again · <b>Space</b> ${G.round>=S.rounds?'for the results':'next round'}</p>`}},
   train:{title:'Music Train',concept:'tempo',kind:'guess',desc:'The class hears the train music and shows if it is slow or fast.',q:'Is the train slow or fast?',levels:['1 · very clear','2 · medium','3 · tricky'],
-    count:L=>LIB[L-1].length,
-    make(L){const x=take('train'+L,LIB[L-1]),f=ansNext('train'+L,2)===1,g=[[.62,.2],[.48,.27],[.4,.31]][L-1];return{ans:f?1:0,fast:f,mel:tsemi(x),chord:[-12,-8,-5].map(s=>s+x.k),gap:f?g[1]:g[0]}},
+    lib:true,count:L=>tunes(L).length,
+    make(L){const x=take('train'+L+RK(),tunes(L)),f=ansNext('train'+L,2)===1,g=[[.62,.2],[.48,.27],[.4,.31]][L-1];return{ans:f?1:0,fast:f,mel:tsemi(x),chord:[-12,-8,-5].map(s=>s+x.k),gap:f?g[1]:g[0]}},
     play:t=>playMelR(t.mel,t.gap,.4,t.chord),
     opts:(t,s)=>[{name:'Slow',icon:train(0),rule:s==='stand'?'Walk on the spot':'Pat your knees slowly'},{name:'Fast',icon:train(1),rule:s==='stand'?'Run on the spot':'Pat your knees quickly'}],
     reveal:t=>`<div class="scene tr"><div class="rail"></div><div class="mov" style="animation-duration:${t.fast?1.6:6.5}s">${train(t.fast)}</div></div>`},
   sleepy:{title:'Sleepy Town',concept:'dynamics',kind:'guess',desc:'The class hears the town music and shows if it is quiet or loud.',q:'Is the music quiet or loud?',levels:['1 · very clear','2 · medium','3 · tricky'],
-    count:L=>LIB[L-1].length,
-    make(L){const x=take('sleepy'+L,LIB[L-1]),l=ansNext('sleepy'+L,2)===1,v=[[.06,.6],[.11,.5],[.17,.4]][L-1];return{ans:l?1:0,loud:l,mel:tsemi(x),chord:[-12,-8,-5].map(s=>s+x.k),gap:.36,vol:l?v[1]:v[0]}},
+    lib:true,count:L=>tunes(L).length,
+    make(L){const x=take('sleepy'+L+RK(),tunes(L)),l=ansNext('sleepy'+L,2)===1,v=[[.06,.6],[.11,.5],[.17,.4]][L-1];return{ans:l?1:0,loud:l,mel:tsemi(x),chord:[-12,-8,-5].map(s=>s+x.k),gap:.36,vol:l?v[1]:v[0]}},
     play:t=>playMelR(t.mel,t.gap,t.vol,t.chord,t.vol*.28),
     opts:(t,s)=>[{name:'Quiet',icon:moon(),rule:s==='stand'?'Crouch small and whisper “shh”':'Whisper “shh”'},{name:'Loud',icon:burst(),rule:s==='stand'?'Stretch tall, arms wide open':'Open your arms wide'}],
     reveal:t=>t.loud?`<div class="scene ld"><div class="bst">${burst()}</div><div class="hero">${face('loud')}</div></div>`:`<div class="scene nt"><div class="mn">${moon()}</div><i class="zz">z</i><i class="zz" style="animation-delay:.8s">z</i><i class="zz" style="animation-delay:1.6s">z</i><div class="hero">${face('sleep')}</div></div>`},
@@ -1076,8 +1086,8 @@ const GAMES={
     visual:t=>staff(t.step,false,t.clef),
     reveal:t=>staff(t.step,true,t.clef)},
   bell:{title:'Bell Tree',concept:'melody',kind:'perform',coop:true,desc:'The class splits into colour groups. Each group sings or claps when its bell lights up, and together they play a song.',levels:['1 · 3 bells','2 · 4–5 bells','3 · 6 bells'],
-    count:L=>BELLS[L-1].length,unit:'songs',
-    make(L,round=1){const k=take('bell'+L,BELLS[L-1]),seq=SONGS[k].seq.split(' ').map(x=>[x[0],parseFloat(x.slice(1))]);
+    lib:true,count:L=>bellsOf(L).length,unit:'songs',
+    make(L,round=1){const k=take('bell'+L+RK(),bellsOf(L)),seq=SONGS[k].seq.split(' ').map(x=>[x[0],parseFloat(x.slice(1))]);
       return{song:SONGS[k].name,seq,notes:[...new Set(seq.map(x=>x[0]))].sort((a,b)=>ni(a)-ni(b)),bpm:Math.min(132,[84,92,100][L-1]+4*(round-1))}},
     play(t,mode){const a=audio();clearT();const b=60/t.bpm,snd=mode!=='perform',total=t.seq.reduce((s,x)=>s+x[1],0),now=a?a.currentTime+.08:0;let acc=0;
       if(a)for(let i=0;i<Math.ceil(total);i++)voice(i%4?1175:1568,now+i*b,.05,snd?.06:.14);
@@ -1099,17 +1109,17 @@ const GAMES={
     visual:t=>tray(t,false),
     reveal:t=>tray(t,true)},
   instr:{title:'Instrument Detective',concept:'timbre',kind:'guess',desc:'The class hears an instrument and mimes playing the one they think it is.',q:'Which instrument is playing?',levels:['1 · 2 instruments','2 · 3 instruments','3 · 4 instruments'],
-    count:L=>LIB[L-1].length,
-    make(L){const set=INSET[L-1],a=ansNext('instr'+L,set.length),k=set[a],m=INS[k].fam?take('instrM'+k,INS[k].fam):k,x=take('instr'+L,LIB[L-1]);return{set,k,m,ans:a,mel:tsemi(x)}},
+    lib:true,count:L=>tunes(L).length,
+    make(L){const set=INSET[L-1],a=ansNext('instr'+L,set.length),k=set[a],m=INS[k].fam?take('instrM'+k,INS[k].fam):k,x=take('instr'+L+RK(),tunes(L));return{set,k,m,ans:a,mel:tsemi(x)}},
     play(t){const a=audio();if(!a)return 2.6;const now=a.currentTime+.06;
       if(t.m==='timpani'){[[0,'low'],[.4,'high'],[.8,'low'],[1.2,'high'],[1.4,'high'],[1.6,'low'],[2.2,'low']].forEach(([o,h])=>timp(now+o,h));return 2.6}
-      const M=MEMBER[t.m],R=IRANGE[t.m]||IRANGE.piano,sh=fitIn(t.mel.map(x=>x[0]+M.oct),R[0],R[1]);let at=0;t.mel.forEach(([s,b])=>{detNote(t.m,s+sh,now+at,b*.42*.95);at+=b*.42});return at},
+      const M=MEMBER[t.m],R=IRANGE[t.m]||IRANGE.piano,sh=fitIn(t.mel.map(x=>x[0]+M.oct),R[0],R[1]);let at=0;t.mel.forEach(([s,b])=>{let v=s+sh;while(v+M.oct>R[1])v-=12;while(v+M.oct<R[0])v+=12;detNote(t.m,v,now+at,b*.42*.95);at+=b*.42});return at},
     opts:t=>t.set.map(k=>INS[k]),
     reveal:t=>`<div class="scene ins"><div class="bigi">${INS[t.k].icon}</div><div class="hero">${face()}</div></div>${INS[t.k].fam?`<p class="legend">It was the ${MEMBER[t.m].n}.</p>`:''}`},
   same:{title:'Same or Different',concept:'structure',kind:'guess',showVisual:true,listenHint:'Are the two tunes the same?',desc:'The class hears two short tunes and shows if they are the same or different.',q:'Are the two tunes the same?',levels:['1 · very different','2 · 2 notes change','3 · 1 note changes'],
-    count:L=>LIB[L-1].length,
-    make(L){const x=take('same'+L,LIB[L-1]),same=ansNext('same'+L,2)===0,Ar=x.m;let Br=Ar.map(y=>y.slice());
-      if(!same){if(L===1){const y=take('same2'+L,LIB[L-1].filter(z=>z!==x));Br=y.m.map(z=>z.slice())}
+    lib:true,count:L=>tunes(L).length,
+    make(L){const x=take('same'+L+RK(),tunes(L)),same=ansNext('same'+L,2)===0,Ar=x.m;let Br=Ar.map(y=>y.slice());
+      if(!same){if(L===1){const y=take('same2'+L+RK(),tunes(L).filter(z=>z!==x));Br=y.m.map(z=>z.slice())}
         else{shuffle([...Array(Br.length).keys()].slice(1,-1)).slice(0,L===2?2:1).forEach(i=>{const p=Br[i][0];Br[i][0]=L===3?p+(Math.random()<.5?-1:1):p+(Math.random()<.5?-1:1)*(2+rnd(2))})}}
       const A=Ar.map(y=>x.k+dg(y[0])),B=Br.map(y=>x.k+dg(y[0]));return{A,B,Ab:Ar.map(y=>y[1]),Bb:Br.map(y=>y[1]),same,ans:same?0:1}},
     play(t){const a=audio(),g=.34,n1=t.Ab.reduce((x,y)=>x+y,0)*g,gp=.8,len=n1+gp+t.Bb.reduce((x,y)=>x+y,0)*g;
@@ -1119,15 +1129,15 @@ const GAMES={
     visual:()=>pair(),
     reveal:t=>graph(t)},
   long:{title:'Long or Short',concept:'duration',kind:'guess',desc:'The class hears long or short notes and shows the answer with their arms.',q:'Are the notes long or short?',levels:['1 · very clear','2 · medium','3 · tricky'],
-    count:L=>LIB[L-1].length,
-    make(L){const x=take('long'+L,LIB[L-1]),long=ansNext('long'+L,2)===0,[n,g,d]=[[[2,1.6,1.55],[8,.22,.1]],[[4,.9,.86],[8,.3,.12]],[[5,.6,.57],[7,.38,.19]]][L-1][long?0:1],m=tsemi(x);
+    lib:true,count:L=>tunes(L).length,
+    make(L){const x=take('long'+L+RK(),tunes(L)),long=ansNext('long'+L,2)===0,[n,g,d]=[[[2,1.6,1.55],[8,.22,.1]],[[4,.9,.86],[8,.3,.12]],[[5,.6,.57],[7,.38,.19]]][L-1][long?0:1],m=L===1&&long?LONG1[LIB[0].indexOf(x)].map(s=>[s,1]):tsemi(x);
       return{long,ans:long?0:1,len:n*g,seq:Array.from({length:n},(_,i)=>({s:m[i%m.length][0],at:i*g,d}))}},
     play(t){const a=audio();if(a){const now=a.currentTime+.06,sh=fitTo(t.seq.map(x=>x.s+12))+12;t.seq.forEach(x=>pn(x.s+sh,now+x.at,x.d,.4))}return t.len},
     opts:(t,s)=>[{name:'Long',icon:longI,rule:'Stretch your arms out slowly'},{name:'Short',icon:shortI,rule:'Tap your shoulders quickly'}],
     reveal:t=>roll(t)},
   texture:{title:'Solo or Together',concept:'texture',kind:'guess',desc:'The class hears one instrument alone or many playing together, and shows the answer with their hands.',q:'One instrument, or many together?',levels:['1 · very clear','2 · medium','3 · tricky'],
-    count:L=>LIB[L-1].length,
-    make(L){const x=take('texture'+L,LIB[L-1]),together=ansNext('texture'+L,2)===1;return{L,together,ans:together?1:0,k:x.k,m:x.m,gap:.4}},
+    lib:true,count:L=>tunes(L).length,
+    make(L){const x=take('texture'+L+RK(),tunes(L)),together=ansNext('texture'+L,2)===1;return{L,together,ans:together?1:0,k:x.k,m:x.m,gap:.4}},
     play(t){const a=audio(),g=t.gap,nb=beatsOf(t.m),len=nb*g;if(!a)return len;const now=a.currentTime+.06,k=t.k,mel=t.m.map(([d])=>k+dg(d)+12),sh=fitTo(mel);
       let at=0;t.m.forEach(([d,b],i)=>{pn(mel[i]+sh,now+at*g,b*g*.95,.36);at+=b});
       if(t.together){
@@ -1150,8 +1160,8 @@ const GAMES={
     opts:(t,s)=>[{name:'March',icon:beatsI(2),rule:s==='stand'?'March on the spot':'Tap your knees: left, right'},{name:'Waltz',icon:beatsI(3),rule:s==='stand'?'Sway side to side':'Sway your arms: 1, 2, 3'}],
     reveal:t=>`<div class="rj beats" style="--n:${t.n}">${Array.from({length:t.n},(_,i)=>`<div class="bt${i?'':' strong'}"><div class="sh">${i+1}</div><b>${i?'weak':'strong'}</b></div>`).join('')}</div><p class="legend">${t.n===2?'2 beats in a bar: ONE two':'3 beats in a bar: ONE two three'}</p>`},
   smooth:{title:'Smooth or Jumpy',concept:'articulation',kind:'guess',desc:'The class hears a tune played smoothly or in short, bouncy notes and moves to match.',q:'Is the music smooth or jumpy?',levels:['1 · very clear','2 · medium','3 · tricky'],
-    count:L=>LIB[L-1].length,
-    make(L){const x=take('smooth'+L,LIB[L-1]),sm=ansNext('smooth'+L,2)===0,g=.36,m=tsemi(x);let at=0;const seq=m.map(([s,b])=>{const e={s,at:at*g,d:sm?b*g*1.02:[.07,.11,.17][L-1]};at+=b;return e});return{long:sm,ans:sm?0:1,len:at*g,seq}},
+    lib:true,count:L=>tunes(L).length,
+    make(L){const x=take('smooth'+L+RK(),tunes(L)),sm=ansNext('smooth'+L,2)===0,g=.36,m=tsemi(x);let at=0;const seq=m.map(([s,b])=>{const e={s,at:at*g,d:sm?b*g*1.02:[.07,.11,.17][L-1]};at+=b;return e});return{long:sm,ans:sm?0:1,len:at*g,seq}},
     play(t){const a=audio();if(a){const now=a.currentTime+.06,sh=fitTo(t.seq.map(x=>x.s+7))+7;t.seq.forEach(x=>pn(x.s+sh,now+x.at,x.d,.4))}return t.len},
     opts:(t,s)=>[{name:'Smooth',icon:smoothI,rule:'Move your arms like waves'},{name:'Jumpy',icon:jumpyI,rule:s==='stand'?'Bounce like a ball':'Bounce your hands on your knees'}],
     reveal:t=>roll(t)},
@@ -1197,8 +1207,8 @@ const GAMES={
     visual:t=>`<div class="symbox">${symArt(t.it.id)}</div>`,
     reveal:t=>`<div class="symbox">${symArt(t.it.id)}</div>${ART[t.it.id]().length&&/^<text/.test(ART[t.it.id]()[1])?'':`<h3 class="symn">${nm(t.it.n)}</h3>`}<p class="legend">${nm(t.it.e)}</p>`},
   form:{title:'Form Detective',concept:'structure',kind:'guess',fingers:true,showVisual:true,listenHint:'Show each section with your hands while the music plays.',desc:'The class hears a short piece in sections and shows A and B with their hands while it plays, then picks its form with fingers.',q:'What is the form?',levels:['1 · AB or ABA','2 · + AABA','3 · + rondo ABACA'],
-    count:L=>PIECES[L-1].length,
-    make(L){const fs=FORMS.slice(0,L+1),a=ansNext('form'+L,fs.length),p=take('form'+L,PIECES[L-1]);return{L,fs,form:fs[a],ans:a,...p}},
+    lib:true,count:L=>piecesOf(L).length,
+    make(L){const fs=FORMS.slice(0,L+1),a=ansNext('form'+L,fs.length),p=take('form'+L+RK(),piecesOf(L));return{L,fs,form:fs[a],ans:a,...p}},
     play:playForm,
     opts:t=>t.fs.map((f,i)=>({name:f.split('').join(' '),icon:finger(i+1),rule:`${i+1} finger${i?'s':''}`})),
     visual:t=>formLegend(t),
@@ -1231,6 +1241,7 @@ function paintSetup(){
   $('#rowStyle').hidden=!!(g.fingers||g.noStyle||g.kind==='create');$('#gCount').textContent=Object.keys(GAMES).length+' music games';
   $('#rowRounds').hidden=g.kind==='create';
   const op=g.opt;$('#rowOpt').hidden=!op;if(op){$('#optLab').textContent=op.lab;const el=$('#optSel');el.dataset.k=op.k;el.innerHTML=op.ch.map(([v,l,sm])=>`<button data-v="${v}">${l}${sm?`<small>${sm}</small>`:''}</button>`).join('')}
+  $('#rowRel').hidden=!g.lib;
   const o=ORCHESTRA[S.game];$('#rowSound').hidden=!o;
   if(o)$('#sndSel').innerHTML=`<button data-v="piano">Piano<small>grand piano</small></button><button data-v="orch">Orchestra<small>${o.label}</small></button>`;
   $('#rowTeams').hidden=!!(g.coop||g.kind==='create');
@@ -1246,6 +1257,7 @@ function save(){try{localStorage.setItem('ritmoCM',JSON.stringify(S))}catch(e){}
 try{Object.assign(S,JSON.parse(localStorage.getItem('ritmoCM')||'{}'))}catch(e){}
 if(S.sound!=='orch')S.sound='piano';
 if(S.split!=='split')S.split='turns';
+if(S.rel!==1)S.rel=0;
 // Note names (Symbol Detective): the teacher's choice, at first the one saved in Beat Bakery (UK or US).
 if(S.nn!=='uk'&&S.nn!=='us'){S.nn='us';try{const bb=JSON.parse(localStorage.getItem('ritmo.beatBakery.settings')||'null');if(bb&&bb.names==='uk')S.nn='uk'}catch(e){}}
 $('#heroStairs').innerHTML=stairs(0);
