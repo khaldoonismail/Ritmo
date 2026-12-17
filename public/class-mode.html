@@ -159,6 +159,16 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
 .lane .c{height:clamp(32px,6vh,60px);border-radius:12px;background:rgba(255,255,255,.16)}
 .lane .c:nth-of-type(odd){background:rgba(255,255,255,.26)}
 .lane .c.x{background:var(--c);border:3px solid #fff}
+.cin{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2vw,26px);height:clamp(44px,7vw,84px);margin-bottom:8px}
+#cinN{font-family:Fredoka;font-size:clamp(44px,7vw,84px);line-height:1;min-width:1ch}
+#cinN.pop{animation:cpop .3s ease-out}
+@keyframes cpop{from{transform:scale(1.35)}to{transform:none}}
+.cdots{display:flex;gap:10px}
+.cdots i{width:clamp(14px,1.6vw,22px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.25);transition:transform .1s}
+.cdots i.on{background:var(--acc);transform:scale(1.3)}
+.lane b.beat{animation:lb .3s ease-out}
+@keyframes lb{from{filter:brightness(1.5);transform:scale(1.07)}to{filter:none;transform:none}}
+.lane b.next{box-shadow:0 0 0 5px var(--acc)}
 .lane .c.now{outline:5px solid var(--acc);outline-offset:1px}
 </style>
 <section id="game" hidden>
@@ -1086,11 +1096,18 @@ function startDance(t){const a=audio(),D=t.stop[0]+Math.random()*(t.stop[1]-t.st
   step()}
 function doFreeze(){clearT();G.phase='freeze';render()}
 function countdown(){G.phase='count';let n=3;const step=()=>{if(G.phase!=='count')return;if(n===0){G.phase='show';render();tick(true);return}$('#stage').innerHTML=`<div class="cnt" aria-live="polite">${n}</div>`;tick(false);n--;later(step,800)};step()}
+// The 1-2-3-4 before a team plays. The game's boxes, bells or lanes stay on
+// screen; the count and a beat marker light up above them (Body Band: the
+// lane labels pulse on each count, and the first group is told it starts).
 function countIn(){
-  G.phase='count';const b=60/G.tune.bpm;let n=1;
+  G.phase='count';const b=60/G.tune.bpm;let n=1;render();
+  if(S.game==='bodyband'){const m=$('#bbMsg'),f=$('.lane b');if(m)m.textContent=bbMove(G.tune.parts[0])+' group: get ready, you start!';if(f)f.classList.add('next')}
   const step=()=>{if(G.phase!=='count')return;
     if(n>4){G.phase='show';render();const len=gm().play(G.tune,'perform');later(()=>{if(G.phase==='show'){G.phase='reveal';render()}},len*1000+400);return}
-    $('#stage').innerHTML=`<div class="cnt" aria-live="polite">${n}</div>`;tick(n===1);n++;later(step,b*1000)};
+    const el=$('#cinN');if(el){el.textContent=n;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+    $$('.cdots i').forEach((d,j)=>d.classList.toggle('on',j===n-1));
+    $$('.lane b').forEach(x=>{x.classList.remove('beat');void x.offsetWidth;x.classList.add('beat')});
+    tick(n===1);n++;later(step,b*1000)};
   step();
 }
 function replay(){
@@ -1145,7 +1162,10 @@ function finalHTML(g){
 function render(){
   const g=gm(),t=G.tune;
   $('#rd').textContent=g.title+(g.kind==='create'?'':' · '+(G.phase==='final'?(g.coop?'Well done!':'Final scores'):`Round ${G.round} of ${S.rounds}`));
-  const h=G.phase==='final'?finalHTML(g):g.kind==='create'?gardenHTML():(g.kind==='perform'||g.kind==='dance')?g.render(t,G.phase):guessHTML(g,t);
+  const cin=G.phase==='count'&&g.kind==='perform';
+  let h=G.phase==='final'?finalHTML(g):g.kind==='create'?gardenHTML():(g.kind==='perform'||g.kind==='dance')?g.render(t,cin?'show':G.phase):guessHTML(g,t);
+  // Count-in: the game stays on screen; the count takes the heading's place.
+  if(cin)h=h.replace(/<h2 class="q rq">[\s\S]*?<\/h2>/,`<div class="cin" aria-live="polite"><span id="cinN"></span><span class="cdots">${'<i></i>'.repeat(4)}</span></div>`);
   $('#stage').innerHTML=`<div class="wrap">${h}</div>`;
   const a=$('#act');if(a)a.onclick=()=>G.phase==='final'?restart():next();
   if(g.kind==='create'){$$('.fl').forEach(b=>b.onclick=()=>plant(+b.dataset.p));$('#gPlay').onclick=playSong;$('#gPick').onclick=pickStudent;$('#gUndo').onclick=unplant;$('#gNew').onclick=()=>{G.garden=[];clearT();render()}}
