@@ -512,7 +512,6 @@ const ORCHESTRA={
   freeze:{mel:'xylophone',chord:'pizz',bass:'pizz',beat:'timpani',label:'xylophone, cellos, timpani'},
   garden:{mel:['glockenspiel',24],chord:'cello',label:'glockenspiel and cellos'},
   form:{mel:['flute',12],chord:'horn',alt:'trumpet',bass:'pizz',alt2:'cello',label:'flute, trumpet and cellos'},
-  highlow:{mel:'violin',bass:'cello',label:'violin and cellos'},
   symbol:{mel:'clarinet',bass:'cello',label:'clarinet and cellos'},
   bodyband:{chord:'harp',bass:'pizz',mel:'harp',label:'harp and plucked cellos'}};
 const orch=()=>S.sound==='orch'&&ORCHESTRA[S.game];
@@ -810,6 +809,8 @@ const formBlocks=t=>`<div class="fblocks">${[...t.form].map(s=>`<div class="fb" 
 const REGN={high:{n:'High',c:'#ffd23f',stand:'Reach up high on tiptoes',seat:'Hands up high'},
   mid:{n:'Middle',c:'#3ddc97',stand:'Hands on your shoulders',seat:'Hands on your shoulders'},
   low:{n:'Low',c:'#a9c4ff',stand:'Crouch and touch the floor',seat:'Hands down to the floor'}};
+// Always the piano: one instrument from low to high, so its sound never
+// gives the answer away (no orchestra instrument covers C2 to D6).
 const REGR=[{high:[19,26],low:[-26,-19]},{high:[9,16],low:[-12,-5]},{high:[12,19],mid:[-2,5],low:[-17,-10]}];
 const RSHAPE=[[0,2,0,-2,0],[0,-1,0,2,0],[2,0,-2,0,2],[0,2,-1,0,0],[-2,0,2,0,-1]];
 const regI=k=>{const y={high:6,mid:36,low:66}[k];return`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="6" width="40" height="88" rx="14" fill="#e3e9f7" ${S5}/><rect x="30" y="${y}" width="40" height="28" rx="12" fill="${REGN[k].c}" ${S5}/><circle cx="50" cy="${y+14}" r="7" fill="${INK}"/></svg>`};
@@ -1012,7 +1013,7 @@ const GAMES={
   highlow:{title:'High or Low',concept:'register',kind:'guess',desc:'The class hears a note or a short tune and shows if it is high or low (or in the middle) with their whole body.',q:'Is the music high or low?',levels:['1 · very far apart','2 · closer','3 · + middle'],
     make(L){const ks=L===3?['high','mid','low']:['high','low'],k=pick(ks),R=REGR[L-1][k],base=R[0]+rnd(R[1]-R[0]+1),mel=L===1?[base,base]:pick(RSHAPE).map(s=>base+s);
       return{L,ks,k,ans:ks.indexOf(k),mel,gap:L===1?.9:.42,d:L===1?.8:.4}},
-    play(t){const a=audio(),len=(t.mel.length-1)*t.gap+t.d;if(a){const now=a.currentTime+.06;t.mel.forEach((s,i)=>pn(s,now+i*t.gap,t.d,.42,t.k==='low'?'bass':'mel'))}return len},
+    play(t){const a=audio(),len=(t.mel.length-1)*t.gap+t.d;if(a){const now=a.currentTime+.06;t.mel.forEach((s,i)=>pn(s,now+i*t.gap,t.d,.42))}return len},
     opts:(t,s)=>t.ks.map(k=>({name:REGN[k].n,icon:regI(k),rule:REGN[k][s==='stand'?'stand':'seat']})),
     reveal:t=>regMap(t)},
   bodyband:{title:'Body Band',concept:'ensemble',kind:'perform',coop:true,desc:'The class splits into colour groups, each with its own body-percussion part. The groups come in one by one over a backing track, then everyone plays together.',levels:['1 · 2 parts, ta','2 · 3 parts, + ti-ti','3 · 4 parts, + rests, off-beats'],
