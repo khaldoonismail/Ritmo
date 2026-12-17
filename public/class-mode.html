@@ -69,6 +69,8 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
     </div></div>
     <div class="row" id="rowOpt" hidden><div class="lab" id="optLab"></div><div class="seg" data-k="split" id="optSel"></div></div>
     <div class="row" id="rowRel"><div class="lab">Include religious and holiday songs</div><div class="seg" data-k="rel" id="relSel"><button data-v="0">Off<small>skip them</small></button><button data-v="1">On<small>hymns, Christmas, New Year</small></button></div></div>
+    <div class="row" id="rowTempo"><div class="lab">Tempo <span id="tmpN" class="lvlN"></span></div><div class="seg" id="tmpSel"></div>
+      <div class="tmpR"><span aria-hidden="true">50</span><input type="range" id="tmpR" min="50" max="160" step="1" aria-label="Tempo in beats a minute"><span aria-hidden="true">160</span><output id="tmpO"></output></div></div>
     <div class="row" id="rowSound"><div class="lab">Sound</div><div class="seg" data-k="sound" id="sndSel"></div></div>
     <div class="row"><div class="lab">Level <span id="lvlN" class="lvlN"></span></div><div class="seg" data-k="level" id="lvl"></div></div>
     <div class="row" id="rowRounds"><div class="lab" id="roundsLab">Rounds</div><div class="seg" data-k="rounds">
@@ -90,6 +92,9 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
 .top .rd{font-family:Fredoka;font-size:20px}
 #keys{margin-inline-start:auto;font-size:13px;opacity:.8}
 #sndStat{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.2)}
+#tmpBar{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}#tmpBar[hidden]{display:none}
+#tmpBar button{min-height:32px;min-width:32px;padding:0 8px;font-size:18px;line-height:1}
+.tmpR{display:flex;align-items:center;gap:10px;margin-top:10px}.tmpR input{flex:1;accent-color:var(--bg)}.tmpR output{font-weight:700;min-width:70px;text-align:right}
 #sndStat.warn{background:#ffd23f;color:#1b1b3a;font-weight:700}
 .ib{background:rgba(255,255,255,.16);color:#fff;min-height:44px;padding:6px 14px;font-size:15px}
 #stage{display:grid;place-items:center;padding:6px clamp(12px,3vw,40px);text-align:center;overflow:hidden}
@@ -177,6 +182,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
     <span class="brand"><b>Ritmo</b></span>
     <span class="rd" id="rd"></span>
     <span id="sndStat" role="status" aria-live="polite"></span>
+    <span id="tmpBar" hidden><button class="ib" id="tmpDn" aria-label="Slower: 5 beats a minute">−</button><span id="tmpNow" aria-live="polite"></span><button class="ib" id="tmpUp" aria-label="Faster: 5 beats a minute">+</button></span>
     <span id="keys"></span>
     <button class="ib" id="pickBtn">Pick a student</button>
     <button class="ib" id="fs">Full screen</button>
@@ -588,9 +594,9 @@ function pn(semi,t,d,vol=.45,part='mel',rel){const o=orch();
 const PHRASE_END=1.5,LEGATO=.4;
 // mel: semitones (even notes) or [semitone, beats] pairs; gap: one beat.
 function playPhrase(mel,gap,chord,vol=.4,cv=.11){const a=audio(),n=mel.length,M=mel.map(x=>Array.isArray(x)?x:[x,1]),at=[];let b=0;M.forEach(x=>{at.push(b);b+=x[1]});
-  const len=at[n-1]*gap+PHRASE_END;
+  const END=PHRASE_END*TS(),len=at[n-1]*gap+END;
   if(a){const now=a.currentTime+.06,sh=fitTo(M.map(x=>x[0])),ch=fitTo(chord,'chord');
-    M.forEach(([s,d],i)=>{const last=i===n-1;pn(s+sh,now+at[i]*gap,last?PHRASE_END:d*gap+LEGATO+.05,vol,'mel',last?1:LEGATO)});
+    M.forEach(([s,d],i)=>{const last=i===n-1;pn(s+sh,now+at[i]*gap,last?END:d*gap+LEGATO+.05,vol,'mel',last?1:LEGATO)});
     chord.forEach(s=>pn(s+ch,now,len,cv,'chord',1))}
   return len}
 // The beat: a kick drum, or with "Orchestra" the low timpani.
@@ -623,7 +629,7 @@ const roll=t=>{const tot=t.len,mn=Math.min(...t.seq.map(x=>x.s)),mx=Math.max(...
   return`<svg class="staff" viewBox="0 0 360 160" role="img" aria-label="How long each note lasts">${t.seq.map(x=>`<rect x="${(14+x.at/tot*332).toFixed(1)}" y="${(118-((x.s-mn)/Math.max(1,mx-mn))*90).toFixed(1)}" width="${Math.max(10,x.d/tot*332-3).toFixed(1)}" height="20" rx="10" fill="${t.long?'#3ddc97':'#ff9ee0'}" stroke="${INK}" stroke-width="3"/>`).join('')}</svg>`};
 function lit(i){$$('.bt').forEach((e,j)=>e.classList.toggle('on',j===i));const h=$('#rjh');if(h&&i>=0){h.style.left=i*25+'%';h.classList.remove('j');void h.offsetWidth;h.classList.add('j')}}
 function playRhythm(t,claps){
-  const a=audio();clearT();const b=60/t.bpm;
+  const a=audio();clearT();const b=60/BPM(t);
   if(a){const now=a.currentTime+.08;t.rh.forEach((k,i)=>{const bt=now+i*b;voice(i?1175:1568,bt,.06,.16);if(claps)SUB[k].forEach(o=>clap(bt+o*b))})}
   t.rh.forEach((k,i)=>later(()=>lit(i),i*b*1000+80));later(()=>lit(-1),t.rh.length*b*1000+80);
   return t.rh.length*b;
@@ -665,7 +671,7 @@ const DRUMS=[
 function drumHit(snd,c,t,i){const two=i%2?'2':'1';
   if(snd==='surdo')hit(c==='D'?'surdo':'surdoHi',t);else if(snd==='claves')hit('clave'+two,t);else hit((c==='D'?'dum':'tak')+two,t,c==='D'?1:.9)}
 // The rhythm twice round, with the beat clicked; the boxes light up in time.
-function playDrum(t,mode){const a=audio();clearT();const st=60/t.bpm/t.spb,n=t.p.length,N=n*2,snd=mode!=='perform';let k=0;
+function playDrum(t,mode){const a=audio();clearT();const st=60/BPM(t)/t.spb,n=t.p.length,N=n*2,snd=mode!=='perform';let k=0;
   if(a){const now=a.currentTime+.08;for(let i=0;i<N;i++){const tt=now+i*st,c=t.p[i%n];
     if(i%t.spb===0)voice(i%(t.spb*4)?1175:1568,tt,.05,snd?.05:.14);if(snd&&c!=='-')drumHit(t.snd,c,tt,k++)}}
   for(let i=0;i<N;i++)later(()=>lit(i%n),i*st*1000+80);later(()=>lit(-1),N*st*1000+80);return N*st}
@@ -814,12 +820,12 @@ const FORMD={AB:'Binary form: two different sections, A then B.',ABA:'Ternary fo
 const FB=[[7,7,11,11,14,14,11,7,5,5,2,2],[12,11,9,7,9,11,12,7,9,7,5,4],[4,7,4,7,5,9,5,9,7,11,14,12],[14,12,11,12,14,12,11,9,7,9,11,7]];
 const FC=[[-3,0,4,2,0,-3],[4,2,0,-1,-3,-3],[0,-1,0,4,2,0],[-3,-1,0,2,-1,-3]];
 const SL=3.36;
-function playForm(t,mode){const a=audio(),o=orch();clearT();const secs=[...t.form],len=secs.length*SL;
-  if(a){const now=a.currentTime+.06;secs.forEach((s,j)=>{const t0=now+j*SL;
-    if(s==='A'){t.A.forEach((n,i)=>pn(n,t0+i*.42,i===7?.84:.46,.4,'mel',i===7?.4:.12));[0,4,7].forEach(n=>pn(n-12,t0,SL-.1,.09,'chord',.5))}
-    else if(s==='B'){t.B.forEach((n,i)=>{pn(n+(o?0:12),t0+i*.28,.12,.38,'alt',.05);if(i%2===0)pn((i<8?7:0)-24,t0+i*.28,.26,.32,'bass',.06)})}
-    else t.C.forEach((n,i)=>pn(n-12,t0+i*.56,i===5?.9:.54,.42,'alt2',.2))})}
-  if(mode==='reveal'){secs.forEach((s,j)=>later(()=>litF(j),j*SL*1000+60));later(()=>litF(-1),len*1000+60)}
+function playForm(t,mode){const a=audio(),o=orch(),k=TS(),sl=SL*k;clearT();const secs=[...t.form],len=secs.length*sl;
+  if(a){const now=a.currentTime+.06;secs.forEach((s,j)=>{const t0=now+j*sl;
+    if(s==='A'){t.A.forEach((n,i)=>pn(n,t0+i*.42*k,(i===7?.84:.46)*k,.4,'mel',i===7?.4:.12));[0,4,7].forEach(n=>pn(n-12,t0,sl-.1,.09,'chord',.5))}
+    else if(s==='B'){t.B.forEach((n,i)=>{pn(n+(o?0:12),t0+i*.28*k,.12*Math.min(1,k),.38,'alt',.05);if(i%2===0)pn((i<8?7:0)-24,t0+i*.28*k,.26*k,.32,'bass',.06)})}
+    else t.C.forEach((n,i)=>pn(n-12,t0+i*.56*k,(i===5?.9:.54)*k,.42,'alt2',.2))})}
+  if(mode==='reveal'){secs.forEach((s,j)=>later(()=>litF(j),j*sl*1000+60));later(()=>litF(-1),len*1000+60)}
   return len}
 function litF(i){$$('.fb').forEach((e,j)=>e.classList.toggle('on',j===i))}
 const formLegend=t=>`<div class="rules">${[...(t.L===3?'ABC':'AB')].map(s=>`<span class="chip"><i class="fsw" style="background:${SEC[s].c}">${s}</i>${SEC[s].m}</span>`).join('')}</div>`;
@@ -846,7 +852,7 @@ const BBP={stomp:{c:'#14B8B0',stand:'Stomp',seat:'Stamp your feet',snd:'stomp'},
   clap:{c:'#FF8A1F',stand:'Clap',seat:'Clap',snd:'clap'},snap:{c:'#8E4CD6',stand:'Snap',seat:'Snap your fingers',snd:'snap'}};
 const BBCH=[[0,4,7],[5,9,12],[7,11,14],[0,4,7]];
 const bbMove=p=>BBP[p][S.style==='stand'?'stand':'seat'];
-function playBand(t,mode){const a=audio();clearT();const b=60/t.bpm,st=b/2,n=t.parts.length,loops=n+2,snd=mode!=='perform';let c=0;
+function playBand(t,mode){const a=audio();clearT();const b=60/BPM(t),st=b/2,n=t.parts.length,loops=n+2,snd=mode!=='perform';let c=0;
   if(a){const now=a.currentTime+.08;for(let j=0;j<loops;j++){const on=Math.min(j+1,n),ch=BBCH[j%4],l0=now+j*4*b;
     for(let k=0;k<4;k++){const tt=l0+k*b;if(k%2===0)pn(ch[0]-24,tt,b*.9,.34,'bass');else ch.forEach(s=>pn(s,tt,b*.6,.08,'chord'));voice(k?1175:1568,tt,.04,snd?.04:.1)}
     if(snd)t.parts.slice(0,on).forEach(p=>[...t.set[p]].forEach((x,i)=>{if(x==='x')hit(p==='clap'?'clap'+(c++%2+1):BBP[p].snd,l0+i*st,.85)}))}}
@@ -856,12 +862,33 @@ function litBand(on,i,j,n){$$('.lane').forEach((l,r)=>{l.classList.toggle('in',r
   const m=$('#bbMsg');if(m&&j>=0)m.textContent=j<n?(j?bbMove(G.tune.parts[j])+' group, come in!':bbMove(G.tune.parts[0])+' group starts'):'Everybody!'}
 function bandHTML(t,ph){const lanes=`<div class="lanes"><div class="beatn"><span></span>${['1','&','2','&','3','&','4','&'].map(x=>`<span>${x}</span>`).join('')}</div>${t.parts.map(p=>`<div class="lane in" style="--c:${BBP[p].c}"><b>${bbMove(p)}</b>${[...t.set[p]].map(x=>`<i class="c${x==='x'?' x':''}"></i>`).join('')}</div>`).join('')}</div>`;
   const msg=`<p class="kick" id="bbMsg" aria-live="polite">&nbsp;</p>`;
-  if(ph==='ready')return`<p class="kick">Round ${G.round} · ${t.bpm} beats a minute</p><h2 class="q rq">Make ${t.parts.length} colour groups</h2>${lanes}<p class="legend">Each group plays its own line. The groups come in one by one, then everyone plays together.</p><button class="go" id="act">Play the band</button>`;
+  if(ph==='ready')return`<p class="kick">Round ${G.round} · ${Math.round(BPM(t))} beats a minute</p><h2 class="q rq">Make ${t.parts.length} colour groups</h2>${lanes}<p class="legend">Each group plays its own line. The groups come in one by one, then everyone plays together.</p><button class="go" id="act">Play the band</button>`;
   if(ph==='listen')return`<h2 class="q rq">Listen and watch your colour</h2>${msg}${lanes}`;
   if(ph==='show')return`<h2 class="q rq">Your turn, everyone!</h2>${msg}${lanes}`;
-  return`<p class="kick">Body Band · ${t.bpm} beats a minute</p><h2 class="q rq">How did we sound?</h2>${lanes}<p class="hint"><b>←</b> hear it again · <b>Space</b> ${G.round>=S.rounds?'to finish':'play it again, a little faster'}</p>`}
+  return`<p class="kick">Body Band · ${Math.round(BPM(t))} beats a minute</p><h2 class="q rq">How did we sound?</h2>${lanes}<p class="hint"><b>←</b> hear it again · <b>Space</b> ${G.round>=S.rounds?'to finish':'play it again, a little faster'}</p>`}
 
 /* ---------- games ---------- */
+/* ---------- tempo ----------
+   Each game with music has a Normal tempo per level (its own speed, in
+   beats a minute; for the tune games one note a beat, or two when fast).
+   The teacher picks Slow (×0.8), Normal, Fast (×1.2) or any BPM 50–160,
+   saved per game. TF(): how much faster than Normal; every tune, chord,
+   bass, drum, count-in and tick of the game follows it. Where speed or
+   length is the answer, both sides move together (or the short notes
+   stay short), so the difference stays as clear. */
+const TREF={updown:[100,140,110],happy:[120,125,135],rhythm:[76,84,92],train:[95,125,150],sleepy:[85,85,85],bell:[84,92,100],bakery:[80,88,96],
+  instr:[140,140,140],same:[90,90,90],long:[100,100,100],texture:[150,150,150],march:[120,120,120],smooth:[85,85,85],echo:[72,80,88],
+  freeze:[112,120,126],drum:[80,76,80],form:[140,140,140],highlow:[65,140,140],bodyband:[88,92,96],garden:[120,120,120]};
+const TMIN=50,TMAX=160,TPRE={slow:.8,normal:1,fast:1.2};
+const tRef=(g=S.game,L=S.level)=>(TREF[g]||[])[L-1]||0;
+const tSet=(g=S.game)=>{const x=(S.tempo||{})[g];return x&&(x.m in TPRE||x.m==='bpm')?x:{m:'normal'}};
+const tPre=(m,g,L)=>{const r=tRef(g,L);return m==='normal'?r:Math.min(TMAX,Math.max(TMIN,Math.round(r*TPRE[m]/5)*5))};
+function curBPM(g=S.game,L=S.level){const x=tSet(g);return x.m==='bpm'?x.v:tPre(x.m,g,L)}
+const TF=()=>{const r=tRef();return r?curBPM()/r:1},TS=()=>1/TF(),BPM=t=>t.bpm*TF();
+function setTempo(g,m,v){S.tempo=Object.assign({},S.tempo,{[g]:m==='bpm'?{m,v:Math.min(TMAX,Math.max(TMIN,Math.round(v)))}:{m}});save()}
+function tempoStep(d){if(!tRef())return;setTempo(S.game,'bpm',curBPM()+d);tempoBar()}
+function tempoBar(){const el=$('#tmpBar');if(!el)return;const on=!!tRef();el.hidden=!on;if(on)$('#tmpNow').textContent=curBPM()+' BPM'}
+
 /* ---------- examples ----------
    Every game plays from a fixed set of examples per level (the count is on
    the setup screen). A shuffled bag per game and level: nothing repeats
@@ -1042,9 +1069,9 @@ const GAMES={
   updown:{title:'Up or Down',concept:'pitch',kind:'guess',desc:'The class hears a melody and shows whether it goes up or down.',q:'Does the music go up or down?',levels:['1 · big slide','2 · 5 notes','3 · 3 small steps'],
     count:L=>UPDN[L-1].length,
     make(L){const up=ansNext('updown'+L,2,15)===0,x=take('updown'+L+up,UPDN[L-1].filter(e=>e.up===up));return{...x,ans:up?0:1,dur:x.dur,gap:L===2?.42:.55}},
-    play(t,mode){const a=audio(),anim=mode==='reveal',len=t.glide?t.dur:t.notes.length*t.gap,st=t.up?0:7,en=t.up?7:0;
+    play(t,mode){const a=audio(),anim=mode==='reveal',k=TS(),gap=(t.gap||0)*k,dur=(t.dur||0)*k,len=t.glide?dur:t.notes.length*gap,st=t.up?0:7,en=t.up?7:0;
       if(anim)moveHop(st);
-      if(a){const now=a.currentTime+.06;if(t.glide)voice(hz(t.from),now,t.dur,.42,hz(t.to));else{const sh=fitTo(t.notes);t.notes.forEach((s,i)=>pn(s+sh,now+i*t.gap,t.gap*.95))}}
+      if(a){const now=a.currentTime+.06;if(t.glide)voice(hz(t.from),now,dur,.42,hz(t.to));else{const sh=fitTo(t.notes);t.notes.forEach((s,i)=>pn(s+sh,now+i*gap,gap*.95))}}
       if(anim){const steps=t.glide?8:t.notes.length;for(let i=0;i<steps;i++){const p=Math.round(st+(en-st)*i/(steps-1));later(()=>moveHop(p),i*(len/steps)*1000+60)}}
       return len},
     opts:(t,s)=>[{name:'Up',icon:arrow(1,'#ffd23f'),rule:s==='stand'?'Stand up':'Hands up'},{name:'Down',icon:arrow(0,'#ff9ee0'),rule:s==='stand'?'Sit down':'Hands on knees'}],
@@ -1052,7 +1079,7 @@ const GAMES={
   happy:{title:'Happy or Sad',concept:'mood',kind:'guess',desc:'The class hears a short tune and shows if it sounds happy or sad.',q:'Does the music sound happy or sad?',levels:['1 · very clear','2 · medium','3 · tricky'],
     lib:true,count:L=>tunes(L).length,
     make(L){const x=take('happy'+L+RK(),tunes(L)),h=ansNext('happy'+L,2)===0,k=x.k+(L===1?(h?4:-4):0);return{ans:h?0:1,name:x.n,mel:tsemi(x,h?'maj':'min',k),chord:(h?[0,4,7]:[0,3,7]).map(s=>s+k-12),gap:L===1?(h?.35:.65):L===2?(h?.4:.55):.45}},
-    play:t=>playPhrase(t.mel,t.gap,t.chord),
+    play:t=>playPhrase(t.mel,t.gap*TS(),t.chord),
     opts:(t,s)=>[{name:'Happy',icon:sun(),rule:s==='stand'?'Jump with arms wide':'Arms up, big smile'},{name:'Sad',icon:cloud(),rule:'Hug yourself, head down'}],
     reveal:t=>scene(t.ans===0)},
   rhythm:{title:'Rhythm Jump',concept:'rhythm',kind:'perform',turns:true,desc:'The class hears a rhythm, then a team claps it back with the beat.',levels:['1 · ta and shh, 2 bars','2 · + ti-ti','3 · + ti-ka-ti-ka'],
@@ -1069,13 +1096,13 @@ const GAMES={
   train:{title:'Music Train',concept:'tempo',kind:'guess',desc:'The class hears the train music and shows if it is slow or fast.',q:'Is the train slow or fast?',levels:['1 · very clear','2 · medium','3 · tricky'],
     lib:true,count:L=>tunes(L).length,
     make(L){const x=take('train'+L+RK(),tunes(L)),f=ansNext('train'+L,2)===1,g=[[.62,.2],[.48,.27],[.4,.31]][L-1];return{ans:f?1:0,fast:f,mel:tsemi(x),chord:[-12,-8,-5].map(s=>s+x.k),gap:f?g[1]:g[0]}},
-    play:t=>playMelR(t.mel,t.gap,.4,t.chord),
+    play:t=>playMelR(t.mel,t.gap*TS(),.4,t.chord),
     opts:(t,s)=>[{name:'Slow',icon:train(0),rule:s==='stand'?'Walk on the spot':'Pat your knees slowly'},{name:'Fast',icon:train(1),rule:s==='stand'?'Run on the spot':'Pat your knees quickly'}],
     reveal:t=>`<div class="scene tr"><div class="rail"></div><div class="mov" style="animation-duration:${t.fast?1.6:6.5}s">${train(t.fast)}</div></div>`},
   sleepy:{title:'Sleepy Town',concept:'dynamics',kind:'guess',desc:'The class hears the town music and shows if it is quiet or loud.',q:'Is the music quiet or loud?',levels:['1 · very clear','2 · medium','3 · tricky'],
     lib:true,count:L=>tunes(L).length,
     make(L){const x=take('sleepy'+L+RK(),tunes(L)),l=ansNext('sleepy'+L,2)===1,v=[[.06,.6],[.11,.5],[.17,.4]][L-1];return{ans:l?1:0,loud:l,mel:tsemi(x),chord:[-12,-8,-5].map(s=>s+x.k),gap:.36,vol:l?v[1]:v[0]}},
-    play:t=>playMelR(t.mel,t.gap,t.vol,t.chord,t.vol*.28),
+    play:t=>playMelR(t.mel,t.gap*TS(),t.vol,t.chord,t.vol*.28),
     opts:(t,s)=>[{name:'Quiet',icon:moon(),rule:s==='stand'?'Crouch small and whisper “shh”':'Whisper “shh”'},{name:'Loud',icon:burst(),rule:s==='stand'?'Stretch tall, arms wide open':'Open your arms wide'}],
     reveal:t=>t.loud?`<div class="scene ld"><div class="bst">${burst()}</div><div class="hero">${face('loud')}</div></div>`:`<div class="scene nt"><div class="mn">${moon()}</div><i class="zz">z</i><i class="zz" style="animation-delay:.8s">z</i><i class="zz" style="animation-delay:1.6s">z</i><div class="hero">${face('sleep')}</div></div>`},
   notes:{title:'Note Reading',concept:'reading',kind:'guess',fingers:true,noListen:true,think:[7,6,5],desc:'A note appears on the staff. The class shows 1 to 4 fingers for its letter name.',q:'Which note is it?',btn:'Show the note',levels:['1 · C to G','2 · C to C','3 · + high G, bass clef'],
@@ -1089,14 +1116,14 @@ const GAMES={
     lib:true,count:L=>bellsOf(L).length,unit:'songs',
     make(L,round=1){const k=take('bell'+L+RK(),bellsOf(L)),seq=SONGS[k].seq.split(' ').map(x=>[x[0],parseFloat(x.slice(1))]);
       return{song:SONGS[k].name,seq,notes:[...new Set(seq.map(x=>x[0]))].sort((a,b)=>ni(a)-ni(b)),bpm:Math.min(132,[84,92,100][L-1]+4*(round-1))}},
-    play(t,mode){const a=audio();clearT();const b=60/t.bpm,snd=mode!=='perform',total=t.seq.reduce((s,x)=>s+x[1],0),now=a?a.currentTime+.08:0;let acc=0;
+    play(t,mode){const a=audio();clearT();const b=60/BPM(t),snd=mode!=='perform',total=t.seq.reduce((s,x)=>s+x[1],0),now=a?a.currentTime+.08:0;let acc=0;
       if(a)for(let i=0;i<Math.ceil(total);i++)voice(i%4?1175:1568,now+i*b,.05,snd?.06:.14);
       t.seq.forEach(([n,d],i)=>{const st=acc*b;if(a&&snd)pn(DEG[ni(n)],now+st,d*b*.92,.42);later(()=>litBell(n,i),st*1000+80);acc+=d});
       later(()=>litBell(null,-1),total*b*1000+80);return total*b},
     render(t,ph){const v=S.style==='stand'?'sing “la” or clap':'sing “la” or pat your knees';
       const tree=`<div class="tree">${t.notes.map(n=>`<div class="bell" data-n="${n}">${bell(BARC[ni(n)])}<b>${n}</b></div>`).join('')}</div>`;
       const strip=`<div class="strip">${t.seq.map(([n,d])=>`<i class="dot" style="background:${BARC[ni(n)]};flex:${d} 1 0"></i>`).join('')}</div>`;
-      if(ph==='ready')return`<p class="kick">Round ${G.round} · ${esc(t.song)} · ${t.bpm} beats a minute</p><h2 class="q rq">Make ${t.notes.length} colour groups</h2>${tree}${strip}<p class="legend">When your colour lights up, ${v}.</p><button class="go" id="act">Play the song</button>`;
+      if(ph==='ready')return`<p class="kick">Round ${G.round} · ${esc(t.song)} · ${Math.round(BPM(t))} beats a minute</p><h2 class="q rq">Make ${t.notes.length} colour groups</h2>${tree}${strip}<p class="legend">When your colour lights up, ${v}.</p><button class="go" id="act">Play the song</button>`;
       if(ph==='listen')return`<p class="kick">${esc(t.song)}</p><h2 class="q rq">Listen and watch your colour</h2>${tree}${strip}`;
       if(ph==='show')return`<p class="kick">Follow the lights</p><h2 class="q rq">Your turn, everyone!</h2>${tree}${strip}`;
       return`<p class="kick">${esc(t.song)}</p><h2 class="q rq">How did we sound?</h2>${tree}${strip}<p class="hint"><b>←</b> hear the song again · <b>Space</b> ${G.round>=S.rounds?'to finish':'play it again, a little faster'}</p>`}},
@@ -1111,9 +1138,9 @@ const GAMES={
   instr:{title:'Instrument Detective',concept:'timbre',kind:'guess',desc:'The class hears an instrument and mimes playing the one they think it is.',q:'Which instrument is playing?',levels:['1 · 2 instruments','2 · 3 instruments','3 · 4 instruments'],
     lib:true,count:L=>tunes(L).length,
     make(L){const set=INSET[L-1],a=ansNext('instr'+L,set.length),k=set[a],m=INS[k].fam?take('instrM'+k,INS[k].fam):k,x=take('instr'+L+RK(),tunes(L));return{set,k,m,ans:a,mel:tsemi(x)}},
-    play(t){const a=audio();if(!a)return 2.6;const now=a.currentTime+.06;
-      if(t.m==='timpani'){[[0,'low'],[.4,'high'],[.8,'low'],[1.2,'high'],[1.4,'high'],[1.6,'low'],[2.2,'low']].forEach(([o,h])=>timp(now+o,h));return 2.6}
-      const M=MEMBER[t.m],R=IRANGE[t.m]||IRANGE.piano,sh=fitIn(t.mel.map(x=>x[0]+M.oct),R[0],R[1]);let at=0;t.mel.forEach(([s,b])=>{let v=s+sh;while(v+M.oct>R[1])v-=12;while(v+M.oct<R[0])v+=12;detNote(t.m,v,now+at,b*.42*.95);at+=b*.42});return at},
+    play(t){const a=audio(),q=TS();if(!a)return 2.6*q;const now=a.currentTime+.06;
+      if(t.m==='timpani'){[[0,'low'],[.4,'high'],[.8,'low'],[1.2,'high'],[1.4,'high'],[1.6,'low'],[2.2,'low']].forEach(([o,h])=>timp(now+o*q,h));return 2.6*q}
+      const M=MEMBER[t.m],R=IRANGE[t.m]||IRANGE.piano,sh=fitIn(t.mel.map(x=>x[0]+M.oct),R[0],R[1]);let at=0;t.mel.forEach(([s,b])=>{let v=s+sh;while(v+M.oct>R[1])v-=12;while(v+M.oct<R[0])v+=12;detNote(t.m,v,now+at,b*.42*q*.95);at+=b*.42*q});return at},
     opts:t=>t.set.map(k=>INS[k]),
     reveal:t=>`<div class="scene ins"><div class="bigi">${INS[t.k].icon}</div><div class="hero">${face()}</div></div>${INS[t.k].fam?`<p class="legend">It was the ${MEMBER[t.m].n}.</p>`:''}`},
   same:{title:'Same or Different',concept:'structure',kind:'guess',showVisual:true,listenHint:'Are the two tunes the same?',desc:'The class hears two short tunes and shows if they are the same or different.',q:'Are the two tunes the same?',levels:['1 · very different','2 · 2 notes change','3 · 1 note changes'],
@@ -1122,7 +1149,7 @@ const GAMES={
       if(!same){if(L===1){const y=take('same2'+L+RK(),tunes(L).filter(z=>z!==x));Br=y.m.map(z=>z.slice())}
         else{shuffle([...Array(Br.length).keys()].slice(1,-1)).slice(0,L===2?2:1).forEach(i=>{const p=Br[i][0];Br[i][0]=L===3?p+(Math.random()<.5?-1:1):p+(Math.random()<.5?-1:1)*(2+rnd(2))})}}
       const A=Ar.map(y=>x.k+dg(y[0])),B=Br.map(y=>x.k+dg(y[0]));return{A,B,Ab:Ar.map(y=>y[1]),Bb:Br.map(y=>y[1]),same,ans:same?0:1}},
-    play(t){const a=audio(),g=.34,n1=t.Ab.reduce((x,y)=>x+y,0)*g,gp=.8,len=n1+gp+t.Bb.reduce((x,y)=>x+y,0)*g;
+    play(t){const a=audio(),g=.34*TS(),n1=t.Ab.reduce((x,y)=>x+y,0)*g,gp=.8*TS(),len=n1+gp+t.Bb.reduce((x,y)=>x+y,0)*g;
       if(a){const now=a.currentTime+.06,sh=fitTo([...t.A,...t.B]),P=(m,bs,t0)=>{let at=0;m.forEach((s,i)=>{pn(s+sh,t0+at,bs[i]*g*.92,.4);at+=bs[i]*g})};P(t.A,t.Ab,now);P(t.B,t.Bb,now+n1+gp)}
       later(()=>lit(0),60);later(()=>lit(-1),n1*1000);later(()=>lit(1),(n1+gp)*1000+60);later(()=>lit(-1),len*1000+60);return len},
     opts:(t,s)=>[{name:'Same',icon:sameI,rule:'Thumbs up'},{name:'Different',icon:diffI,rule:'Cross your arms'}],
@@ -1131,14 +1158,14 @@ const GAMES={
   long:{title:'Long or Short',concept:'duration',kind:'guess',desc:'The class hears long or short notes and shows the answer with their arms.',q:'Are the notes long or short?',levels:['1 · very clear','2 · medium','3 · tricky'],
     lib:true,count:L=>tunes(L).length,
     make(L){const x=take('long'+L+RK(),tunes(L)),long=ansNext('long'+L,2)===0,[n,g,d]=[[[2,1.6,1.55],[8,.22,.1]],[[4,.9,.86],[8,.3,.12]],[[5,.6,.57],[7,.38,.19]]][L-1][long?0:1],m=L===1&&long?LONG1[LIB[0].indexOf(x)].map(s=>[s,1]):tsemi(x);
-      return{long,ans:long?0:1,len:n*g,seq:Array.from({length:n},(_,i)=>({s:m[i%m.length][0],at:i*g,d}))}},
-    play(t){const a=audio();if(a){const now=a.currentTime+.06,sh=fitTo(t.seq.map(x=>x.s+12))+12;t.seq.forEach(x=>pn(x.s+sh,now+x.at,x.d,.4))}return t.len},
+      return{long,ans:long?0:1,g,len:n*g,seq:Array.from({length:n},(_,i)=>({s:m[i%m.length][0],at:i*g,d}))}},
+    play(t){const a=audio(),k=TS();if(a){const now=a.currentTime+.06,sh=fitTo(t.seq.map(x=>x.s+12))+12;t.seq.forEach(x=>pn(x.s+sh,now+x.at*k,t.long?x.d*k:x.d*Math.min(1,k),.4))}return t.len*k},
     opts:(t,s)=>[{name:'Long',icon:longI,rule:'Stretch your arms out slowly'},{name:'Short',icon:shortI,rule:'Tap your shoulders quickly'}],
     reveal:t=>roll(t)},
   texture:{title:'Solo or Together',concept:'texture',kind:'guess',desc:'The class hears one instrument alone or many playing together, and shows the answer with their hands.',q:'One instrument, or many together?',levels:['1 · very clear','2 · medium','3 · tricky'],
     lib:true,count:L=>tunes(L).length,
     make(L){const x=take('texture'+L+RK(),tunes(L)),together=ansNext('texture'+L,2)===1;return{L,together,ans:together?1:0,k:x.k,m:x.m,gap:.4}},
-    play(t){const a=audio(),g=t.gap,nb=beatsOf(t.m),len=nb*g;if(!a)return len;const now=a.currentTime+.06,k=t.k,mel=t.m.map(([d])=>k+dg(d)+12),sh=fitTo(mel);
+    play(t){const a=audio(),g=t.gap*TS(),nb=beatsOf(t.m),len=nb*g;if(!a)return len;const now=a.currentTime+.06,k=t.k,mel=t.m.map(([d])=>k+dg(d)+12),sh=fitTo(mel);
       let at=0;t.m.forEach(([d,b],i)=>{pn(mel[i]+sh,now+at*g,b*g*.95,.36);at+=b});
       if(t.together){
         if(t.L<3){const ch=[0,4,7].map(s=>s+k-12),c=fitTo(ch,'chord'),bs=[k-24,k-17],bf=fitTo(bs,'bass');[0,len/2].forEach(o=>ch.forEach(s=>pn(s+c,now+o,len/2*.98,.1,'chord')));for(let i=0;i<nb;i+=2)pn(bs[(i/2)%2]+bf,now+i*g,g*1.9,.3,'bass')}
@@ -1150,7 +1177,7 @@ const GAMES={
   march:{title:'March or Waltz',concept:'metre',kind:'guess',desc:'The class hears music in 2 or in 3 and moves to it: march for 2 beats, sway for 3.',q:'Is it a march or a waltz?',levels:['1 · with drum','2 · no drum','3 · tune only'],
     count:L=>MARCHX[L-1].length,
     make(L){const x=take('march'+L,MARCHX[L-1]),w=ansNext('march'+L,2)===1;return{L,...x,n:w?3:2,ans:w?1:0,bpm:w?132:112}},
-    play(t,mode){const a=audio(),b=60/t.bpm,n=t.n,bars=4,len=bars*n*b,CH=t.prog.map(r=>triad(r,t.k)),P=MPAT[t.pat];
+    play(t,mode){const a=audio(),b=60/BPM(t),n=t.n,bars=4,len=bars*n*b,CH=t.prog.map(r=>triad(r,t.k)),P=MPAT[t.pat];
       if(a){const now=a.currentTime+.06,all=CH.flat(),fm=fitTo(all.map(s=>s+12)),fb=fitTo(CH.map(c=>c[0]-24),'bass'),fc=fitTo(all.map(s=>s-12),'chord');
         for(let bar=0;bar<bars;bar++){const ch=CH[bar];for(let k=0;k<n;k++){const tt=now+(bar*n+k)*b,st=k===0;
         if(t.L<3){if(st)pn(ch[0]-24+fb,tt,b*.9,.42,'bass');else ch.forEach(s=>pn(s-12+fc,tt,b*.5,.1,'chord'));if(t.L===1&&st)kick(tt)}
@@ -1162,7 +1189,7 @@ const GAMES={
   smooth:{title:'Smooth or Jumpy',concept:'articulation',kind:'guess',desc:'The class hears a tune played smoothly or in short, bouncy notes and moves to match.',q:'Is the music smooth or jumpy?',levels:['1 · very clear','2 · medium','3 · tricky'],
     lib:true,count:L=>tunes(L).length,
     make(L){const x=take('smooth'+L+RK(),tunes(L)),sm=ansNext('smooth'+L,2)===0,g=.36,m=tsemi(x);let at=0;const seq=m.map(([s,b])=>{const e={s,at:at*g,d:sm?b*g*1.02:[.07,.11,.17][L-1]};at+=b;return e});return{long:sm,ans:sm?0:1,len:at*g,seq}},
-    play(t){const a=audio();if(a){const now=a.currentTime+.06,sh=fitTo(t.seq.map(x=>x.s+7))+7;t.seq.forEach(x=>pn(x.s+sh,now+x.at,x.d,.4))}return t.len},
+    play(t){const a=audio(),k=TS();if(a){const now=a.currentTime+.06,sh=fitTo(t.seq.map(x=>x.s+7))+7;t.seq.forEach(x=>pn(x.s+sh,now+x.at*k,t.long?x.d*k:x.d*Math.min(1,k),.4))}return t.len*k},
     opts:(t,s)=>[{name:'Smooth',icon:smoothI,rule:'Move your arms like waves'},{name:'Jumpy',icon:jumpyI,rule:s==='stand'?'Bounce like a ball':'Bounce your hands on your knees'}],
     reveal:t=>roll(t)},
   hands:{title:'Hand Signs',concept:'singing',kind:'guess',noStyle:true,desc:'The class hears do, then a mystery note, and shows its solfège hand sign.',q:'Which note is it? Show the hand sign!',readyChip:'First you hear <b>do</b>, then the mystery note',levels:['1 · do mi so','2 · do re mi so la','3 · do to high do'],
@@ -1175,7 +1202,7 @@ const GAMES={
   echo:{title:'Echo Me',concept:'singing',kind:'perform',turns:true,noStyle:true,desc:'The class hears a short so-mi tune, then a team sings it back with the names and hand signs.',levels:['1 · so mi','2 · so mi la','3 · do re mi so la'],
     count:L=>ECHOX[L-1].length,
     make(L){return{pat:take('echo'+L,ECHOX[L-1]),bpm:[72,80,88][L-1]}},
-    play(t,mode){const a=audio();clearT();const b=60/t.bpm,snd=mode!=='perform',n=t.pat.length;
+    play(t,mode){const a=audio();clearT();const b=60/BPM(t),snd=mode!=='perform',n=t.pat.length;
       if(a){const now=a.currentTime+.08;t.pat.forEach((k,i)=>{voice(i?1175:1568,now+i*b,.05,snd?.05:.14);if(snd)pn(SOL[k].semi,now+i*b,b*.85,.45)})}
       t.pat.forEach((k,i)=>later(()=>lit(i),i*b*1000+80));later(()=>lit(-1),n*b*1000+80);return n*b},
     render(t,ph){const team=esc(S.names[(G.round-1)%S.teams]);
@@ -1217,7 +1244,7 @@ const GAMES={
     count:L=>Object.values(HLX[L-1]).reduce((x,y)=>x+y.length,0),
     make(L){const ks=L===3?['high','mid','low']:['high','low'],a=ansNext('hl'+L,ks.length,L===3?10:15),k=ks[a],mel=take('hl'+L+k,HLX[L-1][k]);
       return{L,ks,k,ans:a,mel,gap:L===1?.9:.42,d:L===1?.8:.4}},
-    play(t){const a=audio(),len=(t.mel.length-1)*t.gap+t.d;if(a){const now=a.currentTime+.06;t.mel.forEach((s,i)=>pn(s,now+i*t.gap,t.d,.42))}return len},
+    play(t){const a=audio(),k=TS(),gap=t.gap*k,d=t.d*k,len=(t.mel.length-1)*gap+d;if(a){const now=a.currentTime+.06;t.mel.forEach((s,i)=>pn(s,now+i*gap,d,.42))}return len},
     opts:(t,s)=>t.ks.map(k=>({name:REGN[k].n,icon:regI(k),rule:REGN[k][s==='stand'?'stand':'seat']})),
     reveal:t=>regMap(t)},
   bodyband:{title:'Body Band',concept:'ensemble',kind:'perform',coop:true,desc:'The class splits into colour groups, each with its own body-percussion part. The groups come in one by one over a backing track, then everyone plays together.',levels:['1 · 2 parts, ta','2 · 3 parts, + ti-ti','3 · 4 parts, + rests, off-beats'],
@@ -1242,6 +1269,7 @@ function paintSetup(){
   $('#rowRounds').hidden=g.kind==='create';
   const op=g.opt;$('#rowOpt').hidden=!op;if(op){$('#optLab').textContent=op.lab;const el=$('#optSel');el.dataset.k=op.k;el.innerHTML=op.ch.map(([v,l,sm])=>`<button data-v="${v}">${l}${sm?`<small>${sm}</small>`:''}</button>`).join('')}
   $('#rowRel').hidden=!g.lib;
+  paintTempo();
   const o=ORCHESTRA[S.game];$('#rowSound').hidden=!o;
   if(o)$('#sndSel').innerHTML=`<button data-v="piano">Piano<small>grand piano</small></button><button data-v="orch">Orchestra<small>${o.label}</small></button>`;
   $('#rowTeams').hidden=!!(g.coop||g.kind==='create');
@@ -1253,11 +1281,18 @@ function paintSetup(){
 $$('.seg[data-k]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;const k=el.dataset.k;S[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;save();paintSetup()}));
 $('#names').addEventListener('input',e=>{const i=+e.target.dataset.i;S.names[i]=e.target.value.slice(0,18);save()});
 $('#classList').addEventListener('input',e=>{S.classList=e.target.value;save()});
+function paintTempo(){const r=tRef();$('#rowTempo').hidden=!r;if(!r)return;const x=tSet(),b=curBPM();
+  $('#tmpSel').innerHTML=['slow','normal','fast'].map(m=>`<button data-t="${m}" aria-pressed="${x.m===m}">${m[0].toUpperCase()+m.slice(1)}<small>${tPre(m)} BPM</small></button>`).join('');
+  $('#tmpR').value=b;$('#tmpO').textContent=b+' BPM';$('#tmpN').textContent=x.m==='bpm'?b+' BPM':''}
+$('#tmpSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTempo(S.game,b.dataset.t);paintTempo()});
+$('#tmpR').addEventListener('input',e=>{setTempo(S.game,'bpm',+e.target.value);paintTempo()});
+$('#tmpDn').onclick=()=>tempoStep(-5);$('#tmpUp').onclick=()=>tempoStep(5);
 function save(){try{localStorage.setItem('ritmoCM',JSON.stringify(S))}catch(e){}}
 try{Object.assign(S,JSON.parse(localStorage.getItem('ritmoCM')||'{}'))}catch(e){}
 if(S.sound!=='orch')S.sound='piano';
 if(S.split!=='split')S.split='turns';
 if(S.rel!==1)S.rel=0;
+if(!S.tempo||typeof S.tempo!=='object')S.tempo={};
 // Note names (Symbol Detective): the teacher's choice, at first the one saved in Beat Bakery (UK or US).
 if(S.nn!=='uk'&&S.nn!=='us'){S.nn='us';try{const bb=JSON.parse(localStorage.getItem('ritmo.beatBakery.settings')||'null');if(bb&&bb.names==='uk')S.nn='uk'}catch(e){}}
 $('#heroStairs').innerHTML=stairs(0);
@@ -1270,7 +1305,8 @@ function start(){
   G={round:1,scores:Array(S.teams).fill(0),hist:[],phase:g.kind==='create'?'create':'ready',tune:g.kind==='create'?null:g.make(S.level,1),garden:[]};
   $('#setup').hidden=true;$('#game').hidden=false;$('#conf').innerHTML='';sndReset();
   $('#board').hidden=!!(g.coop||g.kind==='create');
-  $('#keys').textContent=g.kind==='create'?'1–8 plant · Space play our song · Z undo · P pick a student':'Space next · ← replay · 1–4 point · Z undo · P pick a student · F full screen';
+  $('#keys').textContent=g.kind==='create'?'1–8 plant · Space play our song · Z undo · P pick a student · + − tempo':'Space next · ← replay · 1–4 point · Z undo · P pick a student · F full screen'+(tRef()?' · + − tempo':'');
+  tempoBar();
   audio();render();board();
 }
 $('#start').onclick=begin;
@@ -1299,7 +1335,7 @@ function next(){
 }
 function startDance(t){const a=audio(),D=t.stop[0]+Math.random()*(t.stop[1]-t.stop[0]),t0=performance.now();let i=0;
   const step=()=>{if(!G||G.phase!=='dance')return;const el=(performance.now()-t0)/1000;if(el>=D){doFreeze();return}
-    const slow=t.L===3&&el>D*.3&&el<D*.65,b=60/(slow?t.bpm*.55:t.bpm);
+    const slow=t.L===3&&el>D*.3&&el<D*.65,b=60/(slow?BPM(t)*.55:BPM(t));
     if(a){const tt=a.currentTime+.02,ch=[[0,4,7],[5,9,12],[7,11,14],[0,4,7]][Math.floor(i/4)%4];pn(ch[0]-24,tt,b*.8,i%2?.22:.38,'bass');if(i%2)ch.forEach(s=>pn(s-12,tt,b*.4,.09,'chord'));pn(pick(ch)+12,tt,b*.7,.26);kick(tt)}
     const sc=$('.dz');if(sc)sc.classList.toggle('slow',slow);i++;later(step,b*1000)};
   step()}
@@ -1309,7 +1345,7 @@ function countdown(){G.phase='count';let n=3;const step=()=>{if(G.phase!=='count
 // screen; the count and a beat marker light up above them (Body Band: the
 // lane labels pulse on each count, and the first group is told it starts).
 function countIn(){
-  G.phase='count';const b=60/G.tune.bpm;let n=1;render();
+  G.phase='count';const b=60/BPM(G.tune);let n=1;render();
   if(S.game==='bodyband'){const m=$('#bbMsg'),f=$('.lane b');if(m)m.textContent=bbMove(G.tune.parts[0])+' group: get ready, you start!';if(f)f.classList.add('next')}
   const step=()=>{if(G.phase!=='count')return;
     if(n>4){G.phase='show';render();const len=gm().play(G.tune,'perform');later(()=>{if(G.phase==='show'){G.phase='reveal';render()}},len*1000+400);return}
@@ -1387,7 +1423,7 @@ function board(bumped){
 /* ---------- sound garden ---------- */
 function plant(n){if(!G||G.garden.length>=8)return;G.garden.push(n);const a=audio();if(a)pn(DEG[n],a.currentTime+.03,.6,.45);render()}
 function unplant(){if(!G||!G.garden.length)return;G.garden.pop();clearT();render()}
-function playSong(){if(!G||!G.garden.length)return;clearT();const len=playMel(G.garden.map(n=>DEG[n]),.5,.42,[-12,-8,-5],.07);
+function playSong(){if(!G||!G.garden.length)return;clearT();const len=playMel(G.garden.map(n=>DEG[n]),.5*TS(),.42,[-12,-8,-5],.07);
   G.garden.forEach((_,i)=>later(()=>$$('.slot').forEach((e,j)=>e.classList.toggle('on',j===i)),i*500+60));
   later(()=>{$$('.slot').forEach(e=>e.classList.remove('on'));if(G.garden.length===8)cheer()},len*1000+120)}
 
@@ -1421,6 +1457,8 @@ document.addEventListener('keydown',e=>{
   if(!$('#pause').hidden){if(k==='Escape')$('#pause').hidden=true;return}
   if(k==='Enter'&&document.activeElement.tagName==='BUTTON')return;
   const g=gm();
+  if(k==='+'||k==='='){e.preventDefault();return tempoStep(5)}
+  if(k==='-'||k==='_'){e.preventDefault();return tempoStep(-5)}
   if(k==='p'||k==='P')return pickStudent();
   if(k==='f'||k==='F')return fs();
   if(k==='Escape')return pause();
