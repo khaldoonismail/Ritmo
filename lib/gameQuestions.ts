@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NOTE_READING_GENERATOR, generateFromConfig, normalizeNoteReadingConfig } from "@/lib/noteReading";
+import { customSettingsOf, generateCustomQuestions } from "@/lib/customGames";
 
 // Where a play's questions live (supabase/migrations/0028_note_reading_single_game.sql):
 //   * Team Battle: session_questions for a generated game (shared Note
@@ -34,12 +35,15 @@ export async function assignmentQuestions<T>(
   opts: {
     assignmentId: string;
     studentId: string;
-    game: { questions: unknown; generator?: string | null };
+    game: { questions: unknown; generator?: string | null; template?: string | null };
     gameSettings: unknown;
     create: boolean;
   }
 ): Promise<T[]> {
-  if (opts.game.generator !== NOTE_READING_GENERATOR) {
+  // A teacher's own game (Create a Game): generated from the content copied
+  // onto the assignment when it was set (assignments.game_settings).
+  const custom = opts.game.template ? customSettingsOf(opts.gameSettings) : null;
+  if (opts.game.generator !== NOTE_READING_GENERATOR && !custom) {
     return Array.isArray(opts.game.questions) ? (opts.game.questions as T[]) : [];
   }
 
@@ -56,7 +60,9 @@ export async function assignmentQuestions<T>(
   const existing = await read();
   if (existing || !opts.create) return existing ?? [];
 
-  const questions = generateFromConfig(normalizeNoteReadingConfig(opts.gameSettings));
+  const questions = custom
+    ? generateCustomQuestions(custom.template, custom.content)
+    : generateFromConfig(normalizeNoteReadingConfig(opts.gameSettings));
   // ignoreDuplicates: if two tabs open at once, the first set wins and both
   // read it back below.
   await admin

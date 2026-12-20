@@ -108,7 +108,7 @@ export default function CreateGamePage() {
 
   async function saveGame() {
     if (!gameTitle.trim() || questions.length === 0) {
-      alert("Add a game title and at least one question before saving.");
+      alert("Add a quiz title and at least one question before saving.");
       return;
     }
     if (!myTeacherId) return;
@@ -187,7 +187,7 @@ export default function CreateGamePage() {
       </div>
 
       <h1 style={{ fontSize: "2rem", fontWeight: 800, margin: 0 }}>
-        Create a Game
+        Create a Quiz
       </h1>
 
       <div
@@ -209,7 +209,7 @@ export default function CreateGamePage() {
         <div style={{ display: "flex", gap: "0.5rem", flex: 1 }}>
           <input
             type="text"
-            placeholder="Game title"
+            placeholder="Quiz title"
             value={gameTitle}
             onChange={(e) => setGameTitle(e.target.value)}
             style={{
@@ -236,7 +236,7 @@ export default function CreateGamePage() {
               whiteSpace: "nowrap",
             }}
           >
-            {saveBusy ? "Saving..." : "Save Game"}
+            {saveBusy ? "Saving..." : "Save Quiz"}
           </button>
         </div>
       </div>

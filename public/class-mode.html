@@ -36,6 +36,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 .panel{background:#fff;color:var(--ink);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 18px 0 var(--deep)}
 .panel h3{font-size:22px;margin:0 0 6px}
 .row{margin:16px 0}
+.mine{background:#eef3ff;border-radius:16px;padding:12px 14px}.mine p{margin:0 0 6px;font-weight:700;color:#1b2a55}.mine label{font-size:14px;color:#44527a}.mine select{font:inherit;font-weight:700;padding:6px 10px;border-radius:10px;border:2px solid #c9d4f2;margin-left:6px}
 .lab{font-size:14px;color:#44527a;margin-bottom:8px}.lvlN{font-weight:700;color:#1f4fd8}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{background:var(--soft);color:var(--ink);flex:1 1 auto}
@@ -63,6 +64,8 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
   </div>
   <div class="panel">
     <h3>Set up the game</h3>
+    <div class="row mine" id="rowMine" hidden><div class="lab">Your game from Ritmo</div><p id="mineMsg"></p>
+      <label id="mineCls" hidden>Class <select id="mineClass"><option value="">No class</option></select></label></div>
     <div class="row"><div class="lab">Game</div><div class="seg games" data-k="game" id="gameSel"></div></div>
     <div class="row" id="rowStyle"><div class="lab">How students answer</div><div class="seg" data-k="style">
       <button data-v="stand">Standing</button><button data-v="seat">Seated</button>
@@ -422,8 +425,8 @@ const symOf=k=>k==='r'?'<div class="sh">Shh</div>':SYM[k];
 const H=i=>18+i*11;
 const stairs=pos=>`<div class="stairs">${BARC.map((c,i)=>`<div class="bar" style="background:${c};height:${H(i)}%"></div>`).join('')}<div class="hop" id="hop" style="left:${pos*12.5}%;bottom:${H(pos)}%">${face()}</div></div>`;
 function moveHop(p){const h=$('#hop');if(h){h.style.left=p*12.5+'%';h.style.bottom=H(p)+'%'}}
-const staff=(s,show,clef='t')=>{const y=140-s*10,x=236,up=s<4,c=show?'#1f4fd8':INK,bass=clef==='b';
-  return`<svg class="staff" viewBox="0 0 360 200" role="img" aria-label="A note on the ${bass?'bass':'treble'} staff">${[60,80,100,120,140].map(l=>`<line x1="12" x2="348" y1="${l}" y2="${l}" stroke="${INK}" stroke-width="3"/>`).join('')}${bass?gl('fClef',24,80,2):`<text x="22" y="120" font-family="RitmoClef" font-size="80" fill="${INK}">&#x1D11E;</text>`}${s>=10?`<line x1="${x-26}" x2="${x+26}" y1="40" y2="40" stroke="${INK}" stroke-width="3"/>`:''}${s<=-2?`<line x1="${x-26}" x2="${x+26}" y1="160" y2="160" stroke="${INK}" stroke-width="3"/>`:''}<ellipse cx="${x}" cy="${y}" rx="14" ry="10" transform="rotate(-20 ${x} ${y})" fill="${c}"/><rect x="${up?x+10:x-14}" y="${up?y-64:y}" width="4" height="64" fill="${c}"/>${show?`<text x="${x+36}" y="${y+14}" font-family="Fredoka,sans-serif" font-size="40" font-weight="700" fill="${c}">${'CDEFGAB'[(s+(bass?4:2)+14)%7]}</text>`:''}</svg>`};
+const staff=(s,show,clef='t',lab)=>{const y=140-s*10,x=236,up=s<4,c=show?'#1f4fd8':INK,bass=clef==='b';
+  return`<svg class="staff" viewBox="0 0 360 200" role="img" aria-label="A note on the ${bass?'bass':'treble'} staff">${[60,80,100,120,140].map(l=>`<line x1="12" x2="348" y1="${l}" y2="${l}" stroke="${INK}" stroke-width="3"/>`).join('')}${bass?gl('fClef',24,80,2):`<text x="22" y="120" font-family="RitmoClef" font-size="80" fill="${INK}">&#x1D11E;</text>`}${s>=10?`<line x1="${x-26}" x2="${x+26}" y1="40" y2="40" stroke="${INK}" stroke-width="3"/>`:''}${s<=-2?`<line x1="${x-26}" x2="${x+26}" y1="160" y2="160" stroke="${INK}" stroke-width="3"/>`:''}<ellipse cx="${x}" cy="${y}" rx="14" ry="10" transform="rotate(-20 ${x} ${y})" fill="${c}"/><rect x="${up?x+10:x-14}" y="${up?y-64:y}" width="4" height="64" fill="${c}"/>${show?`<text x="${x+36}" y="${y+14}" font-family="Fredoka,sans-serif" font-size="40" font-weight="700" fill="${c}">${lab||'CDEFGAB'[(s+(bass?4:2)+14)%7]}</text>`:''}</svg>`};
 const scene=h=>`<div class="scene ${h?'h':'s'}">${h?`<div class="sun">${sun()}</div>`:`<div class="cl">${cloud()}</div>`+Array.from({length:14},()=>`<i class="drop" style="left:${8+Math.random()*84}%;animation-delay:${(Math.random()*1.1).toFixed(2)}s"></i>`).join('')}<div class="hero">${face(h?'happy':'sad')}</div></div>`;
 const tray=(t,full)=>`<div class="rj tray">${t.rh.map((k,i)=>{const hide=i===t.m&&!full;return`<div class="bt${!hide&&k==='r'?' r':''}${hide?' miss':''}">${hide?'<div class="sh">?</div>':symOf(k)}<b>${hide?'&nbsp;':LAB[k]}</b></div>`}).join('')}</div>`;
 
@@ -1276,15 +1279,66 @@ const GAMES={
 };
 const GL=()=>[[0,2,4],[0,1,2,4,5],[0,1,2,3,4,5,6,7]][S.level-1];
 
+/* ---------- A teacher's own game (Create a Game) ----------
+   class-mode.html?game=<id> loads one of the teacher's saved games from
+   Ritmo (app/api/teacher/class-mode/[id], made by lib/customGames.ts) and
+   adds it to the list as "mine": the Note Reading or Symbol Detective game
+   with the teacher's own notes or symbols. The request carries the Supabase
+   sign-in the site keeps in this browser. When the game ends, the team
+   scores are saved for the whole class (app/api/teacher/class-mode-plays). */
+const MINE={id:new URLSearchParams(location.search).get('game'),game:null,cls:''};
+function myToken(){try{for(const k of Object.keys(localStorage))if(/^sb-.+-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&v.access_token)return v.access_token}}catch(e){}return null}
+const SOLF={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
+function mineGame(d){
+  if(d.template==='note_reading'){
+    const items=d.items.map(x=>{const dg=x.s+(x.c==='b'?4:2),i=((dg%7)+7)%7;return{...x,letter:'CDEFGAB'[i],semi:[0,2,4,5,7,9,11][i]+12*Math.floor(dg/7)-(x.c==='b'?24:0)}});
+    const nameOf=L=>d.naming==='solfege'?SOLF[L]:L;
+    return{...GAMES.notes,mine:true,title:d.title,concept:'your notes',desc:`Your own Note Reading game: ${items.length} notes. A note appears on the staff; the class shows 1 to 4 fingers for its ${d.naming==='solfege'?'solfège':'letter'} name.`,levels:['Your notes'],unit:'notes',
+      count:()=>items.length,
+      make(){const x=take('mine',items),{op,ans}=place('mine',x.letter,shuffle('CDEFGAB'.split('').filter(c=>c!==x.letter)),4);return{step:x.s,clef:x.c,semi:x.semi,letters:op.map(nameOf),ans,lab:nameOf(x.letter)}},
+      reveal:t=>staff(t.step,true,t.clef,t.lab)}}
+  if(d.template==='symbol_detective'){
+    const all=SYMS.flat(),items=d.items.map(id=>all.find(x=>x.id===id)).filter(Boolean),name=d.ask==='name';
+    return{...GAMES.symbol,mine:true,opt:null,title:d.title,concept:'your symbols',desc:`Your own Symbol Detective game: ${items.length} symbols. A symbol appears; the class shows 1 to 4 fingers for its ${name?'name':'meaning'}, then hears what it sounds like.`,levels:['Your symbols'],
+      q:name?'What is this symbol called?':'What does this symbol mean?',
+      count:()=>items.length,
+      make(){const it=take('mine',items),ok=x=>x!==it&&x.m!==it.m&&x.n!==it.n&&!(it.near&&x.near===it.near);
+        const{op,ans}=place('mine',it,[...shuffle(items.filter(ok)),...shuffle(all.filter(x=>ok(x)&&!items.includes(x)))],4);return{it,op,ans}},
+      opts:t=>t.op.map((x,i)=>({name:nm(name?x.n:x.m),icon:finger(i+1),rule:`${i+1} finger${i?'s':''}`}))}}
+  return null}
+function mineShow(msg,ok){$('#rowMine').hidden=false;$('#mineMsg').textContent=msg;$('#mineCls').hidden=!ok}
+async function mineLoad(){
+  if(!MINE.id)return;
+  const tok=myToken();if(!tok)return mineShow('Sign in to Ritmo in this browser, then open your game again from My games.');
+  mineShow('Loading your game…');
+  try{const r=await fetch('/api/teacher/class-mode/'+encodeURIComponent(MINE.id),{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
+    if(r.status===401)return mineShow('Your Ritmo sign-in has run out. Open your game again from My games.');
+    if(!r.ok)return mineShow('This game could not be loaded. Open it again from My games.');
+    const j=await r.json(),g=mineGame(j.game);if(!g)return mineShow('This kind of game can’t be played in Class Mode yet.');
+    GAMES.mine=g;MINE.game=j.game;
+    if(j.game.template==='symbol_detective')S.nn=j.game.names==='uk'?'uk':'us';
+    $('#mineClass').innerHTML='<option value="">No class</option>'+(j.classes||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    mineShow(`“${j.game.title}” is ready. Choose the class to save the team scores to their reports.`,true);
+    S.game='mine';S.level=1;delete BAGS.mine;paintSetup();
+  }catch(e){mineShow('This game could not be loaded (no connection?).')}}
+$('#mineClass').addEventListener('change',e=>{MINE.cls=e.target.value});
+// Once per finished game: the whole class's result, with the team scores.
+function mineSave(){
+  if(!MINE.game||!G||G.saved||S.game!=='mine')return;G.saved=true;
+  const tok=myToken();if(!tok)return;
+  fetch('/api/teacher/class-mode-plays',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
+    body:JSON.stringify({gameId:MINE.game.id,classId:MINE.cls||null,rounds:Math.min(G.round,S.rounds),teams:G.scores.map((s,i)=>({name:S.names[i],score:s}))})}).catch(()=>{});
+}
+
 /* ---------- setup ---------- */
 function paintSetup(){
   if(!GAMES[S.game])S.game='updown';
   const g=GAMES[S.game];
-  $('#gameSel').innerHTML=Object.entries(GAMES).map(([k,x])=>`<button data-v="${k}">${x.title}<small>${x.concept}</small></button>`).join('');
+  $('#gameSel').innerHTML=Object.entries(GAMES).sort(([a],[b])=>(b==='mine')-(a==='mine')).map(([k,x])=>`<button data-v="${k}"${k==='mine'?' class="minebtn"':''}>${esc(x.title)}<small>${esc(x.concept)}</small></button>`).join('');
   $('#gTitle').textContent=g.title;$('#gDesc').textContent=g.desc;
   $('#lvl').innerHTML=g.levels.map((l,i)=>`<button data-v="${i+1}">${l}</button>`).join('');
   $('#lvlN').textContent=g.count?`${S.level} · ${g.count(S.level)} ${g.unit||'examples'}`:'';
-  $('#rowStyle').hidden=!!(g.fingers||g.noStyle||g.kind==='create');$('#gCount').textContent=Object.keys(GAMES).length+' music games';
+  $('#rowStyle').hidden=!!(g.fingers||g.noStyle||g.kind==='create');$('#gCount').textContent=Object.keys(GAMES).filter(k=>k!=='mine').length+' music games';
   $('#rowRounds').hidden=g.kind==='create';
   const op=g.opt;$('#rowOpt').hidden=!op;if(op){$('#optLab').textContent=op.lab;const el=$('#optSel');el.dataset.k=op.k;el.innerHTML=op.ch.map(([v,l,sm])=>`<button data-v="${v}">${l}${sm?`<small>${sm}</small>`:''}</button>`).join('')}
   $('#rowRel').hidden=!g.lib;
@@ -1425,6 +1479,7 @@ function finalHTML(g){
 }
 function render(){
   const g=gm(),t=G.tune;
+  if(G.phase==='final'&&g.mine)mineSave();
   $('#rd').textContent=g.title+(g.kind==='create'?'':' · '+(G.phase==='final'?(g.coop?'Well done!':'Final scores'):`Round ${G.round} of ${S.rounds}`));
   const cin=G.phase==='count'&&g.kind==='perform';
   let h=G.phase==='final'?finalHTML(g):g.kind==='create'?gardenHTML():(g.kind==='perform'||g.kind==='dance')?g.render(t,cin?'show':G.phase):guessHTML(g,t);
@@ -1492,6 +1547,7 @@ document.addEventListener('keydown',e=>{
   else if(/^[1-4]$/.test(k))point(+k-1);
 });
 paintSetup();
+mineLoad();
 }
 </script>
 </body>

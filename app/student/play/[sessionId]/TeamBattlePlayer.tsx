@@ -6,6 +6,7 @@ import { subscribeToTable } from "@/lib/supabase/realtime";
 import { colors, radius, solidShadow } from "@/lib/theme";
 import TeamLeaderboard, { LeaderboardTeam } from "@/components/TeamLeaderboard";
 import NoteStaff from "@/components/NoteStaff";
+import SymbolArt from "@/components/SymbolArt";
 import { isNoteSpec } from "@/lib/noteReading";
 import { playNote, unlockNoteAudio } from "@/lib/playNote";
 import { usePianoSamples } from "@/lib/usePianoSamples";
@@ -361,6 +362,11 @@ export default function TeamBattlePlayer({ sessionId }: { sessionId: string }) {
             {question.mediaType === "note" && (
               <div style={{ marginTop: "0.5rem" }}>
                 <NoteStaff note={question.note} />
+              </div>
+            )}
+            {question.mediaType === "symbol" && (
+              <div style={{ marginTop: "0.5rem" }}>
+                <SymbolArt id={question.mediaContent} />
               </div>
             )}
           </div>

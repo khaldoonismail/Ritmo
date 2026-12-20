@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { colors, radius, solidShadow } from "@/lib/theme";
 import NoteStaff from "@/components/NoteStaff";
+import SymbolArt from "@/components/SymbolArt";
 import { isNoteSpec, type NoteLevel } from "@/lib/noteReading";
 import { playNote } from "@/lib/playNote";
 import { usePianoSamples } from "@/lib/usePianoSamples";
 import { ExitButton, LeaveConfirm, STUDENT_HOME, useGameExit } from "@/components/GameExit";
 import { EASY_MEDIUM_HARD, LevelChip } from "@/components/LevelChip";
 
-type MediaType = "text" | "image" | "video" | "audio" | "note";
+type MediaType = "text" | "image" | "video" | "audio" | "note" | "symbol";
 
 interface Question {
   id: string;
@@ -309,6 +310,7 @@ export default function GamePlayer({
             <audio src={q.mediaContent} controls autoPlay style={{ width: "100%" }} />
           )}
           {q.mediaType === "note" && <NoteStaff note={q.note} />}
+          {q.mediaType === "symbol" && <SymbolArt id={q.mediaContent} />}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>

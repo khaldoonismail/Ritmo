@@ -10,6 +10,8 @@ import { shadowForColor } from "@/lib/teamColors";
 import TeamLeaderboard, { LeaderboardTeam } from "@/components/TeamLeaderboard";
 import TeamSetup, { TeamSetupConfig } from "./TeamSetup";
 import NoteStaff from "@/components/NoteStaff";
+import { customVariant, generateCustomQuestions } from "@/lib/customGames";
+import SymbolArt from "@/components/SymbolArt";
 import { NOTE_READING_GENERATOR, generateFromConfig, isNoteSpec, noteReadingVariant } from "@/lib/noteReading";
 import { playNote, unlockNoteAudio } from "@/lib/playNote";
 import { usePianoSamples } from "@/lib/usePianoSamples";
@@ -44,6 +46,10 @@ interface Game {
   // 'note_reading': no saved questions; each session generates its own
   // and stores them in session_questions (0028_note_reading_single_game.sql).
   generator?: string | null;
+  // A teacher's own game (Create a Game): questions are generated from its
+  // content for each session, into session_questions, like Note Reading.
+  template?: string | null;
+  content?: unknown;
 }
 
 // Small local copy of page.tsx's Kahoot-style answer-tile constants — kept
@@ -296,7 +302,7 @@ export default function TeamBattleHost({ game, gameUrl }: { game: Game; gameUrl:
     setSessionId(row.id);
     setPin(row.pin);
     setSettings(hostSettingsFrom(row.settings));
-    if (game.generator === NOTE_READING_GENERATOR) {
+    if (game.generator === NOTE_READING_GENERATOR || game.template) {
       const { data: sq } = await supabase
         .from("session_questions")
         .select("questions")
@@ -512,10 +518,12 @@ export default function TeamBattleHost({ game, gameUrl }: { game: Game; gameUrl:
       const newPin = String(Math.floor(100000 + Math.random() * 900000));
 
       // Shared Note Reading game: fresh questions for this session only.
-      const generated =
-        game.generator === NOTE_READING_GENERATOR && config.noteReading
+      const generated = game.template
+        ? (generateCustomQuestions(game.template, game.content, { timeLimit: config.timeLimitSeconds }) as Question[])
+        : game.generator === NOTE_READING_GENERATOR && config.noteReading
           ? (generateFromConfig(config.noteReading, config.timeLimitSeconds) as Question[])
           : null;
+      if (generated && generated.length === 0) throw new Error("This game has no questions yet. Edit it and add some content.");
 
       const { data: sessionRow, error: sessionError } = await supabase
         .from("game_sessions")
@@ -534,7 +542,9 @@ export default function TeamBattleHost({ game, gameUrl }: { game: Game; gameUrl:
             revealSeconds: config.revealSeconds,
             // Labels this round's results on the leaderboard
             // (record_team_battle_results copies it to game_results.variant).
-            ...(generated && config.noteReading
+            ...(game.template
+              ? { variant: customVariant(game.template) }
+              : generated && config.noteReading
               ? { noteReading: config.noteReading, variant: noteReadingVariant(config.noteReading) }
               : {}),
           },
@@ -1083,6 +1093,11 @@ export default function TeamBattleHost({ game, gameUrl }: { game: Game; gameUrl:
                 {question.mediaType === "note" && (
                   <div style={{ marginTop: "0.5rem" }}>
                     <NoteStaff note={question.note} maxWidth={460} />
+                  </div>
+                )}
+                {question.mediaType === "symbol" && (
+                  <div style={{ marginTop: "0.5rem" }}>
+                    <SymbolArt id={question.mediaContent} maxWidth={460} height={180} />
                   </div>
                 )}
               </div>

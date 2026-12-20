@@ -9,6 +9,7 @@ import { RUNNER_PAGE, isRunnerGenerator, runnerSizeLabel } from "@/lib/runnerGam
 import { resolveCoverDisplay } from "@/lib/gameCover";
 import { gameTagGallery, tagLabel } from "@/lib/gameTags";
 import { colors, radius, solidShadow } from "@/lib/theme";
+import { contentSummary, templateById } from "@/lib/customGames";
 
 interface MyGame {
   id: string;
@@ -19,6 +20,14 @@ interface MyGame {
   is_public: boolean;
   usage_count: number;
   generator?: string | null;
+  // A teacher's own game from Create a Game (lib/customGames.ts).
+  template?: string | null;
+  content?: unknown;
+}
+
+interface ClassRow {
+  id: string;
+  name: string;
 }
 
 interface CommunityGame {
@@ -173,6 +182,28 @@ export default function MyGamesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   // Bumped by "Try again" to re-run the load effect.
   const [loadAttempt, setLoadAttempt] = useState(0);
+  // Assign (a teacher's own game): which game, and the classes to pick from.
+  const [assigning, setAssigning] = useState<MyGame | null>(null);
+  const [classes, setClasses] = useState<ClassRow[] | null>(null);
+  const [classModeBusy, setClassModeBusy] = useState(false);
+
+  async function openAssign(g: MyGame) {
+    setAssigning(g);
+    if (classes) return;
+    const supabase = createBrowserSupabaseClient();
+    const { data } = await supabase.from("classes").select("id, name").order("created_at", { ascending: false });
+    setClasses(data || []);
+  }
+
+  // Class Mode reads the sign-in this site keeps in the browser to load the
+  // game (app/api/teacher/class-mode/[id]); refresh it first so it hasn't
+  // run out.
+  async function openClassMode(g: MyGame) {
+    setClassModeBusy(true);
+    const supabase = createBrowserSupabaseClient();
+    await supabase.auth.getSession();
+    window.location.href = `/class-mode?game=${encodeURIComponent(g.id)}`;
+  }
 
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
@@ -217,7 +248,7 @@ export default function MyGamesPage() {
 
       const { data: mine, error: mineError } = await supabase
         .from("games")
-        .select("id, title, cover_image, tags, questions, is_public, usage_count, generator")
+        .select("id, title, cover_image, tags, questions, is_public, usage_count, generator, template, content")
         .eq("teacher_id", teacherRow.id)
         .order("created_at", { ascending: false });
 
@@ -231,6 +262,7 @@ export default function MyGamesPage() {
         .from("games")
         .select("id, title, cover_image, tags, questions, usage_count, teachers(name), generator")
         .eq("is_public", true)
+        .is("template", null)
         .neq("teacher_id", teacherRow.id)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -483,22 +515,40 @@ export default function MyGamesPage() {
         </div>
       )}
 
-      <Link
-        href="/games/teacher/create-game"
-        style={{
-          fontSize: "1rem",
-          fontWeight: 800,
-          padding: "0.85rem 1.4rem",
-          borderRadius: radius.button,
-          border: "none",
-          background: colors.orange,
-          boxShadow: solidShadow(5, colors.orangeShadow),
-          color: colors.white,
-          textDecoration: "none",
-        }}
-      >
-        Create New Game +
-      </Link>
+      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
+        <Link
+          href="/games/teacher/create"
+          style={{
+            fontSize: "1rem",
+            fontWeight: 800,
+            padding: "0.85rem 1.4rem",
+            borderRadius: radius.button,
+            border: "none",
+            background: colors.orange,
+            boxShadow: solidShadow(5, colors.orangeShadow),
+            color: colors.white,
+            textDecoration: "none",
+          }}
+        >
+          Create a Game +
+        </Link>
+        <Link
+          href="/games/teacher/create-game"
+          style={{
+            fontSize: "1rem",
+            fontWeight: 800,
+            padding: "0.85rem 1.4rem",
+            borderRadius: radius.button,
+            border: "none",
+            background: colors.blueBackground,
+            boxShadow: solidShadow(5, colors.gamesCardShadow),
+            color: colors.blueText,
+            textDecoration: "none",
+          }}
+        >
+          Create a Quiz +
+        </Link>
+      </div>
 
       <div style={{ width: "100%", maxWidth: "650px" }}>
         <input
@@ -547,7 +597,45 @@ export default function MyGamesPage() {
             </p>
           )}
 
-          {visibleMyGames.map((g) => (
+          {visibleMyGames.map((g) => g.template ? (
+            <div key={g.id} style={{ ...rowStyle, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", textAlign: "left" }}>
+                <GameCoverThumb title={g.title} coverImage={g.cover_image} />
+                <div>
+                  <div style={{ fontWeight: 800 }}>{g.title}</div>
+                  <div style={{ fontSize: "0.78rem", fontWeight: 600, opacity: 0.6 }}>
+                    {templateById(g.template)?.icon} {templateById(g.template)?.title ?? "Your game"} · {contentSummary(g.template, g.content)} · used {g.usage_count} time
+                    {g.usage_count === 1 ? "" : "s"}
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                <button onClick={() => openClassMode(g)} disabled={classModeBusy} style={primaryButtonStyle} title="Play on the projector with the whole class">
+                  Class Mode
+                </button>
+                <button onClick={() => openAssign(g)} style={primaryButtonStyle} title="iPad practice or homework for a class">
+                  Assign
+                </button>
+                <Link href={`/games/play/${g.id}`} style={primaryButtonStyle} title="Team Battle, or a demo round">
+                  Team Battle
+                </Link>
+                <Link
+                  href={`/games/teacher/create/edit/${g.id}`}
+                  style={{ ...primaryButtonStyle, background: colors.white, boxShadow: "none", color: colors.textPrimary, border: `1px solid ${colors.rosterCardShadow}` }}
+                >
+                  Edit
+                </Link>
+                <button
+                  onClick={() => {
+                    if (window.confirm(`Delete "${g.title}"? Any homework set from it, and its results, are deleted too.`)) deleteGame(g.id);
+                  }}
+                  style={dangerButtonStyle}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ) : (
             <div key={g.id} style={rowStyle}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", textAlign: "left" }}>
                 <GameCoverThumb title={g.title} coverImage={g.cover_image} />
@@ -718,6 +806,44 @@ export default function MyGamesPage() {
       >
         ← Back to the Game Library
       </Link>
+      {assigning && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Assign ${assigning.title}`}
+          onClick={() => setAssigning(null)}
+          style={{ position: "fixed", inset: 0, background: "rgba(43,39,69,0.45)", display: "grid", placeItems: "center", padding: 16, zIndex: 20 }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: colors.background, borderRadius: 20, padding: "1.2rem 1.3rem", width: "min(420px, 100%)", maxHeight: "90dvh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 10, textAlign: "left" }}
+          >
+            <h2 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 900 }}>Assign {assigning.title}</h2>
+            <p style={{ margin: 0, fontWeight: 600, opacity: 0.7 }}>
+              Choose a class. Students play it on their iPads; each gets their own questions from your content. Editing the
+              game later won&apos;t change homework already set.
+            </p>
+            {classes === null && <p style={{ fontWeight: 700, opacity: 0.6 }}>Loading your classes…</p>}
+            {classes?.length === 0 && (
+              <p style={{ fontWeight: 700 }}>
+                No classes yet. <Link href="/teacher/classes" style={{ color: colors.blueText }}>Create a class</Link> first.
+              </p>
+            )}
+            {classes?.map((c) => (
+              <Link
+                key={c.id}
+                href={`/teacher/classes/${c.id}?assignGame=${encodeURIComponent(assigning.id)}`}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 0.9rem", minHeight: 48, borderRadius: 14, background: colors.white, border: `2px solid ${colors.neutralGray}`, color: colors.textPrimary, fontWeight: 800, textDecoration: "none" }}
+              >
+                {c.name} <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+            <button type="button" onClick={() => setAssigning(null)} style={{ ...primaryButtonStyle, background: colors.white, boxShadow: "none", color: colors.textPrimary, border: `2px solid ${colors.neutralGray}` }}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
