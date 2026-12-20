@@ -1280,13 +1280,13 @@ const GAMES={
 const GL=()=>[[0,2,4],[0,1,2,4,5],[0,1,2,3,4,5,6,7]][S.level-1];
 
 /* ---------- A teacher's own game (Create a Game) ----------
-   class-mode.html?game=<id> loads one of the teacher's saved games from
+   class-mode.html?custom=<id> loads one of the teacher's saved games from
    Ritmo (app/api/teacher/class-mode/[id], made by lib/customGames.ts) and
    adds it to the list as "mine": the Note Reading or Symbol Detective game
    with the teacher's own notes or symbols. The request carries the Supabase
    sign-in the site keeps in this browser. When the game ends, the team
    scores are saved for the whole class (app/api/teacher/class-mode-plays). */
-const MINE={id:new URLSearchParams(location.search).get('game'),game:null,cls:''};
+const MINE={id:new URLSearchParams(location.search).get('custom'),game:null,cls:''};
 function myToken(){try{for(const k of Object.keys(localStorage))if(/^sb-.+-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&v.access_token)return v.access_token}}catch(e){}return null}
 const SOLF={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
 function mineGame(d){

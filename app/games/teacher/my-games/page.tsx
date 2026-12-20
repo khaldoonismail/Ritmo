@@ -202,7 +202,7 @@ export default function MyGamesPage() {
     setClassModeBusy(true);
     const supabase = createBrowserSupabaseClient();
     await supabase.auth.getSession();
-    window.location.href = `/class-mode?game=${encodeURIComponent(g.id)}`;
+    window.location.href = `/class-mode?custom=${encodeURIComponent(g.id)}`;
   }
 
   useEffect(() => {

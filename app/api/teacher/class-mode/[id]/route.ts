@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // One of the teacher's own games (Create a Game) in Class Mode's shapes,
-// for public/class-mode.html?game=<id>. Only the game's owner can load it.
+// for public/class-mode.html?custom=<id>. Only the game's owner can load it.
 // Also returns the teacher's classes, so Class Mode can say which class
 // played (class_mode_plays).
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {

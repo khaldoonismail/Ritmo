@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Records one finished Class Mode game played from a teacher's own game
-// (public/class-mode.html?game=<id>): for the whole class, with each team's
+// (public/class-mode.html?custom=<id>): for the whole class, with each team's
 // score (supabase/migrations/0034_custom_games.sql, class_mode_plays).
 export async function POST(req: NextRequest) {
   const admin = createAdminSupabaseClient();

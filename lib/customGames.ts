@@ -15,7 +15,7 @@ import { SYMBOLS, isSymbolId, symbolById, symbolText, type NoteNames, type Symbo
 // game, made from one of Ritmo's game templates. games.template says which;
 // games.content holds the teacher's content in the shape below. The same
 // content plays three ways:
-//   * Class Mode (public/class-mode.html?game=<id>): classModePayload().
+//   * Class Mode (public/class-mode.html?custom=<id>): classModePayload().
 //   * iPad practice / homework: the content is copied onto the assignment
 //     (customAssignmentSettings) and each student's questions are
 //     generated from it (lib/gameQuestions.ts).
@@ -387,7 +387,7 @@ export function customSettingsOf(gameSettings: unknown): CustomAssignmentSetting
 }
 
 // ---------------------------------------------------------------------------
-// Class Mode (public/class-mode.html?game=<id>)
+// Class Mode (public/class-mode.html?custom=<id>)
 // ---------------------------------------------------------------------------
 // Class Mode's own shapes: notes are { c: 't' | 'b', s: staff position },
 // with letter or solfège answers; symbols are Class Mode's symbol ids.
