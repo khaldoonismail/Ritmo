@@ -70,7 +70,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
     <div class="row" id="rowOpt" hidden><div class="lab" id="optLab"></div><div class="seg" data-k="split" id="optSel"></div></div>
     <div class="row" id="rowRel"><div class="lab">Include religious and holiday songs</div><div class="seg" data-k="rel" id="relSel"><button data-v="0">Off<small>skip them</small></button><button data-v="1">On<small>hymns, Christmas, New Year</small></button></div></div>
     <div class="row" id="rowTempo"><div class="lab">Tempo <span id="tmpN" class="lvlN"></span></div><div class="seg" id="tmpSel"></div>
-      <div class="tmpR"><span aria-hidden="true">50</span><input type="range" id="tmpR" min="50" max="160" step="1" aria-label="Tempo in beats a minute"><span aria-hidden="true">160</span><output id="tmpO"></output></div></div>
+      <div class="tmpR"><span aria-hidden="true" id="tmpLo"></span><input type="range" id="tmpR" min="0" max="38" step="1" aria-label="Tempo: crotchet beats a minute"><span aria-hidden="true" id="tmpHi"></span><output id="tmpO"></output></div></div>
     <div class="row" id="rowSound"><div class="lab">Sound</div><div class="seg" data-k="sound" id="sndSel"></div></div>
     <div class="row"><div class="lab">Level <span id="lvlN" class="lvlN"></span></div><div class="seg" data-k="level" id="lvl"></div></div>
     <div class="row" id="rowRounds"><div class="lab" id="roundsLab">Rounds</div><div class="seg" data-k="rounds">
@@ -94,7 +94,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
 #sndStat{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.2)}
 #tmpBar{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}#tmpBar[hidden]{display:none}
 #tmpBar button{min-height:32px;min-width:32px;padding:0 8px;font-size:18px;line-height:1}
-.tmpR{display:flex;align-items:center;gap:10px;margin-top:10px}.tmpR input{flex:1;accent-color:var(--bg)}.tmpR output{font-weight:700;min-width:70px;text-align:right}
+.tmpR{display:flex;align-items:center;gap:10px;margin-top:10px}.tmpR input{flex:1;accent-color:var(--bg)}.tmpR output{font-weight:700;min-width:150px;text-align:right}
 #sndStat.warn{background:#ffd23f;color:#1b1b3a;font-weight:700}
 .ib{background:rgba(255,255,255,.16);color:#fff;min-height:44px;padding:6px 14px;font-size:15px}
 #stage{display:grid;place-items:center;padding:6px clamp(12px,3vw,40px);text-align:center;overflow:hidden}
@@ -182,7 +182,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
     <span class="brand"><b>Ritmo</b></span>
     <span class="rd" id="rd"></span>
     <span id="sndStat" role="status" aria-live="polite"></span>
-    <span id="tmpBar" hidden><button class="ib" id="tmpDn" aria-label="Slower: 5 beats a minute">−</button><span id="tmpNow" aria-live="polite"></span><button class="ib" id="tmpUp" aria-label="Faster: 5 beats a minute">+</button></span>
+    <span id="tmpBar" hidden><button class="ib" id="tmpDn" aria-label="Slower">−</button><span id="tmpNow" aria-live="polite"></span><button class="ib" id="tmpUp" aria-label="Faster">+</button></span>
     <span id="keys"></span>
     <button class="ib" id="pickBtn">Pick a student</button>
     <button class="ib" id="fs">Full screen</button>
@@ -862,32 +862,51 @@ function litBand(on,i,j,n){$$('.lane').forEach((l,r)=>{l.classList.toggle('in',r
   const m=$('#bbMsg');if(m&&j>=0)m.textContent=j<n?(j?bbMove(G.tune.parts[j])+' group, come in!':bbMove(G.tune.parts[0])+' group starts'):'Everybody!'}
 function bandHTML(t,ph){const lanes=`<div class="lanes"><div class="beatn"><span></span>${['1','&','2','&','3','&','4','&'].map(x=>`<span>${x}</span>`).join('')}</div>${t.parts.map(p=>`<div class="lane in" style="--c:${BBP[p].c}"><b>${bbMove(p)}</b>${[...t.set[p]].map(x=>`<i class="c${x==='x'?' x':''}"></i>`).join('')}</div>`).join('')}</div>`;
   const msg=`<p class="kick" id="bbMsg" aria-live="polite">&nbsp;</p>`;
-  if(ph==='ready')return`<p class="kick">Round ${G.round} · ${Math.round(BPM(t))} beats a minute</p><h2 class="q rq">Make ${t.parts.length} colour groups</h2>${lanes}<p class="legend">Each group plays its own line. The groups come in one by one, then everyone plays together.</p><button class="go" id="act">Play the band</button>`;
+  if(ph==='ready')return`<p class="kick">Round ${G.round} · ♩ = ${Math.round(BPM(t))}</p><h2 class="q rq">Make ${t.parts.length} colour groups</h2>${lanes}<p class="legend">Each group plays its own line. The groups come in one by one, then everyone plays together.</p><button class="go" id="act">Play the band</button>`;
   if(ph==='listen')return`<h2 class="q rq">Listen and watch your colour</h2>${msg}${lanes}`;
   if(ph==='show')return`<h2 class="q rq">Your turn, everyone!</h2>${msg}${lanes}`;
-  return`<p class="kick">Body Band · ${Math.round(BPM(t))} beats a minute</p><h2 class="q rq">How did we sound?</h2>${lanes}<p class="hint"><b>←</b> hear it again · <b>Space</b> ${G.round>=S.rounds?'to finish':'play it again, a little faster'}</p>`}
+  return`<p class="kick">Body Band · ♩ = ${Math.round(BPM(t))}</p><h2 class="q rq">How did we sound?</h2>${lanes}<p class="hint"><b>←</b> hear it again · <b>Space</b> ${G.round>=S.rounds?'to finish':'play it again, a little faster'}</p>`}
 
 /* ---------- games ---------- */
 /* ---------- tempo ----------
-   Each game with music has a Normal tempo per level (its own speed, in
-   beats a minute; for the tune games one note a beat, or two when fast).
-   The teacher picks Slow (×0.8), Normal, Fast (×1.2) or any BPM 50–160,
-   saved per game. TF(): how much faster than Normal; every tune, chord,
-   bass, drum, count-in and tick of the game follows it. Where speed or
-   length is the answer, both sides move together (or the short notes
-   stay short), so the difference stays as clear. */
-const TREF={updown:[100,140,110],happy:[120,125,135],rhythm:[76,84,92],train:[95,125,150],sleepy:[85,85,85],bell:[84,92,100],bakery:[80,88,96],
-  instr:[140,140,140],same:[90,90,90],long:[100,100,100],texture:[150,150,150],march:[120,120,120],smooth:[85,85,85],echo:[72,80,88],
-  freeze:[112,120,126],drum:[80,76,80],form:[140,140,140],highlow:[65,140,140],bodyband:[88,92,96],garden:[120,120,120]};
-const TMIN=50,TMAX=160,TPRE={slow:.8,normal:1,fast:1.2};
+   Tempo is the real crotchet speed: ♩ = crotchet beats a minute, where a
+   crotchet is one beat of a tune ("0 2 4:2": 1 = ♩), one "ta" or Dum/Tak
+   step, one beat of a march or waltz. TREF is the crotchet speed each game
+   was written at, per level, worked out from its own timing (60 ÷ seconds
+   a beat). Where a game plays two speeds on purpose (Music Train, Happy or
+   Sad, Long or Short, March or Waltz), it is the slower one and the other
+   keeps its distance.
+   Speeds are standard metronome marks (MARKS). Normal is the mark nearest
+   the game's own speed (at most 3% off it; Long or Short level 1 7%, up
+   to the slowest mark), so the number shown is what the class hears.
+   Slow and Fast are the marks nearest ×0.8 and ×1.2; + and − and the
+   slider move one mark. TF(): how much faster than the game's own speed;
+   every tune, chord, bass, drum, count-in and tick of the game follows it. */
+const TREF={updown:[60/.55,60/.42,60/.55],happy:[60/.65,60/.55,60/.45],rhythm:[76,84,92],train:[60/.62,60/.48,60/.4],sleepy:[60/.36,60/.36,60/.36],
+  bell:[84,92,100],bakery:[80,88,96],instr:[60/.42,60/.42,60/.42],same:[60/.34,60/.34,60/.34],long:[60/1.6,60/.9,60/.6],texture:[60/.4,60/.4,60/.4],
+  march:[112,112,112],smooth:[60/.36,60/.36,60/.36],echo:[72,80,88],freeze:[112,120,126],drum:[80,76,80],form:[60/.42,60/.42,60/.42],
+  highlow:[60/.9,60/.42,60/.42],bodyband:[88,92,96],garden:[60/.5,60/.5,60/.5]};
+const MARKS=[40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208];
+const TMIN=MARKS[0],TMAX=MARKS[MARKS.length-1],TPRE={slow:.8,normal:1,fast:1.2};
+const nearMark=v=>MARKS.reduce((m,x)=>Math.abs(x-v)<Math.abs(m-v)?x:m);
+const markAt=(v,d)=>{const i=MARKS.indexOf(nearMark(v));return MARKS[Math.min(MARKS.length-1,Math.max(0,i+d))]};
+// (tempoStep and the bar clamp to the game's own range: see tLim.)
+const ITAL=[[60,'Largo'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[156,'Allegro'],[176,'Vivace'],[1e9,'Presto']];
+const ital=v=>ITAL.find(([u])=>v<u)[1];
+// Each game goes from half to double its own speed (within the marks), so
+// the contrasts the game is about stay clear at either end.
+const tLim=(g=S.game,L=S.level)=>{const r=tRef(g,L);return[MARKS.find(x=>x>=r*.5)||TMIN,[...MARKS].reverse().find(x=>x<=r*2)||TMAX]};
+const clampMark=(v,g,L)=>{const[lo,hi]=tLim(g,L);return Math.min(hi,Math.max(lo,nearMark(v)))};
 const tRef=(g=S.game,L=S.level)=>(TREF[g]||[])[L-1]||0;
-const tSet=(g=S.game)=>{const x=(S.tempo||{})[g];return x&&(x.m in TPRE||x.m==='bpm')?x:{m:'normal'}};
-const tPre=(m,g,L)=>{const r=tRef(g,L);return m==='normal'?r:Math.min(TMAX,Math.max(TMIN,Math.round(r*TPRE[m]/5)*5))};
-function curBPM(g=S.game,L=S.level){const x=tSet(g);return x.m==='bpm'?x.v:tPre(x.m,g,L)}
+const tSet=(g=S.game)=>{const x=(S.tmp||{})[g];return x&&(x.m in TPRE||x.m==='bpm')?x:{m:'normal'}};
+const tPre=(m,g=S.game,L=S.level)=>{const r=tRef(g,L),n=nearMark(r);if(m==='normal')return n;const v=nearMark(r*TPRE[m]);return v!==n?v:clampMark(markAt(n,m==='slow'?-1:1),g,L)};
+function curBPM(g=S.game,L=S.level){const x=tSet(g);return x.m==='bpm'?clampMark(x.v,g,L):tPre(x.m,g,L)}
 const TF=()=>{const r=tRef();return r?curBPM()/r:1},TS=()=>1/TF(),BPM=t=>t.bpm*TF();
-function setTempo(g,m,v){S.tempo=Object.assign({},S.tempo,{[g]:m==='bpm'?{m,v:Math.min(TMAX,Math.max(TMIN,Math.round(v)))}:{m}});save()}
-function tempoStep(d){if(!tRef())return;setTempo(S.game,'bpm',curBPM()+d);tempoBar()}
-function tempoBar(){const el=$('#tmpBar');if(!el)return;const on=!!tRef();el.hidden=!on;if(on)$('#tmpNow').textContent=curBPM()+' BPM'}
+const tLabel=v=>`♩ = ${v} · ${ital(v)}`;
+function setTempo(g,m,v){S.tmp=Object.assign({},S.tmp,{[g]:m==='bpm'?{m,v:clampMark(v,g)}:{m}});save()}
+function tempoStep(d){if(!tRef())return;setTempo(S.game,'bpm',markAt(curBPM(),d));tempoBar()}
+function tempoBar(){const el=$('#tmpBar');if(!el)return;const on=!!tRef();el.hidden=!on;if(on){const v=curBPM();$('#tmpNow').textContent=tLabel(v);
+  $('#tmpDn').setAttribute('aria-label','Slower: ♩ = '+clampMark(markAt(v,-1)));$('#tmpUp').setAttribute('aria-label','Faster: ♩ = '+clampMark(markAt(v,1)))}}
 
 /* ---------- examples ----------
    Every game plays from a fixed set of examples per level (the count is on
@@ -1123,7 +1142,7 @@ const GAMES={
     render(t,ph){const v=S.style==='stand'?'sing “la” or clap':'sing “la” or pat your knees';
       const tree=`<div class="tree">${t.notes.map(n=>`<div class="bell" data-n="${n}">${bell(BARC[ni(n)])}<b>${n}</b></div>`).join('')}</div>`;
       const strip=`<div class="strip">${t.seq.map(([n,d])=>`<i class="dot" style="background:${BARC[ni(n)]};flex:${d} 1 0"></i>`).join('')}</div>`;
-      if(ph==='ready')return`<p class="kick">Round ${G.round} · ${esc(t.song)} · ${Math.round(BPM(t))} beats a minute</p><h2 class="q rq">Make ${t.notes.length} colour groups</h2>${tree}${strip}<p class="legend">When your colour lights up, ${v}.</p><button class="go" id="act">Play the song</button>`;
+      if(ph==='ready')return`<p class="kick">Round ${G.round} · ${esc(t.song)} · ♩ = ${Math.round(BPM(t))}</p><h2 class="q rq">Make ${t.notes.length} colour groups</h2>${tree}${strip}<p class="legend">When your colour lights up, ${v}.</p><button class="go" id="act">Play the song</button>`;
       if(ph==='listen')return`<p class="kick">${esc(t.song)}</p><h2 class="q rq">Listen and watch your colour</h2>${tree}${strip}`;
       if(ph==='show')return`<p class="kick">Follow the lights</p><h2 class="q rq">Your turn, everyone!</h2>${tree}${strip}`;
       return`<p class="kick">${esc(t.song)}</p><h2 class="q rq">How did we sound?</h2>${tree}${strip}<p class="hint"><b>←</b> hear the song again · <b>Space</b> ${G.round>=S.rounds?'to finish':'play it again, a little faster'}</p>`}},
@@ -1282,17 +1301,17 @@ $$('.seg[data-k]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.
 $('#names').addEventListener('input',e=>{const i=+e.target.dataset.i;S.names[i]=e.target.value.slice(0,18);save()});
 $('#classList').addEventListener('input',e=>{S.classList=e.target.value;save()});
 function paintTempo(){const r=tRef();$('#rowTempo').hidden=!r;if(!r)return;const x=tSet(),b=curBPM();
-  $('#tmpSel').innerHTML=['slow','normal','fast'].map(m=>`<button data-t="${m}" aria-pressed="${x.m===m}">${m[0].toUpperCase()+m.slice(1)}<small>${tPre(m)} BPM</small></button>`).join('');
-  $('#tmpR').value=b;$('#tmpO').textContent=b+' BPM';$('#tmpN').textContent=x.m==='bpm'?b+' BPM':''}
+  $('#tmpSel').innerHTML=['slow','normal','fast'].map(m=>{const v=tPre(m);return`<button data-t="${m}" aria-pressed="${x.m===m}"${m!=='normal'&&v===tPre('normal')?' disabled title="Already the slowest mark"':''}>${m[0].toUpperCase()+m.slice(1)}<small>${ital(v)} · ♩ = ${v}</small></button>`}).join('');
+  const[lo,hi]=tLim();$('#tmpR').min=MARKS.indexOf(lo);$('#tmpR').max=MARKS.indexOf(hi);$('#tmpLo').textContent='♩ '+lo;$('#tmpHi').textContent=hi;$('#tmpR').value=MARKS.indexOf(b);$('#tmpR').setAttribute('aria-valuetext',tLabel(b));$('#tmpO').textContent=tLabel(b);$('#tmpN').textContent=x.m==='bpm'?'♩ = '+b:''}
 $('#tmpSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTempo(S.game,b.dataset.t);paintTempo()});
-$('#tmpR').addEventListener('input',e=>{setTempo(S.game,'bpm',+e.target.value);paintTempo()});
-$('#tmpDn').onclick=()=>tempoStep(-5);$('#tmpUp').onclick=()=>tempoStep(5);
+$('#tmpR').addEventListener('input',e=>{setTempo(S.game,'bpm',MARKS[+e.target.value]);paintTempo()});
+$('#tmpDn').onclick=()=>tempoStep(-1);$('#tmpUp').onclick=()=>tempoStep(1);
 function save(){try{localStorage.setItem('ritmoCM',JSON.stringify(S))}catch(e){}}
 try{Object.assign(S,JSON.parse(localStorage.getItem('ritmoCM')||'{}'))}catch(e){}
 if(S.sound!=='orch')S.sound='piano';
 if(S.split!=='split')S.split='turns';
 if(S.rel!==1)S.rel=0;
-if(!S.tempo||typeof S.tempo!=='object')S.tempo={};
+delete S.tempo;if(!S.tmp||typeof S.tmp!=='object')S.tmp={};
 // Note names (Symbol Detective): the teacher's choice, at first the one saved in Beat Bakery (UK or US).
 if(S.nn!=='uk'&&S.nn!=='us'){S.nn='us';try{const bb=JSON.parse(localStorage.getItem('ritmo.beatBakery.settings')||'null');if(bb&&bb.names==='uk')S.nn='uk'}catch(e){}}
 $('#heroStairs').innerHTML=stairs(0);
@@ -1457,8 +1476,8 @@ document.addEventListener('keydown',e=>{
   if(!$('#pause').hidden){if(k==='Escape')$('#pause').hidden=true;return}
   if(k==='Enter'&&document.activeElement.tagName==='BUTTON')return;
   const g=gm();
-  if(k==='+'||k==='='){e.preventDefault();return tempoStep(5)}
-  if(k==='-'||k==='_'){e.preventDefault();return tempoStep(-5)}
+  if(k==='+'||k==='='){e.preventDefault();return tempoStep(1)}
+  if(k==='-'||k==='_'){e.preventDefault();return tempoStep(-1)}
   if(k==='p'||k==='P')return pickStudent();
   if(k==='f'||k==='F')return fs();
   if(k==='Escape')return pause();
