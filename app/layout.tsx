@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 import "./globals.css";
 import SiteFooter from "@/components/SiteFooter";
+import OwnerPreviewBadge from "@/components/OwnerPreviewBadge";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -25,6 +26,7 @@ export default function RootLayout({
       <body>
         {children}
         <SiteFooter />
+        <OwnerPreviewBadge />
       </body>
     </html>
   );
