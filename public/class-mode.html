@@ -875,16 +875,22 @@ function bandHTML(t,ph){const lanes=`<div class="lanes"><div class="beatn"><span
    was written at, per level, worked out from its own timing (60 ÷ seconds
    a beat). Where a game plays two speeds on purpose (Music Train, Happy or
    Sad, Long or Short, March or Waltz), it is the slower one and the other
-   keeps its distance.
+   keeps its distance. Games that play every tune in quick even notes
+   (0.34–0.42 s, at every level: Sleepy Town, Same or Different, Smooth or
+   Jumpy, Instrument Detective, Solo or Together, Form Detective) are felt
+   in quavers: there each tune note counts as a quaver (30 ÷ seconds), so
+   the number and term match the pulse the class feels (♩ = 84 · Andante),
+   not twice it. Up or Down, High or Low and Music Train change note speed
+   between levels and stay in crotchets, so their levels compare.
    Speeds are standard metronome marks (MARKS). Normal is the mark nearest
    the game's own speed (at most 3% off it; Long or Short level 1 7%, up
    to the slowest mark), so the number shown is what the class hears.
    Slow and Fast are the marks nearest ×0.8 and ×1.2; + and − and the
    slider move one mark. TF(): how much faster than the game's own speed;
    every tune, chord, bass, drum, count-in and tick of the game follows it. */
-const TREF={updown:[60/.55,60/.42,60/.55],happy:[60/.65,60/.55,60/.45],rhythm:[76,84,92],train:[60/.62,60/.48,60/.4],sleepy:[60/.36,60/.36,60/.36],
-  bell:[84,92,100],bakery:[80,88,96],instr:[60/.42,60/.42,60/.42],same:[60/.34,60/.34,60/.34],long:[60/1.6,60/.9,60/.6],texture:[60/.4,60/.4,60/.4],
-  march:[112,112,112],smooth:[60/.36,60/.36,60/.36],echo:[72,80,88],freeze:[112,120,126],drum:[80,76,80],form:[60/.42,60/.42,60/.42],
+const TREF={updown:[60/.55,60/.42,60/.55],happy:[60/.65,60/.55,60/.45],rhythm:[76,84,92],train:[60/.62,60/.48,60/.4],sleepy:[30/.36,30/.36,30/.36],
+  bell:[84,92,100],bakery:[80,88,96],instr:[30/.42,30/.42,30/.42],same:[30/.34,30/.34,30/.34],long:[60/1.6,60/.9,60/.6],texture:[30/.4,30/.4,30/.4],
+  march:[112,112,112],smooth:[30/.36,30/.36,30/.36],echo:[72,80,88],freeze:[112,120,126],drum:[80,76,80],form:[30/.42,30/.42,30/.42],
   highlow:[60/.9,60/.42,60/.42],bodyband:[88,92,96],garden:[60/.5,60/.5,60/.5]};
 const MARKS=[40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208];
 const TMIN=MARKS[0],TMAX=MARKS[MARKS.length-1],TPRE={slow:.8,normal:1,fast:1.2};
