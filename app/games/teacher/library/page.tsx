@@ -6,6 +6,7 @@ import Link from "next/link";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { GAMES, SKILLS, SKILL_ORDER, type GameEntry, type SkillArea } from "@/lib/gameRegistry";
 import { GamePreview } from "@/components/island/GamePreview";
+import { CLASS_MODE_GAMES, CLASS_MODE_OF, classModeHref, type ClassModeGame } from "@/lib/classModeGames";
 import { colors, radius, solidShadow } from "@/lib/theme";
 
 // The Game Library: every Ritmo game, from lib/gameRegistry.ts (the same
@@ -14,6 +15,9 @@ import { colors, radius, solidShadow } from "@/lib/theme";
 // opens that class's assign section with the game's settings ready
 // (app/teacher/classes/[id], ?assign=<generator>), so assigning stays in
 // one place. The teacher's own quizzes are under "My games & quizzes".
+// "Whole class" also lists the 23 Class Mode games (lib/classModeGames.ts):
+// "Play in class" opens /class-mode with the game selected. Student games
+// that have a Class Mode version get the same button.
 
 interface ClassRow {
   id: string;
@@ -62,6 +66,13 @@ export default function GameLibraryPage() {
       GAMES.filter((g) => skill === "all" || g.skill === skill).filter(
         (g) => !q || [g.title, g.description, g.teaches, SKILLS[g.skill].label, ...g.levels].some((t) => t.toLowerCase().includes(q))
       ),
+    [skill, q]
+  );
+  const visibleClassMode = useMemo(
+    () =>
+      skill === "all" || skill === "class"
+        ? CLASS_MODE_GAMES.filter((g) => !q || [g.title, g.description, g.teaches, g.concept, "class mode", ...g.levels].some((t) => t.toLowerCase().includes(q)))
+        : [],
     [skill, q]
   );
 
@@ -142,11 +153,12 @@ export default function GameLibraryPage() {
           </div>
         </div>
 
-        {visible.length === 0 && <p style={{ fontWeight: 700, opacity: 0.6, textAlign: "center" }}>No games match &ldquo;{query}&rdquo;.</p>}
+        {visible.length === 0 && visibleClassMode.length === 0 && <p style={{ fontWeight: 700, opacity: 0.6, textAlign: "center" }}>No games match &ldquo;{query}&rdquo;.</p>}
 
         {SKILL_ORDER.map((k) => {
           const gs = visible.filter((g) => g.skill === k);
-          if (gs.length === 0) return null;
+          const cm = k === "class" ? visibleClassMode : [];
+          if (gs.length === 0 && cm.length === 0) return null;
           return (
             <section key={k} aria-labelledby={`skill-${k}`} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <h2 id={`skill-${k}`} style={{ margin: 0, fontSize: "1.3rem", fontWeight: 900 }}>
@@ -155,6 +167,9 @@ export default function GameLibraryPage() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 230px), 1fr))", gap: 14 }}>
                 {gs.map((g) => (
                   <Card key={g.id} g={g} demo={demoHref(g)} onAssign={() => setAssigning(g)} />
+                ))}
+                {cm.map((g) => (
+                  <ClassModeCard key={`cm-${g.key}`} g={g} />
                 ))}
               </div>
               {k !== "class" && !q && (
@@ -194,7 +209,7 @@ function Card({ g, demo, onAssign }: { g: GameEntry; demo: string | null; onAssi
             {g.roundLength} · ~{g.minutes} min
           </span>
         </div>
-        <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 6 }}>
+        <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 6, flexWrap: "wrap" }}>
           {demo ? (
             <Link href={demo} style={{ ...secondary, flex: 1, textAlign: "center", padding: "0.55rem 0.4rem" }}>
               {isClass ? "Pick a quiz" : "▶ Play demo"}
@@ -215,6 +230,41 @@ function Card({ g, demo, onAssign }: { g: GameEntry; demo: string | null; onAssi
               Assign soon
             </span>
           )}
+          {CLASS_MODE_OF[g.id] && (
+            <a href={classModeHref(CLASS_MODE_OF[g.id])} style={{ ...inClass, flex: "1 1 100%", textAlign: "center", padding: "0.55rem 0.4rem" }}>
+              🏫 Play in class
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// A Class Mode game: projector game for the whole class (public/class-mode.html).
+function ClassModeCard({ g }: { g: ClassModeGame }) {
+  const chip: React.CSSProperties = { padding: "0.15rem 0.55rem", borderRadius: 999, background: "#F3EFE6", fontWeight: 800, fontSize: 12.5 };
+  return (
+    <article style={{ background: colors.white, borderRadius: radius.card, boxShadow: solidShadow(4, colors.rosterCardShadow), overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div aria-hidden="true" style={{ height: 118, background: g.color, display: "grid", placeItems: "center", position: "relative" }}>
+        {/* a projector screen with the game's sign on it */}
+        <div style={{ width: 132, height: 82, borderRadius: 10, background: colors.white, boxShadow: "0 4px 0 rgba(43,39,69,0.12)", display: "grid", placeItems: "center", fontSize: 46, lineHeight: 1 }}>{g.emoji}</div>
+        <span style={{ position: "absolute", left: 10, top: 9, background: "#3D63E0", color: colors.white, fontWeight: 900, fontSize: 11, padding: "0.12rem 0.5rem", borderRadius: 999 }}>Class Mode</span>
+      </div>
+      <div style={{ padding: "0.8rem 0.9rem 0.9rem", display: "flex", flexDirection: "column", gap: 7, flex: 1 }}>
+        <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 900 }}>{g.title}</h3>
+        <p style={{ margin: 0, fontWeight: 600, opacity: 0.75, lineHeight: 1.35, fontSize: "0.92rem" }}>{g.description}</p>
+        <p style={{ margin: 0, fontWeight: 600, fontSize: "0.85rem", lineHeight: 1.35 }}>
+          <b>Teaches:</b> <span style={{ opacity: 0.8 }}>{g.teaches}</span>
+        </p>
+        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+          <span style={{ ...chip, background: colors.blueBackground, color: colors.blueText }}>{g.levels.join(" · ")}</span>
+          <span style={chip}>Projector · body movement</span>
+        </div>
+        <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 6 }}>
+          <a href={classModeHref(g.key)} style={{ ...inClass, flex: 1, textAlign: "center", padding: "0.6rem 0.4rem" }}>
+            🏫 Play in class
+          </a>
         </div>
       </div>
     </article>
@@ -270,6 +320,8 @@ const classMode: React.CSSProperties = {
   textDecoration: "none",
   whiteSpace: "nowrap",
 };
+
+const inClass: React.CSSProperties = { ...classMode, fontSize: 15, boxSizing: "border-box" };
 
 const primary: React.CSSProperties = {
   fontWeight: 900,

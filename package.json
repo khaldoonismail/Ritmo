@@ -21,6 +21,7 @@
     "check:loud-or-soft": "tsx scripts/check-loud-or-soft.ts",
     "check:shared-games": "tsx scripts/check-shared-games.ts",
     "check:game-registry": "tsx scripts/check-game-registry.ts",
+    "check:class-mode-games": "tsx scripts/check-class-mode-games.ts",
     "check:bell-tree": "tsx scripts/check-bell-tree.ts",
     "check:sound-garden": "tsx scripts/check-sound-garden.ts",
     "check:beat-bakery": "tsx scripts/check-beat-bakery.ts",

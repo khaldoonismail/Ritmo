@@ -1497,7 +1497,13 @@ document.addEventListener('keydown',e=>{
   else if(['ArrowLeft','PageUp','ArrowUp','r','R'].includes(k)){e.preventDefault();replay()}
   else if(/^[1-4]$/.test(k))point(+k-1);
 });
+// ?game=<key> (from the teacher's Game Library, "Play in class"): open
+// with that game selected and its settings in view, so the teacher only
+// picks level, teams and tempo. Unknown keys are ignored.
+const PRE=new URLSearchParams(location.search).get('game');
+if(PRE&&Object.prototype.hasOwnProperty.call(GAMES,PRE)){S.game=PRE;save()}
 paintSetup();
+if(PRE&&S.game===PRE){const b=$(`#gameSel button[data-v="${PRE}"]`);if(b)requestAnimationFrame(()=>b.scrollIntoView({block:'start'}))}
 }
 </script>
 </body>
