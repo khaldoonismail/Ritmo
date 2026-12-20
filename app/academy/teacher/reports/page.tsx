@@ -5,6 +5,7 @@ import { colors, radius, solidShadow } from "@/lib/theme";
 import StudentProgress from "../assessment/StudentProgress";
 import WeeklyReport from "../weekly-report/WeeklyReport";
 import AnalyticsReport from "../analytics/AnalyticsReport";
+import ClassModePlays from "./ClassModePlays";
 
 type Tab = "assessment" | "weekly" | "analytics";
 
@@ -75,6 +76,7 @@ export default function ReportsPage() {
       {tab === "assessment" && <StudentProgress />}
       {tab === "weekly" && <WeeklyReport />}
       {tab === "analytics" && <AnalyticsReport />}
+      {tab === "assessment" && <ClassModePlays />}
     </main>
   );
 }

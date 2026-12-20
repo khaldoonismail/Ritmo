@@ -68,7 +68,7 @@ export default async function StudentGamePage({
 
   const { data: game } = await supabase
     .from("games")
-    .select("id, title, questions, generator")
+    .select("id, title, questions, generator, template")
     .eq("id", assignment.game_id)
     .maybeSingle();
 

@@ -18,6 +18,9 @@ const PARENT_RULES: { test: (path: string) => boolean; parent: string }[] = [
   { test: (p) => p === "/academy/teacher/weekly-report", parent: "/academy/teacher/reports" },
   { test: (p) => p === "/academy/teacher/analytics", parent: "/academy/teacher/reports" },
   { test: (p) => p === "/games/teacher/create-game", parent: "/games/teacher" },
+  { test: (p) => p.startsWith("/games/teacher/create/edit/"), parent: "/games/teacher/my-games" },
+  { test: (p) => p.startsWith("/games/teacher/create/"), parent: "/games/teacher/create" },
+  { test: (p) => p === "/games/teacher/create", parent: "/games/teacher" },
   { test: (p) => p === "/games/teacher/library", parent: "/games/teacher" },
 ];
 

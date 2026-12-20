@@ -35,6 +35,7 @@ import {
   settingsLabel,
   type NoteReadingConfig,
 } from "@/lib/noteReading";
+import { customAssignmentSettings, customSettingsOf } from "@/lib/customGames";
 
 const UP_OR_DOWN_LEVEL_KEYS: UpOrDownLevel[] = ["easy", "medium", "hard"];
 
@@ -94,6 +95,9 @@ interface GameRow {
   created_at: string;
   teachers: { name: string } | { name: string }[] | null;
   generator?: string | null;
+  // A teacher's own game (Create a Game, lib/customGames.ts).
+  template?: string | null;
+  content?: unknown;
 }
 
 interface ScheduleSlot {
@@ -234,7 +238,7 @@ export default function ManageClassPage() {
 
     const { data: gameRows, error: gamesError } = await supabase
       .from("games")
-      .select("id, title, teacher_id, is_public, usage_count, created_at, teachers(name), generator")
+      .select("id, title, teacher_id, is_public, usage_count, created_at, teachers(name), generator, template, content")
       .order("created_at", { ascending: false });
 
     if (gamesError) {
@@ -262,10 +266,13 @@ export default function ManageClassPage() {
   const assignHandled = useRef(false);
   useEffect(() => {
     if (assignHandled.current || !games) return;
-    const generator = new URLSearchParams(window.location.search).get("assign");
-    if (!generator) return;
+    const query = new URLSearchParams(window.location.search);
+    const generator = query.get("assign");
+    // From My games' "Assign" on a teacher's own game: ?assignGame=<id>.
+    const gameId = query.get("assignGame");
+    if (!generator && !gameId) return;
     assignHandled.current = true;
-    const g = games.find((x) => x.generator === generator);
+    const g = games.find((x) => (gameId ? x.id === gameId : x.generator === generator));
     if (!g) return;
     setShowAssignLesson(true);
     setAssignKind("game");
@@ -480,7 +487,9 @@ export default function ManageClassPage() {
   // An existing assignment's settings in the same shape the panels make,
   // so "same settings" compares like with like.
   function normalizeSettings(gameId: string, value: unknown): object {
-    const generator = games?.find((g) => g.id === gameId)?.generator;
+    const game = games?.find((g) => g.id === gameId);
+    if (game?.template) return customSettingsOf(value) ?? {};
+    const generator = game?.generator;
     return isRunnerGenerator(generator) ? normalizeRunnerSettings(generator, value) : normalizeNoteReadingConfig(value);
   }
 
@@ -1537,7 +1546,19 @@ export default function ManageClassPage() {
                       </div>
                     </div>
                     <div style={{ display: "flex", gap: "0.4rem", flexShrink: 0 }}>
-                      {g.generator === NOTE_READING_GENERATOR || isRunnerGenerator(g.generator) ? (
+                      {g.template ? (
+                        <button
+                          onClick={() => {
+                            const s = customAssignmentSettings({ template: g.template!, content: g.content });
+                            if (s) assignGameToClass(g.id, s);
+                          }}
+                          disabled={assignBusy}
+                          title="Students get their own questions from this game's content as it is now. Editing the game later won't change this homework."
+                          style={primaryButtonStyle}
+                        >
+                          Assign
+                        </button>
+                      ) : g.generator === NOTE_READING_GENERATOR || isRunnerGenerator(g.generator) ? (
                         <button
                           onClick={() => setSettingsOpenFor((v) => (v === g.id ? null : g.id))}
                           disabled={assignBusy}

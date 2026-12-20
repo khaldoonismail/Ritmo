@@ -106,8 +106,11 @@ export default function GameLibraryPage() {
             <Link href="/games/teacher/my-games" style={secondary}>
               My games &amp; quizzes
             </Link>
+            <Link href="/games/teacher/create" style={primary}>
+              + Create a Game
+            </Link>
             <Link href="/games/teacher/create-game" style={primary}>
-              + Create a quiz
+              + Create a Quiz
             </Link>
           </div>
         </div>

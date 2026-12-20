@@ -385,6 +385,8 @@ export function settingsVariant(gameSettings: unknown): string | null {
   if (v.game === "up_or_down") {
     return v.level === "medium" || v.level === "hard" ? v.level : "easy";
   }
+  // A teacher's own game (lib/customGames.ts): its title says it all.
+  if (v.game === "custom") return null;
   return noteReadingVariant(normalizeNoteReadingConfig(gameSettings));
 }
 

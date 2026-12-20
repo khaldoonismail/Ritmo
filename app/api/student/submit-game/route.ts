@@ -4,6 +4,7 @@ import { verifyStudentSessionToken, STUDENT_SESSION_COOKIE } from "@/lib/student
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { assignmentQuestions } from "@/lib/gameQuestions";
 import { NOTE_READING_GENERATOR, normalizeNoteReadingConfig, noteReadingVariant } from "@/lib/noteReading";
+import { customVariant } from "@/lib/customGames";
 
 interface QuestionShape {
   id: string;
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
 
   const { data: game } = await supabase
     .from("games")
-    .select("questions, generator")
+    .select("questions, generator, template")
     .eq("id", assignment.game_id)
     .maybeSingle();
 
@@ -74,8 +75,9 @@ export async function POST(request: NextRequest) {
     : [];
   // Labels the result on the leaderboard so different settings aren't
   // ranked together (game_results.variant, 0028_note_reading_single_game.sql).
-  const variant =
-    game?.generator === NOTE_READING_GENERATOR
+  const variant = game?.template
+    ? customVariant(game.template)
+    : game?.generator === NOTE_READING_GENERATOR
       ? noteReadingVariant(normalizeNoteReadingConfig(assignment.game_settings))
       : null;
   if (questions.length === 0) {

@@ -10,6 +10,7 @@ import { colors, radius, solidShadow } from "@/lib/theme";
 import TeamBattleHost from "./TeamBattleHost";
 import { ExitButton, LeaveConfirm, PauseButton, TEACHER_HOME, useGameExit } from "@/components/GameExit";
 import NoteStaff from "@/components/NoteStaff";
+import SymbolArt from "@/components/SymbolArt";
 import NoteReadingSettings from "@/components/NoteReadingSettings";
 import {
   DEFAULT_NOTE_READING_CONFIG,
@@ -22,10 +23,11 @@ import {
 import { playNote, unlockNoteAudio } from "@/lib/playNote";
 import { clampTimeLimit } from "@/lib/teamBattleTiming";
 import { usePianoSamples } from "@/lib/usePianoSamples";
+import { MAX_COUNT, generateCustomQuestions } from "@/lib/customGames";
 
 type PlayMode = "individual" | "team_battle";
 
-type MediaType = "text" | "image" | "video" | "audio" | "note";
+type MediaType = "text" | "image" | "video" | "audio" | "note" | "symbol";
 
 interface Question {
   id: string;
@@ -49,6 +51,10 @@ interface Game {
   // 'note_reading' = the shared Note Reading game: no saved questions,
   // fresh ones are generated from the teacher's settings on every play.
   generator?: string | null;
+  // A teacher's own game (Create a Game, lib/customGames.ts): no saved
+  // questions; fresh ones are made from its content on every play.
+  template?: string | null;
+  content?: unknown;
 }
 
 interface Player {
@@ -112,7 +118,7 @@ export default function PlayGamePage() {
   const [labels, setLabels] = useState<string[]>([]);
   const [selectedLabels, setSelectedLabels] = useState<Set<string>>(new Set());
   const [questionCount, setQuestionCount] = useState(1);
-  usePianoSamples(!!game?.questions.some((q) => isNoteSpec(q.note)));
+  usePianoSamples(!!game?.questions.some((q) => isNoteSpec(q.note)) || game?.template === "note_reading");
   const [mediaMode, setMediaMode] = useState<MediaMode>("sound");
   const [noteConfig, setNoteConfig] = useState<NoteReadingConfig>(DEFAULT_NOTE_READING_CONFIG);
   const [timerEnabled, setTimerEnabled] = useState(true);
@@ -163,7 +169,7 @@ export default function PlayGamePage() {
 
       const { data } = await supabase
         .from("games")
-        .select("id, title, questions, generator")
+        .select("id, title, questions, generator, template, content")
         .eq("id", id)
         .maybeSingle();
 
@@ -176,7 +182,14 @@ export default function PlayGamePage() {
       }
 
       setGame(data);
-      if (data) {
+      if (data?.template) {
+        // A teacher's own game: one round's worth of questions now, so the
+        // setup below (count, time) has something to show; Start makes
+        // fresh ones.
+        const sample = generateCustomQuestions(data.template, data.content) as Question[];
+        setQuestionCount(sample.length);
+        setTimeLimitSeconds(sample[0]?.timeLimit || 20);
+      } else if (data) {
         const questions = (data as Game).questions;
         const uniqueLabels: string[] = Array.from(
           new Set(questions.map((q) => q.options[q.correctIndex]).filter(Boolean))
@@ -193,9 +206,12 @@ export default function PlayGamePage() {
   }, [id, router]);
 
   const isGenerated = game?.generator === NOTE_READING_GENERATOR;
+  const isCustom = !!game?.template;
   const poolSize = !game
     ? 0
-    : isGenerated
+    : isCustom
+      ? MAX_COUNT
+      : isGenerated
       ? Math.max(noteConfig.count, 1)
       : game.questions.filter((q) => selectedLabels.has(q.options[q.correctIndex])).length;
   const hasImages = game ? game.questions.some((q) => q.imageContent) : false;
@@ -231,7 +247,9 @@ export default function PlayGamePage() {
     const count = Math.max(1, questionCount);
     const timeLimit = clampTimeLimit(timeLimitSeconds);
     // The shared Note Reading game gets fresh questions on every Start.
-    const picked = isGenerated
+    const picked = isCustom
+      ? (generateCustomQuestions(game.template, { ...(game.content as object), count }, { timeLimit }) as Question[])
+      : isGenerated
       ? (generateFromConfig({ ...noteConfig, count: Math.max(1, noteConfig.count) }, timeLimit) as Question[])
       : shuffle(pool).slice(0, Math.min(count, pool.length));
     if (picked.length === 0) return;
@@ -939,6 +957,7 @@ export default function PlayGamePage() {
                     <audio src={q.mediaContent} controls autoPlay style={{ width: "100%" }} />
                   )}
                   {q.mediaType === "note" && <NoteStaff note={q.note} maxWidth={440} />}
+                  {q.mediaType === "symbol" && <SymbolArt id={q.mediaContent} maxWidth={440} height={170} />}
                 </>
               );
             })()}
