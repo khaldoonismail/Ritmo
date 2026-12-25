@@ -1,0 +1,66 @@
+{
+  "_about": "Which games suit which year group, and at which level. Read by Class Mode (public/class-mode.html), Little Ritmo (public/little-ritmo.html) and the teacher Game Library. Edit freely: each band lists its year groups, the level Class Mode starts at, and every game shown for those years. classMode: Class Mode game keys (lib/classModeGames.ts). littleRitmo: Little Ritmo game keys (public/little-ritmo.html). student: student game ids (lib/gameRegistry.ts). Check your edits with: npm run check:curriculum",
+  "curricula": [
+    { "id": "british", "name": "British", "blurb": "EYFS and National Curriculum", "ready": true },
+    { "id": "american", "name": "American", "blurb": "Pre-K to Grade 5", "ready": false },
+    { "id": "ib", "name": "IB", "blurb": "Primary Years Programme", "ready": false }
+  ],
+  "years": {
+    "british": [
+      { "id": "FS1", "name": "FS1", "ages": "3–4" },
+      { "id": "FS2", "name": "FS2", "ages": "4–5" },
+      { "id": "Y1", "name": "Year 1", "ages": "5–6" },
+      { "id": "Y2", "name": "Year 2", "ages": "6–7" },
+      { "id": "Y3", "name": "Year 3", "ages": "7–8" },
+      { "id": "Y4", "name": "Year 4", "ages": "8–9" },
+      { "id": "Y5", "name": "Year 5", "ages": "9–10" },
+      { "id": "Y6", "name": "Year 6", "ages": "10–11" }
+    ]
+  },
+  "bands": {
+    "british": [
+      {
+        "years": ["FS1"],
+        "note": "Little Ritmo only, easiest settings: 4 rounds, the biggest contrasts.",
+        "level": 1,
+        "rounds": 4,
+        "littleRitmo": ["birdbear", "tortoise", "lion", "sunny"],
+        "classMode": [],
+        "student": []
+      },
+      {
+        "years": ["FS2"],
+        "note": "Little Ritmo only: 6 rounds, slightly closer contrasts.",
+        "level": 2,
+        "rounds": 6,
+        "littleRitmo": ["birdbear", "tortoise", "lion", "sunny"],
+        "classMode": [],
+        "student": []
+      },
+      {
+        "years": ["Y1", "Y2"],
+        "note": "Listening, movement and simple rhythm games, level 1.",
+        "level": 1,
+        "littleRitmo": [],
+        "classMode": ["updown", "happy", "train", "sleepy", "long", "highlow", "smooth", "texture", "same", "instr", "freeze", "echo", "rhythm", "bakery", "bell", "bodyband", "garden"],
+        "student": ["up-or-down", "happy-or-sad", "music-train", "sleepy-town", "rhythm-jump", "beat-bakery", "bell-tree", "sound-garden", "rainbow-stage", "piano-hop", "team-battle"]
+      },
+      {
+        "years": ["Y3", "Y4"],
+        "note": "Plus Note Reading, Hand Signs, March or Waltz and Form Detective, level 2.",
+        "level": 2,
+        "littleRitmo": [],
+        "classMode": ["updown", "happy", "train", "sleepy", "long", "highlow", "smooth", "texture", "same", "instr", "freeze", "echo", "rhythm", "bakery", "bell", "bodyband", "garden", "notes", "hands", "march", "form"],
+        "student": ["up-or-down", "happy-or-sad", "music-train", "sleepy-town", "rhythm-jump", "beat-bakery", "bell-tree", "sound-garden", "rainbow-stage", "piano-hop", "team-battle", "note-reading", "note-runner", "rhythm-circus"]
+      },
+      {
+        "years": ["Y5", "Y6"],
+        "note": "All games, including Symbol Detective and World Drum Circle, level 3 (ABRSM Grade 1 preparation).",
+        "level": 3,
+        "littleRitmo": [],
+        "classMode": ["updown", "happy", "train", "sleepy", "long", "highlow", "smooth", "texture", "same", "instr", "freeze", "echo", "rhythm", "bakery", "bell", "bodyband", "garden", "notes", "hands", "march", "form", "symbol", "drum"],
+        "student": ["up-or-down", "happy-or-sad", "music-train", "sleepy-town", "rhythm-jump", "beat-bakery", "bell-tree", "sound-garden", "rainbow-stage", "piano-hop", "team-battle", "note-reading", "note-runner", "rhythm-circus", "rhythm-voyage"]
+      }
+    ]
+  }
+}

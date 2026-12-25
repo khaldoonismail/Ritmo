@@ -52,6 +52,10 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
 #start:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a00}
 @media(max-width:900px){#setup{grid-template-columns:1fr}#heroStairs,.pickd,.proto{display:none}.hero h1{font-size:44px;margin:12px 0 6px}.hero p{margin-bottom:0}.wide-only{display:none}.narrow-only{display:inline}}
 @media(max-width:520px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#stageBar{margin-bottom:14px}#stageBar .rs-bar{background:var(--soft);color:var(--ink)}#stageBar .rs-bar button{background:var(--bg);color:#fff}
+.panel.fsOnly>.row:not(.gameRow),.panel.fsOnly>details{display:none!important}
+.allG{background:none;color:#1f4fd8;font-weight:800;padding:6px 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.fsNote{grid-column:1/-1;background:#fff6c9;border-radius:18px;padding:16px 18px;text-align:left}.fsNote b{font-family:Fredoka;font-size:22px;display:block}.fsNote a{display:inline-block;margin-top:10px;background:var(--acc);color:var(--ink);font-family:Fredoka;font-size:20px;text-decoration:none;border-radius:999px;padding:8px 22px;box-shadow:0 4px 0 #c99a00}
 </style>
 <section id="setup">
   <div class="hero">
@@ -63,10 +67,11 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
     <p class="proto">Prototype · Class Mode stages 1 and 2.</p>
   </div>
   <div class="panel">
+    <div id="stageBar"></div>
     <h3>Set up the game</h3>
     <div class="row mine" id="rowMine" hidden><div class="lab">Your game from Ritmo</div><p id="mineMsg"></p>
       <label id="mineCls" hidden>Class <select id="mineClass"><option value="">No class</option></select></label></div>
-    <div class="row"><div class="lab">Game</div><div class="seg games" data-k="game" id="gameSel"></div></div>
+    <div class="row gameRow"><div class="lab" id="gameLab">Game</div><div class="seg games" data-k="game" id="gameSel"></div><button type="button" class="allG" id="allG" hidden></button></div>
     <div class="row" id="rowStyle"><div class="lab">How students answer</div><div class="seg" data-k="style">
       <button data-v="stand">Standing</button><button data-v="seat">Seated</button>
     </div></div>
@@ -338,6 +343,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:2px solid #c9d6ff;border-
 </div></div>
 <div class="conf" id="conf"></div>
 
+<script src="/cm/stage.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1340,11 +1346,15 @@ function mineSave(){
 function paintSetup(){
   if(!GAMES[S.game])S.game='updown';
   const g=GAMES[S.game];
-  $('#gameSel').innerHTML=Object.entries(GAMES).sort(([a],[b])=>(b==='mine')-(a==='mine')).map(([k,x])=>`<button data-v="${k}"${k==='mine'?' class="minebtn"':''}>${esc(x.title)}<small>${esc(x.concept)}</small></button>`).join('');
+  const shown=shownGames(),fsOnly=!!BAND&&!BAND.classMode.length&&!ALLG&&!GAMES.mine,yr=RitmoStage.get()?RitmoStage.label().split(' · ').pop():'';
+  $('#gameSel').innerHTML=fsOnly?`<div class="fsNote"><b>${esc(yr)} plays Little Ritmo</b>Picture games for ages 3 to 5: two big choices, no reading, the whole class collects stars together.<br><a href="/little-ritmo">Open Little Ritmo</a></div>`
+    :shown.map(k=>`<button data-v="${k}"${k==='mine'?' class="minebtn"':''}>${esc(GAMES[k].title)}<small>${esc(GAMES[k].concept)}</small></button>`).join('');
+  $('#start').hidden=fsOnly;$('.panel').classList.toggle('fsOnly',fsOnly);$('#gameLab').textContent=BAND&&!ALLG?`Games for ${yr}`:'Game';
+  const more=REAL().length-BAND_N();$('#allG').hidden=!BAND||!more;$('#allG').textContent=ALLG?`Show only the ${yr} games`:`Show all games (${more} more)`;
   $('#gTitle').textContent=g.title;$('#gDesc').textContent=g.desc;
   $('#lvl').innerHTML=g.levels.map((l,i)=>`<button data-v="${i+1}">${l}</button>`).join('');
   $('#lvlN').textContent=g.count?`${S.level} · ${g.count(S.level)} ${g.unit||'examples'}`:'';
-  $('#rowStyle').hidden=!!(g.fingers||g.noStyle||g.kind==='create');$('#gCount').textContent=Object.keys(GAMES).filter(k=>k!=='mine').length+' music games';
+  $('#rowStyle').hidden=!!(g.fingers||g.noStyle||g.kind==='create');$('#gCount').textContent=BAND&&!ALLG&&BAND.classMode.length?`${BAND_N()} games for ${yr}`:REAL().length+' music games';
   $('#rowRounds').hidden=g.kind==='create';
   const op=g.opt;$('#rowOpt').hidden=!op;if(op){$('#optLab').textContent=op.lab;const el=$('#optSel');el.dataset.k=op.k;el.innerHTML=op.ch.map(([v,l,sm])=>`<button data-v="${v}">${l}${sm?`<small>${sm}</small>`:''}</button>`).join('')}
   $('#rowRel').hidden=!g.lib;
@@ -1367,6 +1377,21 @@ $('#tmpSel').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#tmpR').addEventListener('input',e=>{setTempo(S.game,'bpm',MARKS[+e.target.value]);paintTempo()});
 $('#tmpDn').onclick=()=>tempoStep(-1);$('#tmpUp').onclick=()=>tempoStep(1);
 function save(){try{localStorage.setItem('ritmoCM',JSON.stringify(S))}catch(e){}}
+/* ---------- curriculum and year (public/cm/stage.js, public/data/curriculum.json) ----------
+   With a year group chosen, the grid shows only that year's games, and the
+   year's level is preselected once each time the year changes (the teacher
+   can still change it). "Show all games" lists the rest. FS1 and FS2 play
+   Little Ritmo (public/little-ritmo.html) instead. */
+let BAND=null,ALLG=false;
+// The built-in games; a teacher's own saved game (mine, ?custom=) always shows first.
+const REAL=()=>Object.keys(GAMES).filter(k=>k!=='mine');
+const BAND_N=()=>BAND?REAL().filter(k=>BAND.classMode.includes(k)).length:REAL().length;
+const shownGames=()=>[...(GAMES.mine?['mine']:[]),...(!BAND||ALLG?REAL():REAL().filter(k=>BAND.classMode.includes(k)))];
+function onStage(st,b){BAND=b;const key=st?st.curriculum+'/'+st.year:'';
+  if(b&&S.stageK!==key){S.stageK=key;S.level=b.level;save()}
+  if(b&&!ALLG&&b.classMode.length&&S.game!=='mine'&&!b.classMode.includes(S.game)){if(PRE&&S.game===PRE)ALLG=true;else{S.game=shownGames()[0]||S.game;save()}}
+  paintSetup()}
+$('#allG').addEventListener('click',()=>{ALLG=!ALLG;if(!ALLG&&BAND&&BAND.classMode.length&&S.game!=='mine'&&!BAND.classMode.includes(S.game)){S.game=shownGames()[0];save()}paintSetup()});
 try{Object.assign(S,JSON.parse(localStorage.getItem('ritmoCM')||'{}'))}catch(e){}
 if(S.sound!=='orch')S.sound='piano';
 if(S.split!=='split')S.split='turns';
@@ -1558,6 +1583,7 @@ document.addEventListener('keydown',e=>{
 const PRE=new URLSearchParams(location.search).get('game');
 if(PRE&&Object.prototype.hasOwnProperty.call(GAMES,PRE)){S.game=PRE;save()}
 paintSetup();
+RitmoStage.start({bar:$('#stageBar'),here:'cm',autoOpen:!PRE&&!new URLSearchParams(location.search).get('custom'),onChange:onStage});
 if(PRE&&S.game===PRE){const b=$(`#gameSel button[data-v="${PRE}"]`);if(b)requestAnimationFrame(()=>b.scrollIntoView({block:'start'}))}
 // ?custom=<id>: a teacher's saved game (loads after the setup is drawn).
 mineLoad();

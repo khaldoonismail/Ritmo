@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Ritmo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
+<!--
+  Little Ritmo: Class Mode for FS1 (ages 3–4) and FS2 (4–5), British EYFS.
+
+  - No reading: the children's area has only big pictures, no text.
+  - No recorded or AI voice: the teacher speaks. A small "Teacher says" box
+    in the corner gives the line and a movement tip. Every line has a key
+    (birdbear.ask, birdbear.reveal.0 …) and goes through speak(key), which
+    does nothing now: set VOICE.on and put files in VOICE.dir (e.g.
+    /sounds/voice/v1/birdbear.ask.mp3) to add a voice later (iPad version).
+  - Two choices, 4 to 6 rounds (about 5 minutes).
+  - No teams and no losing: every round adds a star to the class's jar, and
+    the game ends with a celebration.
+  - Our recorded piano and orchestra (public/sounds); until a file loads,
+    a generated sound plays instead, so nothing goes silent.
+
+  Year groups and which games they show: public/data/curriculum.json, with the
+  picker shared with Class Mode (public/cm/stage.js). ?game=<key> opens a game.
+  The Game Library's list (lib/littleRitmoGames.ts) must match GAMES below.
+-->
+<style>
+:root{color-scheme:light;--sky:#bfe3ff;--sky2:#e6f4ff;--grass:#8fd16a;--ink:#2b2745;--acc:#ffd23f;--org:#e8590c;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:10px 18px;color:inherit}
+button:focus-visible,a:focus-visible{outline:4px solid var(--org);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+
+/* ---------- setup (teacher) ---------- */
+#setup{max-width:1180px;margin:auto;padding:clamp(16px,3vw,40px);display:grid;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand b{background:var(--org);color:#fff;border-radius:10px;padding:2px 10px;font-family:Fredoka;font-size:18px}
+.brand a{margin-inline-start:auto;color:#1f4fd8;font-weight:800}
+#stageBar .rs-bar{background:#fff;color:var(--ink)}#stageBar .rs-bar button{background:var(--org);color:#fff}
+.hero h1{font-size:clamp(40px,6vw,70px)}
+.hero p{margin:6px 0 0;font-size:19px;max-width:40em}
+.lgames{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.lg{background:#fff;border-radius:24px;padding:12px 12px 14px;text-align:left;display:grid;gap:6px;box-shadow:0 6px 0 rgba(43,39,69,.14);border:4px solid transparent}
+.lg[aria-pressed=true]{border-color:var(--org);box-shadow:0 6px 0 #a63f08}
+.lg .pics{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sky2);border-radius:16px;padding:8px}
+.lg .pics svg{width:100%;height:auto;max-height:110px}
+.lg h3{font-size:24px}.lg small{color:#5a5878;font-size:14px}
+.allG{background:none;color:#1f4fd8;font-weight:800;text-decoration:underline;text-underline-offset:3px;justify-self:start}
+.opts{background:#fff;border-radius:24px;padding:16px 18px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.lab{font-size:14px;color:#5a5878;margin-bottom:6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1 1 auto;background:#eef2ff}
+.seg button[aria-pressed=true]{background:#1f4fd8;color:#fff}
+.seg small{display:block;font-size:12px;opacity:.8}
+#start{background:var(--acc);font-family:Fredoka;font-size:30px;min-height:76px;box-shadow:0 7px 0 #c99a00}
+#start:active{transform:translateY(4px);box-shadow:0 3px 0 #c99a00}
+.howto{font-size:15px;color:#5a5878;margin:0}
+
+/* ---------- play ---------- */
+#play{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(var(--sky) 0 72%,var(--grass) 72%);overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;padding:8px clamp(10px,2vw,22px);font-size:14px}
+.top .t{font-family:Fredoka;font-size:18px;opacity:.75}
+.top .x{margin-inline-start:auto;background:rgba(255,255,255,.7);min-height:40px;padding:4px 14px;font-size:14px;font-weight:800}
+#stage{display:grid;place-items:center;padding:0 clamp(8px,3vw,40px)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(8px,3vw,40px);width:min(1400px,100%)}
+.pc{width:100%;max-width:max(160px,calc(100dvh - 270px));justify-self:center;background:var(--card);border-radius:clamp(24px,4vmin,48px);aspect-ratio:1;display:grid;place-items:center;box-shadow:0 10px 0 rgba(43,39,69,.16);transition:transform .45s,opacity .45s;padding:4%}
+.pc svg{width:100%;height:100%}
+.pc.win{transform:scale(1.12);box-shadow:0 0 0 10px var(--acc),0 10px 0 rgba(43,39,69,.16)}
+.pc.lose{opacity:.22;transform:scale(.82)}
+.mid{width:clamp(90px,14vmin,170px);display:grid;place-items:center}
+.playB{width:100%;aspect-ratio:1;border-radius:50%;background:var(--acc);box-shadow:0 8px 0 #c99a00;display:grid;place-items:center;padding:0}
+.playB svg{width:46%;height:46%}
+.playB:active{transform:translateY(5px);box-shadow:0 3px 0 #c99a00}
+.notes{position:relative;width:100%;aspect-ratio:1}
+.notes i{position:absolute;left:40%;bottom:10%;width:34%;animation:fl 1.6s ease-out infinite;opacity:0}
+.notes i:nth-child(2){animation-delay:.5s;left:10%}.notes i:nth-child(3){animation-delay:1s;left:62%}
+@keyframes fl{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(-140%) rotate(-18deg);opacity:0}}
+.bottom{display:flex;align-items:flex-end;gap:12px;padding:0 clamp(10px,2vw,22px) clamp(10px,2vh,20px)}
+
+/* Teacher says: small, in the corner, for the teacher only. */
+#say{background:rgba(255,255,255,.92);border-radius:18px;padding:10px 14px;max-width:min(520px,52vw);font-size:clamp(14px,1.35vw,17px);line-height:1.35;box-shadow:0 4px 0 rgba(43,39,69,.12)}
+#say .k{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--org)}
+#say p{margin:2px 0}
+#say .tip{color:#5a5878}
+#say .ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#say .ctl button{min-height:38px;padding:4px 12px;font-size:14px;font-weight:800;background:#eef2ff}
+#say .ctl button.main{background:var(--acc)}
+#say .keys{font-size:12px;color:#77758f;margin-top:4px}
+
+/* The class's star jar. */
+#jar{margin-inline-start:auto;display:flex;flex-direction:column;align-items:center}
+.jar{position:relative;width:clamp(120px,14vw,190px);background:rgba(255,255,255,.55);border:5px solid var(--ink);border-radius:18px 18px 34px 34px;padding:10px 8px 12px;display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:4px;min-height:clamp(90px,11vw,140px);align-content:flex-start}
+.jar::before{content:"";position:absolute;top:-16px;left:14%;right:14%;height:12px;background:#c98b4a;border:5px solid var(--ink);border-radius:8px}
+.jar .s{width:30%;aspect-ratio:1}
+.jar .s svg{width:100%;height:100%}
+.jar .s.off{opacity:.2;filter:grayscale(1)}
+.jar .s.new{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(3) rotate(-40deg)}to{transform:scale(1)}}
+.fly{position:fixed;z-index:5;width:clamp(80px,12vmin,150px);pointer-events:none;transition:transform .9s cubic-bezier(.5,0,.6,1),opacity .9s}
+
+/* Character animations. */
+.a-bird{animation:bird 1.1s ease-in-out infinite}
+@keyframes bird{0%,100%{transform:translateY(4%)}50%{transform:translateY(-8%)}}
+.a-bird .wing{transform-origin:96px 108px;animation:flap .28s ease-in-out infinite alternate}
+@keyframes flap{to{transform:rotate(-28deg)}}
+.a-bear{animation:stomp .9s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes stomp{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-6%) rotate(-4deg)}50%{transform:translateY(0) scale(1.06,.94)}80%{transform:translateY(-6%) rotate(4deg)}}
+.a-tortoise{animation:crawl 3.2s ease-in-out infinite}
+@keyframes crawl{0%,100%{transform:translateX(-5%)}50%{transform:translateX(5%)}}
+.a-rabbit{animation:hop .5s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.04,.96)}45%{transform:translateY(-16%) scale(.97,1.03)}}
+.a-sleep{animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04,1.02)}}
+.a-sleep .z{animation:zz 2.6s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-24px)}}
+.a-roar{animation:roar .5s ease-in-out infinite}
+@keyframes roar{0%,100%{transform:rotate(-3deg) scale(1.04)}50%{transform:rotate(3deg) scale(1.1)}}
+.a-sun{animation:shine 3s linear infinite}
+@keyframes shine{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.06) rotate(6deg)}}
+.a-rain .drop{animation:drop .9s linear infinite}
+@keyframes drop{0%{transform:translateY(-10px);opacity:0}20%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+.idle{animation:idle 1.8s ease-in-out infinite}
+.idle:nth-child(3){animation-delay:.9s}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5%)}}
+
+/* ---------- celebration ---------- */
+#end{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 40%,#fff6c9,#ffd23f 70%);display:grid;place-items:center;overflow:hidden}
+#end .ec{display:grid;justify-items:center;gap:2vh}
+#end .bigjar .jar{width:clamp(200px,28vmin,320px);min-height:clamp(160px,22vmin,260px)}
+#end .dancers{display:flex;gap:4vw;align-items:flex-end}
+#end .dancers>div{width:clamp(130px,24vmin,280px)}
+#end .dancers>.bigjar{width:auto}
+#end .dancers>div:nth-child(1){animation:dance .7s ease-in-out infinite alternate}
+#end .dancers>div:nth-child(3){animation:dance .7s ease-in-out infinite alternate-reverse}
+@keyframes dance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-10%)}}
+#end #say{position:fixed;left:clamp(10px,2vw,22px);bottom:clamp(10px,2vh,20px)}
+.conf{position:absolute;top:-5vh;width:14px;height:22px;border-radius:4px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+
+@media (max-width:700px){.pair{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;grid-row:2;justify-self:center}#say{max-width:none}.bottom{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="setup">
+  <div class="brand"><b>Little Ritmo</b><span>Class Mode for FS1 and FS2</span><a href="/class-mode">Class Mode (Year 1–6) →</a></div>
+  <div id="stageBar"></div>
+  <div class="hero">
+    <h1>Little Ritmo</h1>
+    <p>Picture games for ages 3 to 5. You speak, the children listen and move. Two big choices, no reading, and the whole class fills the star jar together.</p>
+  </div>
+  <div class="lgames" id="lgames" role="group" aria-label="Game"></div>
+  <button type="button" class="allG" id="allG" hidden></button>
+  <div class="opts">
+    <div><div class="lab">Level</div><div class="seg" data-k="level"><button data-v="1">1<small>biggest contrast</small></button><button data-v="2">2<small>a little closer</small></button></div></div>
+    <div><div class="lab">Rounds</div><div class="seg" data-k="rounds"><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div></div>
+    <div><div class="lab">Sound</div><div class="seg" data-k="sound"><button data-v="piano">Piano<small>grand piano</small></button><button data-v="orch">Orchestra<small id="orchLab"></small></button></div></div>
+  </div>
+  <button id="start">Start</button>
+  <p class="howto"><b>Space</b> or a clicker: play the music, then show the answer, then the next round · <b>←</b> hear it again · <b>Esc</b> stop. The "Teacher says" box in the corner tells you what to say.</p>
+</section>
+
+<section id="play" hidden>
+  <div class="top"><span class="t" id="pTitle"></span><span id="pRound"></span><button class="x" id="exit">✕ Stop</button></div>
+  <div id="stage"></div>
+  <div class="bottom"><div id="say" aria-live="polite"></div><div id="jar"></div></div>
+</section>
+
+<section id="end" hidden></section>
+
+<script src="/cm/stage.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- voice (later) ----------
+   Off: the teacher speaks. For an iPad version, set on:true and add one file
+   per line key, e.g. /sounds/voice/v1/birdbear.ask.mp3. */
+const VOICE={on:false,dir:'/sounds/voice/v1/'};
+function speak(key){if(!VOICE.on)return;const a=audio();if(!a)return;const f=VOICE.dir+key+'.mp3';const e=loadSmp(f);
+  e.p.then(()=>{if(e.buf){const s=a.createBufferSource();s.buffer=e.buf;s.connect(a.destination);s.start()}})}
+
+/* ---------- pictures (our own drawings) ---------- */
+const INK='#2b2745',SW=`stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+const sv=(x,cls='')=>`<svg viewBox="0 0 200 200" aria-hidden="true"${cls?` class="${cls}"`:''}>${x}</svg>`;
+const eye=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.33}" fill="#fff"/>`;
+const PIC={
+  bird:()=>sv(`<path d="M44 118 L10 98 L16 136 Z" fill="#3d8bfd" ${SW}/><ellipse cx="96" cy="122" rx="58" ry="46" fill="#5cb8ff" ${SW}/><ellipse cx="102" cy="138" rx="32" ry="24" fill="#d6efff"/><circle cx="140" cy="78" r="33" fill="#5cb8ff" ${SW}/><path d="M168 72 L196 84 L168 94 Z" fill="#ffb02e" ${SW}/>${eye(148,72)}<circle cx="136" cy="92" r="6" fill="#ff9ec0"/><path class="wing" d="M68 112 Q94 68 126 104 Q100 132 68 112 Z" fill="#3d8bfd" ${SW}/><path d="M84 166 v18 M110 166 v18 M76 184 h14 M102 184 h14" stroke="#ff9a2e" stroke-width="6" stroke-linecap="round"/>`),
+  bear:()=>sv(`<circle cx="56" cy="42" r="21" fill="#a0683a" ${SW}/><circle cx="56" cy="42" r="9" fill="#e7b48a"/><circle cx="144" cy="42" r="21" fill="#a0683a" ${SW}/><circle cx="144" cy="42" r="9" fill="#e7b48a"/><ellipse cx="62" cy="186" rx="24" ry="11" fill="#8a5a2b" ${SW}/><ellipse cx="138" cy="186" rx="24" ry="11" fill="#8a5a2b" ${SW}/><ellipse cx="100" cy="146" rx="66" ry="44" fill="#a0683a" ${SW}/><ellipse cx="100" cy="154" rx="36" ry="26" fill="#e7b48a"/><circle cx="100" cy="80" r="50" fill="#a0683a" ${SW}/><ellipse cx="100" cy="98" rx="25" ry="18" fill="#e7b48a" stroke="${INK}" stroke-width="4"/><ellipse cx="100" cy="90" rx="10" ry="7" fill="${INK}"/><path d="M91 104 q9 8 18 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${eye(80,70)}${eye(120,70)}`),
+  tortoise:()=>sv(`<rect x="50" y="126" width="24" height="40" rx="11" fill="#b5d88a" ${SW}/><rect x="124" y="126" width="24" height="40" rx="11" fill="#b5d88a" ${SW}/><path d="M30 138 L12 146 L30 150 Z" fill="#b5d88a" ${SW}/><circle cx="168" cy="114" r="24" fill="#b5d88a" ${SW}/>${eye(176,108,5)}<path d="M168 124 q8 6 16 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M28 140 Q28 50 98 50 Q168 50 168 140 Z" fill="#58b368" ${SW}/><path d="M68 140 L76 100 L98 84 L120 100 L128 140 M76 100 L44 114 M120 100 L154 114 M98 84 V54" fill="none" stroke="#2f7d3c" stroke-width="4" stroke-linecap="round"/><rect x="20" y="132" width="156" height="16" rx="8" fill="#3e9450" ${SW}/>`),
+  rabbit:()=>sv(`<g transform="rotate(-8 84 50)"><ellipse cx="84" cy="46" rx="14" ry="40" fill="#f4f1fa" ${SW}/><ellipse cx="84" cy="48" rx="6" ry="29" fill="#ffb3cd"/></g><g transform="rotate(10 118 50)"><ellipse cx="118" cy="46" rx="14" ry="40" fill="#f4f1fa" ${SW}/><ellipse cx="118" cy="48" rx="6" ry="29" fill="#ffb3cd"/></g><circle cx="46" cy="150" r="15" fill="#fff" ${SW}/><ellipse cx="72" cy="188" rx="24" ry="9" fill="#e6e1f2" ${SW}/><ellipse cx="126" cy="188" rx="24" ry="9" fill="#e6e1f2" ${SW}/><ellipse cx="98" cy="148" rx="50" ry="40" fill="#f4f1fa" ${SW}/><circle cx="100" cy="98" r="38" fill="#f4f1fa" ${SW}/>${eye(86,92,5.5)}${eye(114,92,5.5)}<path d="M94 106 h12 l-6 7 z" fill="#ff7aa8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M100 113 v5 M100 118 q-6 5 -11 1 M100 118 q6 5 11 1 M72 106 h-20 M72 112 l-18 6 M128 106 h20 M128 112 l18 6" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="80" cy="106" r="5" fill="#ffb3cd"/><circle cx="120" cy="106" r="5" fill="#ffb3cd"/>`),
+  lion:awake=>{const mane=Array.from({length:14},(_,i)=>{const a=i*Math.PI/7;return`<circle cx="${(100+60*Math.cos(a)).toFixed(1)}" cy="${(104+60*Math.sin(a)).toFixed(1)}" r="24" fill="#d9822b" ${SW}/>`}).join('');
+    return sv(`${mane}<circle cx="100" cy="104" r="62" fill="#d9822b"/><circle cx="62" cy="62" r="15" fill="#ffc94d" ${SW}/><circle cx="138" cy="62" r="15" fill="#ffc94d" ${SW}/><circle cx="100" cy="106" r="46" fill="#ffc94d" ${SW}/><ellipse cx="100" cy="126" rx="27" ry="18" fill="#fff1c9"/>`+
+      (awake?`${eye(82,94,6.5)}${eye(118,94,6.5)}<path d="M74 80 l14 6 M126 80 l-14 6" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><ellipse cx="100" cy="136" rx="15" ry="13" fill="#8a2b2b" stroke="${INK}" stroke-width="4"/><path d="M90 128 l3 6 l3 -6 M104 128 l3 6 l3 -6" fill="#fff"/>`
+        :`<path d="M74 96 q8 7 16 0 M110 96 q8 7 16 0" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/><path d="M94 132 q6 4 12 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><g class="z" font-family="Fredoka,sans-serif" font-weight="700" fill="#1f4fd8"><text x="150" y="44" font-size="30">z</text><text x="170" y="22" font-size="20">z</text></g>`)+
+      `<path d="M92 114 h16 l-8 9 z" fill="#8a4b2b" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`)},
+  sun:()=>sv(`<g stroke="${INK}" stroke-width="6" stroke-linecap="round">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,c=Math.cos(a),s=Math.sin(a);return`<line x1="${(100+62*c).toFixed(1)}" y1="${(100+62*s).toFixed(1)}" x2="${(100+90*c).toFixed(1)}" y2="${(100+90*s).toFixed(1)}" stroke="#ffb02e"/>`}).join('')}</g><circle cx="100" cy="100" r="52" fill="#ffd23f" ${SW}/>${eye(82,92,6)}${eye(118,92,6)}<path d="M78 112 q22 24 44 0" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="70" cy="110" r="7" fill="#ff9ec0"/><circle cx="130" cy="110" r="7" fill="#ff9ec0"/>`),
+  rain:()=>sv(`<path d="M46 120 a26 26 0 0 1 6-50 a34 34 0 0 1 64-6 a26 26 0 0 1 34 18 a22 22 0 0 1 -4 38 Z" fill="#b9c8e6" ${SW}/>${eye(82,92,5.5)}${eye(118,92,5.5)}<path d="M84 112 q16 -12 32 0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M128 100 q4 8 0 12" fill="none" stroke="#3d7bff" stroke-width="4" stroke-linecap="round"/><g class="drops">${[[60,140,0],[92,150,.3],[124,140,.6],[150,152,.15],[76,170,.45],[110,176,.75]].map(([x,y,d])=>`<path class="drop" style="animation-delay:${d}s" d="M${x} ${y} q-7 12 0 16 q7 -4 0 -16z" fill="#3d7bff"/>`).join('')}</g>`),
+  star:(c='#ffd23f')=>`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?21:46;return(50+r*Math.cos(a)).toFixed(1)+','+(54+r*Math.sin(a)).toFixed(1)}).join(' ')}" fill="${c}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/></svg>`,
+  note:()=>`<svg viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="20" cy="64" rx="16" ry="12" transform="rotate(-20 20 64)" fill="#1f4fd8" stroke="${INK}" stroke-width="3"/><rect x="31" y="8" width="7" height="56" fill="${INK}"/><path d="M38 8 q20 8 16 30 q-4 -12 -16 -14z" fill="${INK}"/></svg>`,
+  play:()=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 18 L84 50 L30 82 Z" fill="${INK}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/></svg>`
+};
+
+/* ---------- audio ----------
+   The same recordings and note mapping as Class Mode (public/class-mode.html):
+   piano (Salamander Grand Piano, CC BY 3.0) and orchestra (VSCO 2 CE, CC0). */
+let ac=null;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+const PIANO_DIR='/sounds/piano/v1/',ORCH_DIR='/sounds/orchestra/v1/';
+const PCENTS={A1:-7.5,C2:-10,Ds2:-6,Fs2:-5,A2:1.5,C3:-7.5,Ds3:-2,Fs3:-6,A3:1,C4:-1.5,Ds4:1,Fs4:-3,A4:.5,C5:5,Ds5:3.5,Fs5:4.5,A5:7,C6:8.5,Ds6:6.5,Fs6:12.5,A6:14.5,C7:23.5};
+const pName=m=>({0:'C',3:'Ds',6:'Fs',9:'A'})[m%12]+(Math.floor(m/12)-1);
+function pianoAt(midi){const c=Math.min(96,Math.max(33,midi)),sm=33+Math.round((c-33)/3)*3,n=pName(sm);return{f:PIANO_DIR+n+'.mp3',rate:2**((100*(midi-sm)-(PCENTS[n]||0))/1200)}}
+const ORCH={
+  violin:[[55,-.4],[60,2],[64,3.5],[69,11.4],[72,-.1],[76,12.5],[81,2],[84,-7]],
+  cello:[[36,0],[40,-3.4],[43,-1.6],[47,-.7],[50,.3],[53,0],[57,-1.2],[60,-2.4]],
+  flute:[[60,-1.5],[64,0],[69,.1],[72,.1],[76,.1],[81,0],[84,0],[88,.1]],
+  clarinet:[[53,.7],[58,.7],[62,0],[65,4.1],[70,1.4],[74,2],[77,2.9]],
+  glockenspiel:[[79,8.5],[84,11.6],[91,11.9],[96,16.2],[103,15.7],[108,24.1]]};
+const mName=m=>['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][m%12]+(Math.floor(m/12)-1);
+function orchAt(k,midi){let b=ORCH[k][0];for(const x of ORCH[k])if(Math.abs(x[0]-midi)<Math.abs(b[0]-midi))b=x;return{f:ORCH_DIR+k+'/'+mName(b[0])+'.mp3',rate:2**((100*(midi-b[0])-b[1])/1200)}}
+const at=(ins,m)=>ins==='piano'?pianoAt(m):orchAt(ins,m);
+const LVL={piano:1.9,violin:1.7,cello:1.75,flute:1.8,clarinet:1.85,glockenspiel:2.95};
+const RING={glockenspiel:1.4};
+const SMP={};
+function decodeBuf(b){return new Promise((ok,no)=>{const c=audio();if(!c)return no();try{const p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)}catch(e){no(e)}})}
+function soundStart(buf){const d=buf.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]));if(!pk)return 0;const th=pk*.01;for(let i=0;i<d.length;i++)if(Math.abs(d[i])>th)return Math.max(0,i/buf.sampleRate-.002);return 0}
+function loadSmp(f){if(SMP[f])return SMP[f];const e=SMP[f]={buf:null,off:0};
+  e.p=fetch(f,{credentials:'same-origin',redirect:'manual'}).then(r=>{if(!r.ok||r.type==='opaqueredirect')throw 0;return r.arrayBuffer()}).then(decodeBuf).then(b=>{e.off=soundStart(b);e.buf=b}).catch(()=>{e.failed=true});
+  return e}
+const hz=m=>440*2**((m-69)/12);
+// The generated stand-in, used only until a recording has loaded.
+function synth(f,t,d,vol){const a=ac,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain();o.type='triangle';o2.type='sine';o.frequency.setValueAtTime(f,t);o2.frequency.setValueAtTime(f*2,t);g2.gain.value=.22;o2.connect(g2).connect(g);o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);[o,o2].forEach(x=>{x.start(t);x.stop(t+d+.05)})}
+// One note: instrument, MIDI note, start time, length, loudness (0–1).
+function note(ins,m,t,d,vol){const a=ac,s=at(ins,m),e=SMP[s.f];
+  if(!e||!e.buf){synth(hz(m),t,Math.max(d,.25),vol);return}
+  const src=a.createBufferSource(),g=a.createGain(),v=vol*(LVL[ins]||1.5),len=Math.max(d,RING[ins]||0),rel=ins==='piano'?.25:.12;
+  src.buffer=e.buf;src.playbackRate.value=s.rate;src.connect(g).connect(a.destination);
+  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+len);g.gain.linearRampToValueAtTime(0,t+len+rel);
+  src.start(t,e.off);src.stop(t+len+rel+.05)}
+let playing=[];
+// Plays a list of [midi, start (s), length (s), loudness, instrument]; returns its length in seconds.
+function playSeq(ev){const a=audio();if(!a)return 0;const now=a.currentTime+.08;let end=0;ev.forEach(([m,o,d,v,ins])=>{note(ins,m,now+o,d,v);end=Math.max(end,o+d)});return end+.3}
+function chime(){const a=audio();if(!a)return;const now=a.currentTime+.02;[84,88,91,96].forEach((m,i)=>note('glockenspiel',m,now+i*.09,.3,.18))}
+function fanfare(){const a=audio();if(!a)return;const now=a.currentTime+.05;[[72,0],[76,.18],[79,.36],[84,.54],[79,.9],[84,1.08]].forEach(([m,o])=>{note('glockenspiel',m+12,now+o,.4,.16);note('piano',m,now+o,.35,.28)});[48,55,64].forEach(m=>note('piano',m,now+1.08,1.2,.18))}
+
+/* ---------- music ---------- */
+const MAJ=[0,2,4,5,7,9,11,12,14,16],MIN=[0,2,3,5,7,8,10,12,14,15];
+// Short phrases, as steps of the scale (0 = home note). Our own.
+const PHR=[[0,1,2,3,4,4],[4,3,2,1,0],[0,2,4,2,0],[2,2,3,4,4,3,2,1],[0,0,4,4,5,5,4],[4,4,5,4,3,2,0],[0,1,2,0,2,4],[4,2,4,2,3,1,0],[0,2,1,3,2,4],[4,5,4,3,2,1,0]];
+const tune=(base,ph,sc=MAJ)=>ph.map(s=>base+sc[s]);
+// Even notes: [midi…] → events.
+const line=(ms,gap,vol,ins,d=gap*.92)=>ms.map((m,i)=>[m,i*gap,d,vol,ins]);
+const chordUnder=(base,sc,len,vol,ins)=>{const half=len/2;return[0,half].flatMap(o=>[base-12,base-12+sc[2],base-12+sc[4]].map(m=>[m,o,half*.96,vol,ins]))};
+
+/* ---------- games ----------
+   Each game: two choices (pics, alt text), what the teacher says, and the
+   music for answer 0 or 1 at level 1 (FS1, biggest contrast) or 2 (FS2).
+   ins: which recorded instruments (sound "Piano" plays everything on piano). */
+const GAMES={
+  birdbear:{title:'Bird or Bear',concept:'high and low',
+    pics:[()=>PIC.bird(),()=>PIC.bear()],anim:['a-bird','a-bear'],names:['bird','bear'],orch:'flute (bird), cellos (bear)',
+    say:{ask:'Listen! Is it a bird 🐦 or a bear 🐻?',tip:'High music: fly with your arms up high. Low music: stomp low like a big bear.',move:'Show me! Are you a bird or a bear?',
+      reveal:['It was the bird! High, high up. Flap your wings!','It was the bear! Low, low down. Stomp, stomp!']},
+    music(ans,L,orch,ph=pick(PHR)){const hi=ans===0,ins=orch?(hi?'flute':'cello'):'piano';
+      const base=orch?(hi?(L===1?79:76):(L===1?36:43)):(hi?(L===1?84:79):(L===1?36:48));
+      return line(tune(base,ph),.34,.42,ins)}},
+  tortoise:{title:'Tortoise or Rabbit',concept:'slow and fast',
+    pics:[()=>PIC.tortoise(),()=>PIC.rabbit()],anim:['a-tortoise','a-rabbit'],names:['tortoise','rabbit'],orch:'clarinet',
+    say:{ask:'Listen! Is it the slow tortoise 🐢 or the fast rabbit 🐇?',tip:'Slow music: walk slowly like a tortoise. Fast music: hop quickly like a rabbit.',move:'Show me! Tortoise or rabbit?',
+      reveal:['It was the tortoise! Slow… slow… slow…','It was the rabbit! Hop, hop, hop, quick!']},
+    music(ans,L,orch,ph=pick(PHR)){const ins=orch?'clarinet':'piano',ms=tune(orch?62:60,ph);
+      if(ans===0){const g=L===1?.9:.72;return line(ms.slice(0,5),g,.4,ins,g*.9)}
+      const g=L===1?.17:.25,two=[...ms,...ms];return line(two,g,.4,ins,g*.85)}},
+  lion:{title:'Shh, the Lion is Sleeping',concept:'quiet and loud',
+    pics:[()=>PIC.lion(false),()=>PIC.lion(true)],anim:['a-sleep','a-roar'],names:['sleeping lion','awake lion'],orch:'violin and cellos',
+    say:{ask:'Shh… the lion is sleeping. Listen! Is the music quiet or loud?',tip:'Quiet music: tiptoe and whisper “shh”. Loud music: stand tall and ROAR!',move:'Show me! Shh… or ROAR?',
+      reveal:['Quiet music. The lion is still asleep… shh!','Loud music! The lion woke up. ROAR!']},
+    music(ans,L,orch,ph=pick(PHR)){const v=ans===0?(L===1?.05:.09):(L===1?.75:.55),mel=orch?'violin':'piano',low=orch?'cello':'piano',gap=.42,ms=tune(orch?67:60,ph);
+      return[...line(ms,gap,v,mel),...chordUnder(orch?55:60,MAJ,ms.length*gap,v*.3,low)]}},
+  sunny:{title:'Sunny Day, Rainy Day',concept:'happy and sad',
+    pics:[()=>PIC.sun(),()=>PIC.rain()],anim:['a-sun','a-rain'],names:['sunny day','rainy day'],orch:'violin and cellos',
+    say:{ask:'Listen! Is the music happy like a sunny day ☀️ or sad like a rainy day 🌧️?',tip:'Happy: a big smile, stretch up to the sun. Sad: a sad face, make rain with your fingers.',move:'Show me your face! Happy or sad?',
+      reveal:['Happy music! Show me your biggest smile.','Sad music… show me your sad face. Now shake off the rain!']},
+    music(ans,L,orch,ph=pick(PHR)){const happy=ans===0,sc=happy?MAJ:MIN,mel=orch?'violin':'piano',low=orch?'cello':'piano';
+      const base=L===1?(happy?72:62):(happy?67:65),gap=L===1?(happy?.3:.6):.44,ms=tune(base,ph,sc);
+      return[...line(ms,gap,.4,mel,gap*(happy?.7:.98)),...chordUnder(base,sc,ms.length*gap,.13,low)]}}
+};
+const END={say:'Look at all our stars! Well done, everyone!',tip:'Give yourselves a big clap, then a quiet sit-down.'};
+
+/* ---------- settings ---------- */
+const S={game:'birdbear',level:1,rounds:4,sound:'piano'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ritmoLR')||'{}'))}catch(e){}
+if(!GAMES[S.game])S.game='birdbear';if(S.level!==2)S.level=1;if(![4,5,6].includes(S.rounds))S.rounds=4;if(S.sound!=='orch')S.sound='piano';
+const save=()=>{try{localStorage.setItem('ritmoLR',JSON.stringify(S))}catch(e){}};
+const PRE=new URLSearchParams(location.search).get('game');
+if(PRE&&Object.prototype.hasOwnProperty.call(GAMES,PRE)){S.game=PRE;save()}
+let BAND=null,ALLG=false;
+const shown=()=>!BAND||ALLG?Object.keys(GAMES):BAND.littleRitmo.filter(k=>GAMES[k]);
+function paintSetup(){
+  const list=shown();
+  $('#lgames').innerHTML=list.map(k=>{const g=GAMES[k];return`<button class="lg" data-g="${k}" aria-pressed="${S.game===k}"><div class="pics">${g.pics[0]()}${g.pics[1]()}</div><h3>${esc(g.title)}</h3><small>${esc(g.concept)}</small></button>`}).join('');
+  const more=Object.keys(GAMES).length-(BAND?BAND.littleRitmo.filter(k=>GAMES[k]).length:Object.keys(GAMES).length);
+  $('#allG').hidden=!BAND||more<=0;$('#allG').textContent=ALLG?'Show only this year’s games':`Show all games (${more} more)`;
+  $('#orchLab').textContent=GAMES[S.game].orch;
+  $$('.seg[data-k]').forEach(el=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==S[el.dataset.k]))));
+}
+$('#lgames').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.game=b.dataset.g;save();paintSetup()});
+$$('.seg[data-k]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=el.dataset.k,v=b.dataset.v;S[k]=isNaN(+v)?v:+v;save();paintSetup()}));
+$('#allG').addEventListener('click',()=>{ALLG=!ALLG;if(!ALLG&&BAND&&!BAND.littleRitmo.includes(S.game)&&BAND.littleRitmo.length){S.game=BAND.littleRitmo[0];save()}paintSetup()});
+function onStage(st,b){BAND=b&&b.littleRitmo.length?b:null;const key=st?st.curriculum+'/'+st.year:'';
+  if(b&&S.stageK!==key){S.stageK=key;S.level=b.level===2?2:1;if(b.rounds)S.rounds=b.rounds;save()}
+  if(BAND&&!ALLG&&!BAND.littleRitmo.includes(S.game)){if(PRE&&S.game===PRE)ALLG=true;else{S.game=BAND.littleRitmo.find(k=>GAMES[k])||S.game;save()}}
+  paintSetup()}
+paintSetup();
+RitmoStage.start({bar:$('#stageBar'),here:'lr',autoOpen:!PRE,onChange:onStage});
+
+/* ---------- game flow ----------
+   Each round: ask (the teacher says the line) → listen (the music plays) →
+   move (the children answer with their bodies) → reveal (the right picture
+   comes alive, a star goes in the jar). After the last round: celebration. */
+let R=null,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms)),clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+// Both answers equally often, in a mixed order, never 3 the same in a row.
+function answers(n){const h=Math.floor(n/2);let a;do{a=shuffle([...Array(h).fill(0),...Array(h).fill(1),...(n%2?[rnd(2)]:[])])}while(a.some((x,i)=>i>1&&x===a[i-1]&&x===a[i-2]));return a}
+function filesFor(g){const f=new Set(),orch=S.sound==='orch';
+  for(const ans of [0,1])for(const ph of PHR)g.music(ans,S.level,orch,ph).forEach(([m,,,,ins])=>f.add(at(ins,m).f));
+  [84,88,91,96].forEach(m=>f.add(orchAt('glockenspiel',m).f));[60,64,67,72,76,79,48,55].forEach(m=>f.add(pianoAt(m).f));
+  return[...f]}
+async function start(){
+  const g=GAMES[S.game];audio();
+  const fs=filesFor(g).map(loadSmp);
+  $('#start').textContent='Getting the sounds ready…';$('#start').disabled=true;
+  await Promise.race([Promise.all(fs.map(e=>e.p)),new Promise(r=>setTimeout(r,3000))]);
+  $('#start').textContent='Start';$('#start').disabled=false;
+  R={g,key:S.game,n:S.rounds,ans:answers(S.rounds),i:0,stars:0,phase:'ask',ev:null};
+  $('#setup').hidden=true;$('#play').hidden=false;$('#end').hidden=true;
+  $('#pTitle').textContent=g.title;
+  round()}
+function round(){clearT();R.phase='ask';R.ev=R.g.music(R.ans[R.i],S.level,S.sound==='orch');paint();speak(R.key+'.ask')}
+function listen(){if(!R)return;clearT();R.phase='listen';paint();const len=playSeq(R.ev);later(()=>{if(R&&R.phase==='listen'){R.phase='move';paint();speak(R.key+'.move')}},len*1000)}
+function reveal(){clearT();R.phase='reveal';R.stars++;paint(true);chime();speak(R.key+'.reveal.'+R.ans[R.i])}
+function next(){if(!R)return;
+  if(R.phase==='ask')return listen();
+  if(R.phase==='listen'||R.phase==='move')return reveal();
+  if(R.phase==='reveal'){if(R.i+1>=R.n)return finish();R.i++;return round()}}
+function again(){if(!R||R.phase==='end')return;if(R.phase==='reveal'){playSeq(R.ev);return}listen()}
+function stop(){clearT();R=null;$('#play').hidden=true;$('#end').hidden=true;$('#setup').hidden=false;paintSetup()}
+
+const jarHTML=(n,filled,fresh)=>`<div class="jar" role="img" aria-label="${filled} of ${n} stars">${Array.from({length:n},(_,i)=>`<div class="s${i<filled?'':' off'}${i===filled-1&&fresh?' new':''}">${PIC.star()}</div>`).join('')}</div>`;
+function sayHTML(lines,ctl,keys='Space next · ← hear it again · Esc stop'){return`<div class="k">Teacher says</div>${lines.map(([c,t])=>`<p class="${c}">${c==='say'?'<b>Say:</b> ':c==='tip'?'<b>Move:</b> ':''}${esc(t)}</p>`).join('')}${ctl?`<div class="ctl">${ctl}</div><div class="keys">${keys}</div>`:''}`}
+function paint(fresh){
+  const g=R.g,a=R.ans[R.i],ph=R.phase;
+  $('#pRound').textContent=`Round ${R.i+1} of ${R.n}`;
+  const card=(k)=>{let cls='pc';if(ph==='reveal')cls+=k===a?' win':' lose';else if(ph==='move')cls+=' idle';
+    const anim=ph==='reveal'&&k===a?g.anim[k]:(g.anim[k]==='a-sleep'?'a-sleep':'');
+    return`<div class="${cls}" role="img" aria-label="${esc(g.names[k])}"><div class="${anim}" style="width:100%;height:100%">${g.pics[k]()}</div></div>`};
+  const mid=ph==='ask'?`<button class="playB" id="playB" aria-label="Play the music">${PIC.play()}</button>`
+    :ph==='listen'?`<div class="notes" aria-label="Music playing"><i>${PIC.note()}</i><i>${PIC.note()}</i><i>${PIC.note()}</i></div>`
+    :ph==='move'?`<button class="playB" id="playB" aria-label="Hear it again" style="opacity:.55">${PIC.play()}</button>`:'';
+  $('#stage').innerHTML=`<div class="pair">${card(0)}<div class="mid">${mid}</div>${card(1)}</div>`;
+  const s=g.say;
+  const ctl=ph==='ask'?'<button class="main" data-c="next">▶ Play the music</button>'
+    :ph==='listen'?'<button data-c="again">↺ Again</button><button class="main" data-c="next">Show the answer</button>'
+    :ph==='move'?'<button data-c="again">↺ Again</button><button class="main" data-c="next">Show the answer</button>'
+    :`<button data-c="again">↺ Hear it again</button><button class="main" data-c="next">${R.i+1>=R.n?'★ Celebrate':'Next round →'}</button>`;
+  const lines=ph==='ask'?[['say',s.ask],['tip',s.tip]]:ph==='reveal'?[['say',s.reveal[a]]]:[['say',s.move],['tip',s.tip]];
+  $('#say').innerHTML=sayHTML(lines,ctl);
+  $('#jar').innerHTML=jarHTML(R.n,R.stars,fresh);
+  if(fresh)flyStar();
+}
+// A star flies from the right picture into the jar.
+function flyStar(){const from=$('.pc.win'),to=$$('#jar .s')[R.stars-1];if(!from||!to||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const f=from.getBoundingClientRect(),t=to.getBoundingClientRect(),el=document.createElement('div');el.className='fly';el.innerHTML=PIC.star();document.body.appendChild(el);
+  const w=el.getBoundingClientRect().width;el.style.left=(f.left+f.width/2-w/2)+'px';el.style.top=(f.top+f.height/3-w/2)+'px';
+  to.style.visibility='hidden';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`translate(${t.left+t.width/2-(f.left+f.width/2)}px,${t.top+t.height/2-(f.top+f.height/3)}px) scale(${t.width/w})`}));
+  setTimeout(()=>{el.remove();to.style.visibility='';to.classList.add('new')},950)}
+function finish(){clearT();R.phase='end';
+  const g=R.g,conf=Array.from({length:36},(_,i)=>`<i class="conf" style="left:${(i*2.8+rnd(3)).toFixed(1)}%;background:${['#ff5a5f','#3d8bfd','#3ddc97','#e8590c','#9b6bff','#fff'][i%6]};animation-duration:${(2.6+Math.random()*2.4).toFixed(2)}s;animation-delay:${(-Math.random()*4).toFixed(2)}s"></i>`).join('');
+  $('#end').innerHTML=`${conf}<div class="ec"><div class="dancers"><div>${g.pics[0]()}</div><div class="bigjar">${jarHTML(R.n,R.n)}</div><div>${g.pics[1]()}</div></div></div>
+    <div id="say">${sayHTML([['say',END.say],['tip',END.tip]],'<button class="main" data-c="replay">↺ Play again</button><button data-c="stop">Choose another game</button>','Esc: back to the games')}</div>`;
+  $('#end').hidden=false;fanfare();speak('end')}
+
+$('#start').addEventListener('click',start);
+$('#exit').addEventListener('click',stop);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),p=e.target.closest('#playB');
+  if(p&&R){return R.phase==='ask'?next():again()}
+  if(!c||!R)return;const k=c.dataset.c;
+  if(k==='next')next();else if(k==='again')again();else if(k==='replay'){$('#end').hidden=true;start()}else if(k==='stop')stop()});
+document.addEventListener('keydown',e=>{if(!R||document.getElementById('rs-back')&&!document.getElementById('rs-back').hidden)return;
+  if(e.target.closest&&e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;
+  if(R.phase==='end'){if(e.key==='Escape')stop();return}
+  if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();again()}
+  else if(e.key==='Escape')stop()});
+
+// For checks (scripts and the browser console): not used by the page.
+window.__LR={GAMES,answers,filesFor,S};
+}
+</script>
+</body>
+</html>
