@@ -7,6 +7,8 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { GAMES, SKILLS, SKILL_ORDER, type GameEntry, type SkillArea } from "@/lib/gameRegistry";
 import { GamePreview } from "@/components/island/GamePreview";
 import { CLASS_MODE_GAMES, CLASS_MODE_OF, classModeHref, type ClassModeGame } from "@/lib/classModeGames";
+import { LITTLE_RITMO_GAMES, littleRitmoHref, type LittleRitmoGame } from "@/lib/littleRitmoGames";
+import { CURRICULA, STAGE_KEY, YEARS, bandFor, yearName, type CurriculumId } from "@/lib/curriculum";
 import { colors, radius, solidShadow } from "@/lib/theme";
 
 // The Game Library: every Ritmo game, from lib/gameRegistry.ts (the same
@@ -18,10 +20,22 @@ import { colors, radius, solidShadow } from "@/lib/theme";
 // "Whole class" also lists the 23 Class Mode games (lib/classModeGames.ts):
 // "Play in class" opens /class-mode with the game selected. Student games
 // that have a Class Mode version get the same button.
+// The year bar (lib/curriculum.ts, public/data/curriculum.json) shows only
+// the games for the chosen curriculum and year group; "Show all games" lists
+// the rest. The choice is kept in this browser (shared with Class Mode) and,
+// with a class picked, on the class. FS1 and FS2 show Little Ritmo.
 
 interface ClassRow {
   id: string;
   name: string;
+  curriculum?: string | null;
+  year_group?: string | null;
+}
+
+interface Stage {
+  curriculum: CurriculumId;
+  year: string | null;
+  classId: string | null;
 }
 
 export default function GameLibraryPage() {
@@ -32,6 +46,9 @@ export default function GameLibraryPage() {
   const [skill, setSkill] = useState<SkillArea | "all">("all");
   const [query, setQuery] = useState("");
   const [assigning, setAssigning] = useState<GameEntry | null>(null);
+  const [stage, setStage] = useState<Stage>({ curriculum: "british", year: null, classId: null });
+  const [showAll, setShowAll] = useState(false);
+  const [saveNote, setSaveNote] = useState("");
 
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
@@ -46,11 +63,12 @@ export default function GameLibraryPage() {
         return;
       }
       const [{ data: classRows }, { data: shared }] = await Promise.all([
-        supabase.from("classes").select("id, name").order("created_at", { ascending: false }),
+        supabase.from("classes").select("id, name, curriculum, year_group").order("created_at", { ascending: false }),
         supabase.from("games").select("id, generator").not("generator", "is", null),
       ]);
       if (cancelled) return;
       setClasses(classRows || []);
+      setStage(initialStage(classRows || []));
       const map: Record<string, string> = {};
       for (const g of shared || []) if (g.generator && !map[g.generator]) map[g.generator] = g.id;
       setGameIdOf(map);
@@ -60,21 +78,57 @@ export default function GameLibraryPage() {
     };
   }, [router]);
 
+  const changeStage = (next: Stage) => {
+    setStage(next);
+    setShowAll(false);
+    setSaveNote("");
+    const cls = classes?.find((c) => c.id === next.classId) ?? null;
+    try {
+      localStorage.setItem(STAGE_KEY, JSON.stringify({ curriculum: next.curriculum, year: next.year, classId: cls?.id ?? null, className: cls?.name ?? null }));
+    } catch {}
+    if (cls && next.year && (cls.curriculum !== next.curriculum || cls.year_group !== next.year)) {
+      createBrowserSupabaseClient()
+        .from("classes")
+        .update({ curriculum: next.curriculum, year_group: next.year })
+        .eq("id", cls.id)
+        .then(({ error }) => {
+          if (error) return setSaveNote(`Could not save this for ${cls.name}. It is kept on this computer.`);
+          setClasses((cs) => cs?.map((c) => (c.id === cls.id ? { ...c, curriculum: next.curriculum, year_group: next.year } : c)) ?? cs);
+          setSaveNote(`Saved for ${cls.name}.`);
+        });
+    }
+  };
+
+  const band = bandFor(stage.curriculum, stage.year);
+  const filtering = !!band && !showAll;
   const q = query.trim().toLowerCase();
   const visible = useMemo(
     () =>
-      GAMES.filter((g) => skill === "all" || g.skill === skill).filter(
-        (g) => !q || [g.title, g.description, g.teaches, SKILLS[g.skill].label, ...g.levels].some((t) => t.toLowerCase().includes(q))
-      ),
-    [skill, q]
+      GAMES.filter((g) => skill === "all" || g.skill === skill)
+        .filter((g) => !filtering || band!.student.includes(g.id))
+        .filter((g) => !q || [g.title, g.description, g.teaches, SKILLS[g.skill].label, ...g.levels].some((t) => t.toLowerCase().includes(q))),
+    [skill, q, filtering, band]
   );
   const visibleClassMode = useMemo(
     () =>
       skill === "all" || skill === "class"
-        ? CLASS_MODE_GAMES.filter((g) => !q || [g.title, g.description, g.teaches, g.concept, "class mode", ...g.levels].some((t) => t.toLowerCase().includes(q)))
+        ? CLASS_MODE_GAMES.filter((g) => !filtering || band!.classMode.includes(g.key)).filter(
+            (g) => !q || [g.title, g.description, g.teaches, g.concept, "class mode", ...g.levels].some((t) => t.toLowerCase().includes(q))
+          )
         : [],
-    [skill, q]
+    [skill, q, filtering, band]
   );
+  const visibleLittle = useMemo(
+    () =>
+      skill === "all" || skill === "class"
+        ? LITTLE_RITMO_GAMES.filter((g) => !filtering || band!.littleRitmo.includes(g.key)).filter(
+            (g) => !q || [g.title, g.description, g.teaches, "little ritmo", "eyfs", "fs1", "fs2"].some((t) => t.toLowerCase().includes(q))
+          )
+        : [],
+    [skill, q, filtering, band]
+  );
+  const hiddenCount = band ? GAMES.length + CLASS_MODE_GAMES.length + LITTLE_RITMO_GAMES.length - band.student.length - band.classMode.length - band.littleRitmo.length : 0;
+  const yName = yearName(stage.curriculum, stage.year);
 
   const demoHref = (g: GameEntry): string | null => {
     if (g.skill === "class") return "/games/teacher/my-games";
@@ -153,12 +207,15 @@ export default function GameLibraryPage() {
           </div>
         </div>
 
-        {visible.length === 0 && visibleClassMode.length === 0 && <p style={{ fontWeight: 700, opacity: 0.6, textAlign: "center" }}>No games match &ldquo;{query}&rdquo;.</p>}
+        <YearBar stage={stage} classes={classes} onChange={changeStage} note={saveNote} />
+
+        {visible.length === 0 && visibleClassMode.length === 0 && visibleLittle.length === 0 && <p style={{ fontWeight: 700, opacity: 0.6, textAlign: "center" }}>No games match &ldquo;{query}&rdquo;.</p>}
 
         {SKILL_ORDER.map((k) => {
           const gs = visible.filter((g) => g.skill === k);
           const cm = k === "class" ? visibleClassMode : [];
-          if (gs.length === 0 && cm.length === 0) return null;
+          const lr = k === "class" ? visibleLittle : [];
+          if (gs.length === 0 && cm.length === 0 && lr.length === 0) return null;
           return (
             <section key={k} aria-labelledby={`skill-${k}`} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <h2 id={`skill-${k}`} style={{ margin: 0, fontSize: "1.3rem", fontWeight: 900 }}>
@@ -168,11 +225,14 @@ export default function GameLibraryPage() {
                 {gs.map((g) => (
                   <Card key={g.id} g={g} demo={demoHref(g)} onAssign={() => setAssigning(g)} />
                 ))}
+                {lr.map((g) => (
+                  <LittleRitmoCard key={`lr-${g.key}`} g={g} />
+                ))}
                 {cm.map((g) => (
                   <ClassModeCard key={`cm-${g.key}`} g={g} />
                 ))}
               </div>
-              {k !== "class" && !q && (
+              {k !== "class" && !q && !filtering && (
                 <div style={{ alignSelf: "flex-start", border: `2px dashed ${colors.neutralGray}`, borderRadius: 999, padding: "0.25rem 0.8rem", fontWeight: 800, fontSize: 13, opacity: 0.6 }}>
                   More {SKILLS[k].label.toLowerCase()} games coming soon
                 </div>
@@ -180,6 +240,12 @@ export default function GameLibraryPage() {
             </section>
           );
         })}
+
+        {band && hiddenCount > 0 && (
+          <button type="button" onClick={() => setShowAll((v) => !v)} style={showAllBtn}>
+            {showAll ? `Show only the ${yName} games` : `Show all games (${hiddenCount} more)`}
+          </button>
+        )}
       </div>
 
       {assigning && <AssignDialog game={assigning} classes={classes} onClose={() => setAssigning(null)} />}
@@ -271,6 +337,129 @@ function ClassModeCard({ g }: { g: ClassModeGame }) {
   );
 }
 
+// A Little Ritmo game: Class Mode for FS1 and FS2 (public/little-ritmo.html).
+function LittleRitmoCard({ g }: { g: LittleRitmoGame }) {
+  const chip: React.CSSProperties = { padding: "0.15rem 0.55rem", borderRadius: 999, background: "#F3EFE6", fontWeight: 800, fontSize: 12.5 };
+  return (
+    <article style={{ background: colors.white, borderRadius: radius.card, boxShadow: solidShadow(4, colors.rosterCardShadow), overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div aria-hidden="true" style={{ height: 118, background: g.color, display: "grid", placeItems: "center", position: "relative" }}>
+        <div style={{ width: 132, height: 82, borderRadius: 10, background: colors.white, boxShadow: "0 4px 0 rgba(43,39,69,0.12)", display: "grid", placeItems: "center", fontSize: 46, lineHeight: 1 }}>{g.emoji}</div>
+        <span style={{ position: "absolute", left: 10, top: 9, background: "#E8590C", color: colors.white, fontWeight: 900, fontSize: 11, padding: "0.12rem 0.5rem", borderRadius: 999 }}>Little Ritmo</span>
+      </div>
+      <div style={{ padding: "0.8rem 0.9rem 0.9rem", display: "flex", flexDirection: "column", gap: 7, flex: 1 }}>
+        <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 900 }}>{g.title}</h3>
+        <p style={{ margin: 0, fontWeight: 600, opacity: 0.75, lineHeight: 1.35, fontSize: "0.92rem" }}>{g.description}</p>
+        <p style={{ margin: 0, fontWeight: 600, fontSize: "0.85rem", lineHeight: 1.35 }}>
+          <b>Teaches:</b> <span style={{ opacity: 0.8 }}>{g.teaches}</span>
+        </p>
+        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+          <span style={{ ...chip, background: colors.blueBackground, color: colors.blueText }}>FS1 · FS2</span>
+          <span style={chip}>Projector · whole body · ~5 min</span>
+        </div>
+        <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 6 }}>
+          <a href={littleRitmoHref(g.key)} style={{ ...inClass, background: "#E8590C", boxShadow: "0 4px 0 #A63F08", flex: 1, textAlign: "center", padding: "0.6rem 0.4rem" }}>
+            🏫 Play in class
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// The choice kept in this browser (shared with Class Mode); a class's own
+// saved year wins.
+function initialStage(classes: ClassRow[]): Stage {
+  let s: Partial<Stage> = {};
+  try {
+    s = JSON.parse(localStorage.getItem(STAGE_KEY) || "{}") || {};
+  } catch {}
+  const cls = classes.find((c) => c.id === s.classId) ?? null;
+  const curriculum = (cls?.year_group ? cls.curriculum : s.curriculum) as CurriculumId | undefined;
+  const year = cls?.year_group ?? s.year ?? null;
+  const c = CURRICULA.find((x) => x.id === curriculum && x.ready);
+  if (!c) return { curriculum: "british", year: null, classId: cls?.id ?? null };
+  return { curriculum: c.id, year: YEARS[c.id]?.some((y) => y.id === year) ? year : null, classId: cls?.id ?? null };
+}
+
+// Curriculum · Year group · Class.
+function YearBar({ stage, classes, onChange, note }: { stage: Stage; classes: ClassRow[] | null; onChange: (s: Stage) => void; note: string }) {
+  const sel: React.CSSProperties = { fontWeight: 800, fontSize: 15, padding: "0.45rem 0.6rem", minHeight: 40, borderRadius: 12, border: `2px solid ${colors.neutralGray}`, background: colors.white, color: colors.textPrimary };
+  const lab: React.CSSProperties = { display: "flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: 14 };
+  const years = YEARS[stage.curriculum] ?? [];
+  return (
+    <section aria-label="Curriculum and year group" style={{ background: colors.white, borderRadius: 18, padding: "0.8rem 1rem", display: "flex", flexDirection: "column", gap: 10, boxShadow: solidShadow(3, colors.rosterCardShadow) }}>
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
+        <label style={lab}>
+          Curriculum
+          <select value={stage.curriculum} onChange={(e) => onChange({ ...stage, curriculum: e.target.value as CurriculumId, year: null })} style={sel}>
+            {CURRICULA.map((c) => (
+              <option key={c.id} value={c.id} disabled={!c.ready}>
+                {c.name}
+                {c.ready ? "" : " (coming soon)"}
+              </option>
+            ))}
+          </select>
+        </label>
+        {classes && classes.length > 0 && (
+          <label style={lab}>
+            Class
+            <select
+              value={stage.classId ?? ""}
+              onChange={(e) => {
+                const cls = classes.find((c) => c.id === e.target.value) ?? null;
+                const saved = cls?.year_group && CURRICULA.some((c) => c.id === cls.curriculum && c.ready);
+                onChange(saved ? { curriculum: cls!.curriculum as CurriculumId, year: cls!.year_group!, classId: cls!.id } : { ...stage, classId: cls?.id ?? null });
+              }}
+              style={sel}
+            >
+              <option value="">No class</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                  {c.year_group ? ` · ${yearName(c.curriculum, c.year_group) ?? c.year_group}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {note && (
+          <span role="status" style={{ fontWeight: 800, fontSize: 13, opacity: 0.7 }}>
+            {note}
+          </span>
+        )}
+      </div>
+      <div role="radiogroup" aria-label="Year group" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {[{ id: null as string | null, name: "All years", ages: "" }, ...years].map((y) => {
+          const on = stage.year === y.id;
+          return (
+            <button
+              key={y.id ?? "all"}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange({ ...stage, year: y.id })}
+              title={y.ages ? `Ages ${y.ages}` : undefined}
+              style={{
+                padding: "0.45rem 0.85rem",
+                minHeight: 40,
+                borderRadius: 999,
+                fontWeight: 800,
+                fontSize: 14,
+                border: `2px solid ${on ? "#3D63E0" : colors.neutralGray}`,
+                background: on ? "#3D63E0" : colors.white,
+                color: on ? colors.white : colors.textPrimary,
+                cursor: "pointer",
+              }}
+            >
+              {y.name}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function AssignDialog({ game, classes, onClose }: { game: GameEntry; classes: ClassRow[] | null; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -322,6 +511,19 @@ const classMode: React.CSSProperties = {
 };
 
 const inClass: React.CSSProperties = { ...classMode, fontSize: 15, boxSizing: "border-box" };
+
+const showAllBtn: React.CSSProperties = {
+  alignSelf: "center",
+  background: "none",
+  border: "none",
+  color: colors.blueText,
+  fontWeight: 900,
+  fontSize: 15,
+  textDecoration: "underline",
+  textUnderlineOffset: 3,
+  minHeight: 44,
+  cursor: "pointer",
+};
 
 const primary: React.CSSProperties = {
   fontWeight: 900,

@@ -25,11 +25,13 @@ const ACCESS_PATH = "/preview-access";
 const MAINTENANCE_PATH = "/maintenance";
 const MAX_AGE = 60 * 60 * 24 * 90;
 
-// Pages that stay open while maintenance mode is on. Class Mode is a
-// standalone prototype (public/class-mode.html) teachers test before launch.
-const ALWAYS_OPEN = new Set(["/class-mode", "/class-mode.html"]);
-// The recorded sounds (public/sounds) Class Mode plays: static audio files.
-const ALWAYS_OPEN_PREFIX = "/sounds/";
+// Pages that stay open while maintenance mode is on. Class Mode and Little
+// Ritmo are standalone prototypes (public/class-mode.html,
+// public/little-ritmo.html) teachers test before launch.
+const ALWAYS_OPEN = new Set(["/class-mode", "/class-mode.html", "/little-ritmo", "/little-ritmo.html"]);
+// What those pages load: the recorded sounds (public/sounds), the year-group
+// table (public/data/curriculum.json) and the shared year picker (public/cm).
+const ALWAYS_OPEN_PREFIXES = ["/sounds/", "/data/", "/cm/"];
 
 async function ownerToken(key: string): Promise<string> {
   const data = new TextEncoder().encode(`ritmo-owner-preview:${key}`);
@@ -52,7 +54,7 @@ export async function middleware(req: NextRequest) {
   const ownerKey = process.env.OWNER_PREVIEW_KEY;
   const secure = req.nextUrl.protocol === "https:";
 
-  if (ALWAYS_OPEN.has(pathname) || pathname.startsWith(ALWAYS_OPEN_PREFIX)) return NextResponse.next();
+  if (ALWAYS_OPEN.has(pathname) || ALWAYS_OPEN_PREFIXES.some((p) => pathname.startsWith(p))) return NextResponse.next();
 
   // /preview-access?key=<key> turns owner preview on for this browser;
   // /preview-access?off turns it off. Both go to the home page, so the key

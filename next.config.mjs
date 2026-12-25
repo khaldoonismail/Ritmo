@@ -6,6 +6,8 @@ const nextConfig = {
       // Class Mode prototype: a standalone page in public/, served at a clean
       // URL. Temporary until it moves into the teacher dashboard.
       { source: "/class-mode", destination: "/class-mode.html" },
+      // Little Ritmo: Class Mode for FS1 and FS2 (ages 3–5), the same way.
+      { source: "/little-ritmo", destination: "/little-ritmo.html" },
     ];
   },
   async headers() {
